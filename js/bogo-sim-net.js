@@ -17,7 +17,7 @@
   }
 
   const STAGES = [
-    { start: 0, end: 4.5, en: "1. Chemotherapy Profiling — Single-copy ORFeome cells are challenged across 16 anticancer drugs (4 classes); hits satisfy p < 0.05 and |log2FC| ≥ 0.5.", ko: "1. 16종 항암제 반응 프로파일링 — 단일 카피 ORFeome 세포 풀을 4대 기전 16종 항암제로 처리해 유의 반응(p < 0.05, |log2FC| ≥ 0.5)을 정량화합니다." },
+    { start: 0, end: 4.5, en: "1. Chemotherapy Profiling — Single-copy ORFeome cells are challenged across 16 anticancer drugs (4 classes); hits satisfy p < 0.05 and |log2FC| ≥ 0.5 (integrated gDNA ORF abundance).", ko: "1. 16종 항암제 반응 프로파일링 — 단일 카피 ORFeome 세포 풀을 4대 기전 16종 항암제로 처리해 통합 ORF gDNA 풍부도 변화(p < 0.05, |log2FC| ≥ 0.5)를 정량화합니다." },
     { start: 4.5, end: 9.0, en: "2. Co-Response Correlation — Pairwise Pearson correlation across 16-drug profiles links co-responsive ORFs into Core (≥ 7 drugs), Multidrug, and specific tiers.", ko: "2. 약물 반응 상관관계 연결 — 16종 약물 반응 벡터 간 Pearson 상관관계로 공동 반응 유전자들을 연결하고 Core·Multidrug 계층을 분류합니다." },
     { start: 9.0, end: 13.5, en: "3. Functional Neighborhoods (SAFE) — Enriched biological modules emerge: MVB/endosome, BH3-only apoptosis, TGF-β/SMAD, and cell-to-cell adhesion.", ko: "3. 기능적 모듈 군집화(SAFE) — 글로벌 네트워크에서 엔도좀/MVB, BH3 세포자멸사, TGF-β/SMAD, 세포 접착 모듈이 뚜렷하게 분리됩니다." },
     { start: 13.5, end: 18.0, en: "4. Rational Combination — BCL2 (+0.56) and Core BCL2L2 / BCL-w (+0.70) confer TAS-102 resistance, nominating TAS-102 + ABT-263 (Bliss 34.6 vs 5.1 normal).", ko: "4. 합리적 병용 전략 — BCL2(+0.56)·Core BCL2L2(+0.70) 과발현이 TAS-102 내성을 유도하므로 ABT-263 병용(Bliss 34.6 vs 정상세포 5.1)을 도출했습니다." },
@@ -59,8 +59,9 @@
         s.push(`<rect x="${mx + c * cw}" y="${my + r * ch}" width="${cw - 2}" height="${ch - 2}" rx="2.5" fill="${fill}"/>`);
       }
     }
-    s.push(`<text x="34" y="252" fill="#c81e51" font-size="8.8" font-family="JetBrains Mono,monospace">■ Resistance (log2FC ≥ +0.5)</text>`);
-    s.push(`<text x="34" y="267" fill="#1d6fb8" font-size="8.8" font-family="JetBrains Mono,monospace">■ Sensitization (log2FC ≤ −0.5)</text>`);
+    s.push(`<text x="34" y="246" fill="#64748b" font-size="7.6" font-family="JetBrains Mono,monospace">gDNA ORF fitness (Drug / DMSO)</text>`);
+    s.push(`<text x="34" y="260" fill="#c81e51" font-size="8.6" font-family="JetBrains Mono,monospace">■ Resistance (log2FC ≥ +0.5)</text>`);
+    s.push(`<text x="34" y="274" fill="#1d6fb8" font-size="8.6" font-family="JetBrains Mono,monospace">■ Sensitization (log2FC ≤ −0.5)</text>`);
 
     const lerpFocus = (a, b, k) => a + (b - a) * k;
     if (p3 > 0.1) {
@@ -109,7 +110,7 @@
     const playBtn = document.getElementById("sim-net-play"), scrub = document.getElementById("sim-net-scrub");
     const tabs = document.querySelectorAll("[data-net-stage]");
     if (!svgEl || !capEl) return;
-    let t = 0, playing = true, last = performance.now();
+    let t = 0, playing = false, last = performance.now();
     function render() {
       const { svg, stage } = draw(t);
       svgEl.innerHTML = svg;

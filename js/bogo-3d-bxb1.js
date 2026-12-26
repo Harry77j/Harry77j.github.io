@@ -224,7 +224,7 @@ function init3DBxb1() {
   const playBtn = document.getElementById("sim-bxb1-play");
   const scrub = document.getElementById("sim-bxb1-scrub");
   const tabs = document.querySelectorAll("[data-bxb-stage]");
-  let t = 0, playing = true, last = performance.now();
+  let t = 0, playing = false, last = performance.now();
   const cWT = new THREE.Color(0x94a3b8), cBlue = new THREE.Color(0x2563eb), cRed = new THREE.Color(0xdc2626);
 
   function updateScene(time) {
