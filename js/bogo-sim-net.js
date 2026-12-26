@@ -86,16 +86,16 @@
       { lbl: "HCT 116 KO", val: 18.2, max: 48.4, col: "#c81e51" },
       { lbl: "hTERT-HPNE", val: 5.1, max: 12.1, col: "#94a3b8" },
     ];
-    s.push(`<text x="688" y="62" fill="#0f172a" font-size="9.2" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${(0.2 + 0.8 * p4).toFixed(2)}">TAS-102 + ABT-263</text>`);
+    s.push(`<text x="688" y="62" fill="#0f172a" font-size="9.2" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${p4.toFixed(2)}">TAS-102 + ABT-263</text>`);
     bars.forEach((b, i) => {
       const by = 84 + i * 44;
-      s.push(`<text x="688" y="${by}" fill="#334155" font-size="8.8" font-family="Plus Jakarta Sans,sans-serif" font-weight="600">${b.lbl}</text>`);
-      s.push(`<text x="832" y="${by}" text-anchor="end" fill="${b.col}" font-size="8.5" font-family="JetBrains Mono,monospace">${b.val}</text>`);
-      s.push(`<rect x="688" y="${by + 6}" width="144" height="10" rx="5" fill="#f1f5f9"/>`);
+      s.push(`<text x="688" y="${by}" fill="#334155" font-size="8.8" font-family="Plus Jakarta Sans,sans-serif" font-weight="600" opacity="${p4.toFixed(2)}">${b.lbl}</text>`);
+      if (p4 > 0.05) s.push(`<text x="832" y="${by}" text-anchor="end" fill="${b.col}" font-size="8.5" font-family="JetBrains Mono,monospace" opacity="${p4.toFixed(2)}">${n1(b.val * p4)}</text>`);
+      s.push(`<rect x="688" y="${by + 6}" width="144" height="10" rx="5" fill="#f1f5f9" opacity="${(0.35 + 0.65 * p4).toFixed(2)}"/>`);
       s.push(`<rect x="688" y="${by + 6}" width="${n1((b.max / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}" opacity="0.22"/>`);
       s.push(`<rect x="688" y="${by + 6}" width="${n1((b.val / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}"/>`);
     });
-    s.push(`<text x="688" y="266" fill="#64748b" font-size="8.2" font-family="JetBrains Mono,monospace">Mean (solid) · Max Bliss (tint)</text>`);
+    s.push(`<text x="688" y="266" fill="#64748b" font-size="8.2" font-family="JetBrains Mono,monospace" opacity="${p4.toFixed(2)}">Mean (solid) · Max Bliss (tint)</text>`);
     s.push(`<rect x="0" y="${H - 3}" width="${n1((t / DUR) * W)}" height="3" fill="#0f766e"/>`);
     return { svg: s.join(""), stage };
   }

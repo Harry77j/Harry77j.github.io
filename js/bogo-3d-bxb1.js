@@ -1,21 +1,26 @@
 /**
  * Real-time 3D WebGL Molecular & Cellular Animation for Bxb1 Landing Pad × hORFeome Integration.
- * Inspired by Illumina 3D molecular cinema: continuous 3D camera dolly across donor plasmid,
- * translucent HeLa cell/nucleus entry, 3D Chr19 AAVS1 Watson-Crick DNA helix splicing, and BFP->mCherry switch.
+ * 5 chapters:
+ *   01. Parental BFP+ Bxb1 Landing Pad (Chr19 AAVS1: hEF1α – attP – mTagBFP2)
+ *   02. Promoterless hORFeome Donor Plasmid (attB – ORF – IRES – mCherry – polyA)
+ *   03. Cell & Nuclear Entry (plasmid + Bxb1 integrase dock at attP)
+ *   04. 3D Helix attP × attB Recombination (cassette integrates upstream of BFP)
+ *   05. polyA Termination → mCherry+ Switch (transcription stops at polyA before BFP)
  */
 import * as THREE from "three";
 
-const DUR = 22.0;
+const DUR = 25.0;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const ph = (t, a, b) => ease(clamp((t - a) / (b - a)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 const STAGES = [
-  { start: 0, end: 5.5, en: "1. Promoterless hORFeome Donor Plasmid — En masse LR cloning builds a circular double-stranded attB–ORF–IRES–mCherry plasmid (episomal copies stay silent).", ko: "1. 프로모터 없는 hORFeome 도너 플라스미드 — En masse LR 반응으로 원형 이중가닥 attB–ORF–IRES–mCherry 플라스미드 풀을 제작합니다." },
-  { start: 5.5, end: 11.0, en: "2. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter a blue mTagBFP2+ HeLa cell carrying a single genomic landing pad at Chr19 AAVS1.", ko: "2. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 인테그레이즈가 Chr19 AAVS1 단일 landing pad를 가진 파란색(mTagBFP2+) HeLa 세포 핵으로 진입합니다." },
-  { start: 11.0, end: 16.8, en: "3. 3D Helix attP × attB Recombination — Bxb1 integrase docks onto AAVS1, rotates, and splices one ORF–IRES–mCherry helix behind hEF1α, displacing mTagBFP2.", ko: "3. 3D 이중나선 attP × attB 재조합 — Bxb1 인테그레이즈가 hEF1α 프로모터 바로 뒤에 단일 카피 ORF–IRES–mCherry 이중나선을 끼워 넣고 mTagBFP2를 밀어냅니다." },
-  { start: 16.8, end: 22.0, en: "4. Single-Copy mCherry+ Switch — Transcription across the integrated locus switches cell fluorescence from blue (BFP+) to crimson (mCherry+ / BFP−) for FACS sorting.", ko: "4. 단일 카피 mCherry+ 형광 전환 — 통합된 유전자가 전사되며 세포 전체가 파란색(BFP+)에서 붉은색(mCherry+/BFP−)으로 전환되어 단일 카피 세포만 선별됩니다." },
+  { start: 0, end: 5.0, en: "1. BFP+ Bxb1 Landing Pad — A single-copy hEF1α–attP–mTagBFP2 landing pad is engineered at Chr19 AAVS1, making parental cells glow blue (BFP+).", ko: "1. BFP+ Bxb1 Landing Pad 제작 — Chr19 AAVS1 위치에 단일 카피 hEF1α–attP–mTagBFP2 landing pad를 도입해 모세포가 파란색(BFP+)을 띱니다." },
+  { start: 5.0, end: 10.0, en: "2. Promoterless hORFeome Donor Plasmid — En masse LR cloning builds a circular attB–ORF–IRES–mCherry–polyA plasmid (silent without a promoter).", ko: "2. 프로모터 없는 hORFeome 도너 플라스미드 — En masse LR 반응으로 원형 attB–ORF–IRES–mCherry–polyA 플라스미드 풀을 제작합니다." },
+  { start: 10.0, end: 15.0, en: "3. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter the blue BFP+ HeLa cell and dock precisely onto attP at Chr19 AAVS1.", ko: "3. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 인테그레이즈가 파란색(BFP+) HeLa 세포 핵으로 들어가 Chr19 AAVS1의 attP에 결합합니다." },
+  { start: 15.0, end: 20.0, en: "4. 3D Helix attP × attB Recombination — Bxb1 splices one ORF–IRES–mCherry–polyA cassette right behind hEF1α, pushing mTagBFP2 downstream on the same locus.", ko: "4. 3D 이중나선 attP × attB 재조합 — Bxb1이 hEF1α 바로 뒤에 단일 카피 ORF–IRES–mCherry–polyA를 삽입하고 mTagBFP2를 하류로 밀어냅니다." },
+  { start: 20.0, end: 25.0, en: "5. polyA Stop → mCherry+ Switch — Transcription stops at the polyA terminator before reaching BFP, leaving downstream BFP untranscribed and switching cells to mCherry+.", ko: "5. polyA 전사 종결 → mCherry+ 전환 — 전사가 polyA에서 BFP 전에 멈춰 하류 파란색 DNA(BFP)는 전사되지 않고 세포가 mCherry+/BFP−로 전환됩니다." },
 ];
 
 function makeLinearHelix(x0, x1, radius, turns, colA, colB, rungCol) {
@@ -47,17 +52,19 @@ function makeLinearHelix(x0, x1, radius, turns, colA, colB, rungCol) {
     cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
     grp.add(cyl);
   }
+  grp.userData.mats = [matA, matB, rungMat];
   return grp;
 }
 
 function makeCircularPlasmid(R, rHelix) {
   const grp = new THREE.Group();
   const segs = [
-    { a0: 0.0, a1: 0.16, col: 0xd97706 },   // attB (gold)
-    { a0: 0.16, a1: 0.54, col: 0x0f766e },  // hORFeome (teal)
-    { a0: 0.54, a1: 0.68, col: 0x64748b },  // IRES (slate)
-    { a0: 0.68, a1: 0.94, col: 0xdc2626 },  // mCherry (crimson)
-    { a0: 0.94, a1: 1.0, col: 0x94a3b8 },   // backbone
+    { a0: 0.0, a1: 0.14, col: 0xd97706 },   // attB (gold)
+    { a0: 0.14, a1: 0.50, col: 0x0f766e },  // hORFeome (teal)
+    { a0: 0.50, a1: 0.62, col: 0x64748b },  // IRES (slate)
+    { a0: 0.62, a1: 0.86, col: 0xdc2626 },  // mCherry (crimson)
+    { a0: 0.86, a1: 0.95, col: 0x0f172a },  // polyA terminator
+    { a0: 0.95, a1: 1.0, col: 0x94a3b8 },   // backbone
   ];
   segs.forEach((sg) => {
     const steps = 36, ptsA = [], ptsB = [];
@@ -82,7 +89,7 @@ function init3DBxb1() {
   if (!wrap) return;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf3f6fb);
-  scene.fog = new THREE.Fog(0xf3f6fb, 18, 42);
+  scene.fog = new THREE.Fog(0xf3f6fb, 20, 48);
 
   const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -106,12 +113,12 @@ function init3DBxb1() {
   const cellMesh = new THREE.Mesh(new THREE.SphereGeometry(5.6, 48, 36), cellMat);
   scene.add(cellMesh);
   const nucMat = new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.13, roughness: 0.25, clearcoat: 0.7, depthWrite: false });
-  const nucMesh = new THREE.Mesh(new THREE.SphereGeometry(3.35, 40, 28), nucMat);
+  const nucMesh = new THREE.Mesh(new THREE.SphereGeometry(3.45, 40, 28), nucMat);
   scene.add(nucMesh);
   const cellGlow = new THREE.PointLight(0x2563eb, 2.2, 14);
   scene.add(cellGlow);
 
-  // Sister background cells (visible in Chapter 4 pullback)
+  // Sister background cells (visible in Chapter 5 pullback)
   const sisterCells = [[-9.2, 2.2, -5.5, true], [9.4, -1.8, -5.0, true], [-8.4, -3.2, -6.5, false], [8.8, 3.1, -6.2, false]].map(([x, y, z, isInt]) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(2.3, 28, 22), new THREE.MeshPhysicalMaterial({ color: isInt ? 0xdc2626 : 0x94a3b8, transparent: true, opacity: 0.0, roughness: 0.2, clearcoat: 0.8, depthWrite: false }));
     m.position.set(x, y, z);
@@ -120,52 +127,70 @@ function init3DBxb1() {
     return m;
   });
 
-  // Genomic Chr19 AAVS1 Double Helix inside nucleus (y = 0)
+  // Genomic Chr19 AAVS1 Double Helix inside nucleus (kept level & steady — no wobble)
   const genomeGroup = new THREE.Group();
   scene.add(genomeGroup);
-  genomeGroup.add(makeLinearHelix(-3.2, -1.35, 0.26, 2.2, 0x1e293b, 0x475569, 0x94a3b8)); // hEF1a promoter
-  const attPMesh = makeLinearHelix(-1.35, -0.75, 0.26, 0.8, 0xd97706, 0xf59e0b, 0xfde68a); // attP
+  genomeGroup.add(makeLinearHelix(-3.2, -1.35, 0.25, 2.1, 0x1e293b, 0x475569, 0x94a3b8)); // hEF1a promoter
+  const attPMesh = makeLinearHelix(-1.35, -0.75, 0.25, 0.8, 0xd97706, 0xf59e0b, 0xfde68a); // attP
   genomeGroup.add(attPMesh);
-  const bfpHelix = makeLinearHelix(-0.75, 2.45, 0.26, 3.8, 0x2563eb, 0x60a5fa, 0x93c5fd);  // mTagBFP2 (displaced in Ch3)
+  const bfpHelix = makeLinearHelix(-0.75, 2.25, 0.25, 3.4, 0x2563eb, 0x60a5fa, 0x93c5fd);  // mTagBFP2 (stays downstream & stationary after insertion)
   genomeGroup.add(bfpHelix);
 
-  // Integrated ORF-IRES-mCherry linear helix (grows/locks behind hEF1a in Ch3)
+  // Integrated ORF-IRES-mCherry-polyA linear helix (splices cleanly between attP and BFP)
   const intCassette = new THREE.Group();
-  intCassette.add(makeLinearHelix(-0.75, 0.85, 0.27, 2.1, 0x0f766e, 0x14b8a6, 0x99f6e4)); // Human ORF
-  intCassette.add(makeLinearHelix(0.85, 1.35, 0.25, 0.7, 0x64748b, 0x94a3b8, 0xcbd5e1));  // IRES
-  intCassette.add(makeLinearHelix(1.35, 2.75, 0.27, 1.9, 0xdc2626, 0xf43f5e, 0xfecdd3));  // mCherry
+  intCassette.add(makeLinearHelix(-0.75, 0.72, 0.26, 1.9, 0x0f766e, 0x14b8a6, 0x99f6e4)); // Human ORF
+  intCassette.add(makeLinearHelix(0.72, 1.15, 0.24, 0.6, 0x64748b, 0x94a3b8, 0xcbd5e1));  // IRES
+  intCassette.add(makeLinearHelix(1.15, 2.40, 0.26, 1.6, 0xdc2626, 0xf43f5e, 0xfecdd3));  // mCherry
+  // Distinct polyA transcriptional stop/terminator disc right before downstream BFP
+  const polyARing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.42, 0.085, 16, 32),
+    new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.22, clearcoat: 0.8, emissive: 0x1e293b, emissiveIntensity: 0.35 })
+  );
+  polyARing.position.set(2.58, 0, 0);
+  polyARing.rotation.y = Math.PI / 2;
+  intCassette.add(polyARing);
+  const polyABar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.32, 0.14, 24),
+    new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, roughness: 0.2, clearcoat: 0.9, transparent: true, opacity: 0.85 })
+  );
+  polyABar.position.set(2.58, 0, 0);
+  polyABar.rotation.z = Math.PI / 2;
+  intCassette.add(polyABar);
   genomeGroup.add(intCassette);
 
   // Bxb1 Integrase Tetramer (4 glossy amber protein subunits)
   const integrase = new THREE.Group();
   const intMat = new THREE.MeshPhysicalMaterial({ color: 0xd97706, roughness: 0.22, clearcoat: 0.8 });
   [[0.26, 0.26, 0], [-0.26, 0.26, 0], [0.26, -0.26, 0.2], [-0.26, -0.26, -0.2]].forEach(([x, y, z]) => {
-    const sub = new THREE.Mesh(new THREE.SphereGeometry(0.30, 20, 16), intMat);
+    const sub = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), intMat);
     sub.scale.set(1.15, 0.9, 0.95);
     sub.position.set(x, y, z);
     integrase.add(sub);
   });
   scene.add(integrase);
 
-  // Transcription pulse spheres
+  // Transcription pulse spheres (blue during Ch1 before integration; red during Ch5 stopping at polyA!)
   const pulses = Array.from({ length: 5 }, () => {
-    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+    const mat = new THREE.MeshBasicMaterial({ color: 0x2563eb });
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), mat);
     sp.visible = false;
     scene.add(sp);
     return sp;
   });
 
   // Circular Donor Plasmid Ring
-  const plasmid = makeCircularPlasmid(1.35, 0.16);
+  const plasmid = makeCircularPlasmid(1.32, 0.15);
   scene.add(plasmid);
 
   // Floating crisp 2D HTML labels anchored to 3D points
   const labelsSpec = [
-    { id: "lbl-plasmid", txt: "attB – hORFeome – IRES – mCherry", show: (t) => t < 11.2, pos: () => plasmid.position.clone().add(new THREE.Vector3(0, -1.55 * Math.max(0.45, plasmid.scale.x), 0)) },
-    { id: "lbl-ef1a", txt: "Chr19 AAVS1 · hEF1α Promoter", show: (t) => t >= 8.2 && t < 17.6, pos: () => new THREE.Vector3(-2.1, 0.78, 0) },
-    { id: "lbl-bxb", txt: "Bxb1 Integrase (attP × attB)", show: (t) => t >= 6.2 && t < 15.6, pos: () => integrase.position.clone().add(new THREE.Vector3(0, -0.82, 0)) },
-    { id: "lbl-orf", txt: "Single-Copy Human ORF – mCherry", show: (t) => t >= 12.6 && t < 18.2, pos: () => new THREE.Vector3(1.1, 0.78, 0) },
-    { id: "lbl-cell", txt: "mCherry+ / BFP− (1 ORF / cell)", show: (t) => t >= 17.4, pos: () => new THREE.Vector3(0, 4.1, 0) },
+    { id: "lbl-lp", txt: "BFP+ Landing Pad · hEF1α–attP–mTagBFP2", show: (t) => t < 5.0, pos: () => new THREE.Vector3(-0.3, 0.85, 0) },
+    { id: "lbl-plasmid", txt: "attB – hORFeome – IRES – mCherry – polyA", show: (t) => t >= 5.0 && t < 15.2, pos: () => plasmid.position.clone().add(new THREE.Vector3(0, -1.55 * Math.max(0.45, plasmid.scale.x), 0)) },
+    { id: "lbl-bxb", txt: "Bxb1 Integrase (attP × attB)", show: (t) => t >= 10.6 && t < 19.4, pos: () => integrase.position.clone().add(new THREE.Vector3(0, -0.82, 0)) },
+    { id: "lbl-orf", txt: "hEF1α – ORF – IRES – mCherry", show: (t) => t >= 16.5 && t < 23.0, pos: () => new THREE.Vector3(0.4, 0.85, 0) },
+    { id: "lbl-polya", txt: "polyA STOP (blocks BFP)", show: (t) => t >= 17.6, pos: () => new THREE.Vector3(2.58, -0.78, 0) },
+    { id: "lbl-bfp-off", txt: "BFP (untranscribed)", show: (t) => t >= 18.8, pos: () => new THREE.Vector3(4.55, 0.72, 0) },
+    { id: "lbl-cell", txt: "mCherry+ / BFP− (1 ORF / cell)", show: (t) => t >= 20.6, pos: () => new THREE.Vector3(0, 4.1, 0) },
   ];
   const labelEls = labelsSpec.map((ls) => {
     const d = document.createElement("div");
@@ -190,43 +215,60 @@ function init3DBxb1() {
   const scrub = document.getElementById("sim-bxb1-scrub");
   const tabs = document.querySelectorAll("[data-bxb-stage]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let t = reduced ? 14.8 : 0, playing = !reduced, last = performance.now();
+  let t = reduced ? 22.0 : 0, playing = !reduced, last = performance.now();
   const cBlue = new THREE.Color(0x2563eb), cRed = new THREE.Color(0xdc2626);
 
   function updateScene(time) {
-    const pEntry = ph(time, 5.2, 10.6);
-    const pSplice = ph(time, 11.0, 15.2);
-    const pSwitch = ph(time, 16.5, 20.4);
+    const pEntry = ph(time, 10.0, 14.8);
+    const pSplice = ph(time, 15.0, 19.2);
+    const pSwitch = ph(time, 20.0, 23.8);
 
-    // Plasmid trajectory: outside cell (-6.8, 2.2, 3.2) -> AAVS1 (-0.9, 0.55, 0.2) -> fades into spliced linear cassette
-    plasmid.position.set(lerp(-6.8, -0.6, pEntry), lerp(2.0, 0.45, pEntry), lerp(3.2, 0.2, pEntry));
-    const pScale = lerp(1.0, 0.58, pEntry) * (1 - pSplice * 0.96);
+    // Plasmid: hidden in Ch1 (focus on parental BFP+ cell), featured in Ch2, enters cell in Ch3, splices in Ch4
+    plasmid.visible = time >= 4.6 && pSplice < 0.96;
+    plasmid.position.set(lerp(-6.8, -0.5, pEntry), lerp(1.9, 0.42, pEntry), lerp(3.2, 0.15, pEntry));
+    const pScale = lerp(1.0, 0.56, pEntry) * (1 - pSplice * 0.96);
     plasmid.scale.setScalar(Math.max(0.001, pScale));
-    plasmid.visible = pSplice < 0.96;
-    plasmid.rotation.z = time * 0.55;
-    plasmid.rotation.x = lerp(0.35, 0.9, pEntry);
+    plasmid.rotation.z = time * 0.5;
+    plasmid.rotation.x = lerp(0.35, 0.85, pEntry);
 
-    // Integrase docks at attP (-1.0, 0, 0) & rotates 180 deg during splice
-    integrase.visible = time >= 5.0 && time <= 16.6;
+    // Integrase docks at attP (-1.0, 0, 0) & rotates 180° during recombination
+    integrase.visible = time >= 9.6 && time <= 20.0;
     integrase.position.set(lerp(-5.4, -1.0, pEntry), lerp(1.2, 0.0, pEntry), lerp(2.4, 0.0, pEntry));
     integrase.rotation.x = pSplice * Math.PI;
-    integrase.rotation.y = time * 0.7;
-    integrase.scale.setScalar(time > 15.4 ? Math.max(0.01, 1 - (time - 15.4) / 1.2) : 1);
+    integrase.rotation.y = time * 0.65;
+    integrase.scale.setScalar(time > 18.8 ? Math.max(0.01, 1 - (time - 18.8) / 1.2) : 1);
 
-    // Genomic helix rotation + BFP displacement + ORF-IRES-mCherry insertion
-    genomeGroup.rotation.x = time * 0.45;
-    bfpHelix.position.set(pSplice * 3.7, -pSplice * 0.55, 0);
-    intCassette.visible = pSplice > 0.08;
-    intCassette.scale.set(Math.max(0.01, pSplice), Math.max(0.01, pSplice), Math.max(0.01, pSplice));
-    intCassette.position.y = (1 - pSplice) * 0.85;
+    // Genomic DNA stays level and stationary (no wobbling!).
+    // When cassette splices in, mTagBFP2 shifts cleanly RIGHT along the X axis behind the polyA stop cap.
+    genomeGroup.rotation.x = 0;
+    bfpHelix.position.set(pSplice * 3.6, 0, 0);
+    // Dim downstream BFP DNA after polyA terminator blocks transcription
+    const bfpOpacity = lerp(1.0, 0.34, pSwitch);
+    bfpHelix.userData.mats.forEach((m) => {
+      m.transparent = bfpOpacity < 0.99;
+      m.opacity = bfpOpacity;
+    });
 
-    // Transcription light pulses post-splicing
+    intCassette.visible = pSplice > 0.06;
+    intCassette.scale.set(Math.max(0.01, pSplice), 1, 1);
+    intCassette.position.y = (1 - pSplice) * 0.65;
+
+    // Transcription pulses:
+    // - Ch1 (t < 10): blue pulses run from hEF1α (-2.4) across attP into mTagBFP2 (+2.1)
+    // - Ch5 (t >= 19.2): red pulses run from hEF1α (-2.4) to mCherry (+2.4) and STOP at polyA (+2.58) before BFP!
     pulses.forEach((sp, i) => {
-      const active = time >= 14.2;
-      sp.visible = active;
-      if (active) {
-        const u = ((time * 0.65 + i * 0.2) % 1);
-        sp.position.set(lerp(-2.2, 2.7, u), Math.sin(u * 12) * 0.16, Math.cos(u * 12) * 0.16);
+      const preMode = time < 14.8;
+      const postMode = time >= 19.0;
+      sp.visible = preMode || postMode;
+      if (preMode) {
+        sp.material.color.setHex(0x2563eb);
+        const u = ((time * 0.55 + i * 0.2) % 1);
+        sp.position.set(lerp(-2.4, 2.0, u), 0.36, 0.08);
+      } else if (postMode) {
+        sp.material.color.setHex(0xf43f5e);
+        const u = ((time * 0.62 + i * 0.2) % 1);
+        // Stops cleanly at polyA terminator (x = 2.45), never entering downstream BFP (x > 2.85)!
+        sp.position.set(lerp(-2.4, 2.42, u), 0.36, 0.08);
       }
     });
 
@@ -237,24 +279,28 @@ function init3DBxb1() {
     cellGlow.color.copy(curCol);
     sisterCells.forEach((sc) => { sc.material.opacity = pSwitch * (sc.userData.isInt ? 0.22 : 0.11); });
 
-    // Smooth continuous 3D camera dolly across the 4 chapters
+    // Smooth continuous 3D camera dolly across the 5 chapters
     let camPos, lookAt;
-    if (time < 5.5) {
-      const k = ph(time, 0, 5.5);
-      camPos = new THREE.Vector3(lerp(-6.8, -5.8, k), lerp(2.1, 2.4, k), lerp(7.4, 8.2, k));
+    if (time < 5.0) {
+      const k = ph(time, 0, 5.0);
+      camPos = new THREE.Vector3(lerp(-0.4, 0.2, k), lerp(0.95, 0.65, k), lerp(11.8, 7.6, k));
+      lookAt = new THREE.Vector3(lerp(0, -0.2, k), 0, 0);
+    } else if (time < 10.0) {
+      const k = ph(time, 5.0, 10.0);
+      camPos = new THREE.Vector3(lerp(-3.2, -6.4, k), lerp(1.6, 2.1, k), lerp(9.2, 7.8, k));
       lookAt = plasmid.position.clone();
-    } else if (time < 11.0) {
-      const k = ph(time, 5.5, 11.0);
-      camPos = new THREE.Vector3(lerp(-5.8, -0.4, k), lerp(2.4, 1.1, k), lerp(12.2, 6.2, k));
-      lookAt = new THREE.Vector3(lerp(-3.2, -0.3, k), lerp(1.0, 0.0, k), 0);
-    } else if (time < 16.8) {
-      const k = ph(time, 11.0, 16.8);
-      camPos = new THREE.Vector3(lerp(-0.4, 0.35, k), lerp(0.85, 0.55, k), lerp(5.4, 4.9, k));
-      lookAt = new THREE.Vector3(lerp(-0.5, 0.4, k), 0, 0);
+    } else if (time < 15.0) {
+      const k = ph(time, 10.0, 15.0);
+      camPos = new THREE.Vector3(lerp(-6.0, -0.3, k), lerp(2.2, 1.0, k), lerp(12.2, 6.8, k));
+      lookAt = new THREE.Vector3(lerp(-3.0, -0.1, k), lerp(0.8, 0.0, k), 0);
+    } else if (time < 20.0) {
+      const k = ph(time, 15.0, 20.0);
+      camPos = new THREE.Vector3(lerp(-0.3, 1.35, k), lerp(0.9, 0.55, k), lerp(6.8, 6.6, k));
+      lookAt = new THREE.Vector3(lerp(-0.1, 1.1, k), 0, 0);
     } else {
-      const k = ph(time, 16.8, 21.2);
-      camPos = new THREE.Vector3(lerp(0.35, 0.0, k), lerp(0.55, 1.6, k), lerp(4.9, 17.5, k));
-      lookAt = new THREE.Vector3(0, 0, 0);
+      const k = ph(time, 20.0, 24.4);
+      camPos = new THREE.Vector3(lerp(1.35, 0.6, k), lerp(0.55, 1.4, k), lerp(6.6, 16.5, k));
+      lookAt = new THREE.Vector3(lerp(1.1, 0.4, k), 0, 0);
     }
     const offset = camPos.clone().sub(lookAt);
     offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
@@ -269,14 +315,14 @@ function init3DBxb1() {
       lb.el.style.opacity = on ? "1" : "0";
       if (!on) return;
       const v = lb.pos().project(camera);
-      const lx = clamp((v.x * 0.5 + 0.5) * w, 115, w - 115);
+      const lx = clamp((v.x * 0.5 + 0.5) * w, 120, w - 120);
       const ly = clamp((-v.y * 0.5 + 0.5) * h, 26, h - 30);
       lb.el.style.left = `${lx.toFixed(1)}px`;
       lb.el.style.top = `${ly.toFixed(1)}px`;
     });
 
     const stIdx = STAGES.findIndex((s) => time >= s.start && time <= s.end);
-    const st = stIdx === -1 ? 3 : stIdx;
+    const st = stIdx === -1 ? 4 : stIdx;
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
     if (capEl) capEl.textContent = STAGES[st][lang];
     if (scrub) scrub.value = time.toFixed(2);
@@ -288,7 +334,7 @@ function init3DBxb1() {
   scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; updateScene(t); });
   tabs.forEach((b) => b.addEventListener("click", () => {
     const i = parseInt(b.getAttribute("data-bxb-stage"), 10);
-    t = [2.6, 8.4, 14.4, 19.6][i] ?? 2.6;
+    t = [2.4, 7.5, 12.6, 17.6, 22.8][i] ?? 2.4;
     playing = false; updateScene(t);
   }));
   window.addEventListener("bogo:langchange", () => updateScene(t));
