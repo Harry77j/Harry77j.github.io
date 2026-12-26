@@ -28,10 +28,10 @@
     Array.from({ length: 10 }, (__, c) => clamp((r < 3 && c < 4 ? 0.78 : r >= 9 && c >= 6 ? -0.78 : (rand() - 0.5) * 1.1) + (rand() - 0.5) * 0.4, -1, 1))
   );
   const DOMS = [
-    { cx: 430, cy: 106, r: 44, col: "#e11d48", lbl: "BH3 / Apoptosis" },
-    { cx: 560, cy: 122, r: 48, col: "#0f766e", lbl: "MVB / Endosome" },
-    { cx: 472, cy: 210, r: 44, col: "#7c3aed", lbl: "TGF-β / SMAD" },
-    { cx: 604, cy: 218, r: 40, col: "#1d6fb8", lbl: "Cell Adhesion" },
+    { cx: 384, cy: 104, r: 44, col: "#e11d48", lbl: "BH3 / Apoptosis" },
+    { cx: 514, cy: 120, r: 48, col: "#0f766e", lbl: "MVB / Endosome" },
+    { cx: 426, cy: 208, r: 44, col: "#7c3aed", lbl: "TGF-β / SMAD" },
+    { cx: 558, cy: 216, r: 40, col: "#1d6fb8", lbl: "Cell Adhesion" },
   ];
   const GN = [];
   DOMS.forEach((d, di) => {
