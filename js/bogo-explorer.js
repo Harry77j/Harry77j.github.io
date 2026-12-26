@@ -6,7 +6,7 @@
   const P_SIG = -Math.log10(0.05), FC_THR = 0.5;
   const DOM_COLS = ["#e11d48", "#0f766e", "#7c3aed", "#1d6fb8"];
   const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#94a3b8" };
-  const QUICK = ["BCL2L2", "BCL2L1", "MARCHF1", "FUNDC2", "HEBP2", "SNF8", "TYMS", "PARP1"];
+  const QUICK = ["BCL2L2", "BCL2", "MTCH2", "HEBP2", "SNF8", "DEDD2", "TYMS", "PARP1"];
   let summary = null, full = null, cy = null;
   let activeDrug = "TAS102", activeIdx = -1, hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc";
   let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0;
