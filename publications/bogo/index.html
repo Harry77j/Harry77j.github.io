@@ -126,6 +126,7 @@
               <option value="drug">Gene–Drug Edges Only</option>
               <option value="corr">ORF–ORF Co-Response Only</option>
             </select>
+            <button id="btn-string-ppi" class="sim-tab" type="button" title="Overlay live STRING v12 protein-protein interactions">+ STRING PPI</button>
             <button id="btn-drug-hub" class="btn btn-sm" type="button">Toggle Drug Hub</button>
           </div>
           <div id="map-color-bar" class="chip-row" style="display:none;">
@@ -150,6 +151,7 @@
             <span><strong style="color:var(--res)">━━</strong> Resistance (log2FC ≥ +0.5)</span>
             <span><strong style="color:var(--sen)">━━</strong> Sensitization (log2FC ≤ −0.5)</span>
             <span><strong style="color:var(--accent)">╌╌</strong> Co-response correlation (Pearson r)</span>
+            <span><strong style="color:#7c3aed">····</strong> STRING PPI (live)</span>
           </div>
         </div>
 
@@ -208,6 +210,6 @@
   <script src="../../js/site.js"></script>
   <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226e"></script>
   <script src="../../js/bogo-sim-net.js?v=20261226e"></script>
-  <script src="../../js/bogo-explorer.js?v=20261226"></script>
+  <script src="../../js/bogo-explorer.js?v=20261226f"></script>
 </body>
 </html>

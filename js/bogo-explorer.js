@@ -7,8 +7,9 @@
   const DOM_COLS = ["#e11d48", "#0f766e", "#7c3aed", "#1d6fb8"];
   const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#94a3b8" };
   const QUICK = ["BCL2L2", "BCL2", "MTCH2", "HEBP2", "SNF8", "DEDD2", "TYMS", "PARP1"];
-  let summary = null, full = null, cy = null;
+  let summary = null, full = null, hpa = null, cy = null;
   let activeDrug = "TAS102", activeIdx = -1, hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc";
+  let showStringPpi = false, stringCache = new Map();
   let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0;
   let view = { scale: 1, tx: 0, ty: 0 }, bounds = null, dragging = null;
   let domMap = new Map(), endoSet = new Set(), netHits = [];
@@ -31,6 +32,8 @@
         { selector: "node[kind='hub']", style: { "font-size": 12, "font-weight": 700, "z-index": 20 } },
         { selector: "edge", style: { width: "data(w)", "line-color": "data(color)", "curve-style": "bezier", opacity: 0.86 } },
         { selector: "edge[etype='corr']", style: { "line-style": "dashed", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 8.5, color: "#475569", "text-background-color": "#ffffff", "text-background-opacity": 0.88, "text-background-padding": 1.5, opacity: 0.72 } },
+        { selector: "edge[etype='string']", style: { "line-style": "dotted", "line-color": "#7c3aed", width: "data(w)", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 8, color: "#6d28d9", "text-background-color": "#ffffff", "text-background-opacity": 0.9, "text-background-padding": 1.5, opacity: 0.85 } },
+        { selector: "node[kind='string']", style: { "border-style": "dashed", "border-color": "#7c3aed", "border-width": 2, "background-color": "#ede9fe", color: "#5b21b6" } },
       ],
     });
     cy.on("tap", "node", (evt) => {
@@ -113,6 +116,71 @@
     cy.fit(undefined, 40);
     const sub = $("net-subtitle");
     if (sub) sub.textContent = hubMode === "drug" ? `${activeDrug} Top Driver Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)` : `${full.symbol[activeIdx]} Interaction Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+    if (showStringPpi && hubMode === "gene" && activeIdx >= 0) overlayStringPpi(activeIdx);
+  }
+
+  async function overlayStringPpi(idx) {
+    if (!cy || !full) return;
+    const sym = full.symbol[idx];
+    const sub = $("net-subtitle");
+    let partners = stringCache.get(sym);
+    if (!partners) {
+      if (sub) sub.textContent = `Loading STRING PPI for ${sym}…`;
+      try {
+        const url = `https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(sym)}&species=9606&required_score=700&limit=8`;
+        const res = await fetch(url);
+        partners = res.ok ? await res.json() : [];
+      } catch { partners = []; }
+      stringCache.set(sym, partners);
+    }
+    if (!showStringPpi || activeIdx !== idx || viewTab !== "graph") return;
+    const symUp = sym.toUpperCase();
+    let added = 0;
+    const symToIdx = new Map();
+    for (let i = 0; i < full.symbol.length; i++) {
+      const u = full.symbol[i].toUpperCase();
+      if (!symToIdx.has(u)) symToIdx.set(u, i);
+    }
+    partners.forEach((p, k) => {
+      const a = (p.preferredName_A || "").toUpperCase();
+      const b = (p.preferredName_B || "").toUpperCase();
+      const otherSym = a === symUp ? p.preferredName_B : p.preferredName_A;
+      if (!otherSym || otherSym.toUpperCase() === symUp) return;
+      const bogoIdx = symToIdx.get(otherSym.toUpperCase());
+      const nid = bogoIdx !== undefined ? `g_${bogoIdx}` : `str_${otherSym}`;
+      if (cy.getElementById(nid).empty()) {
+        cy.add({
+          data: {
+            id: nid,
+            label: otherSym,
+            kind: "string",
+            ...(bogoIdx !== undefined ? { orfIdx: bogoIdx } : {}),
+            color: "#ede9fe",
+            size: 20,
+            bw: 2,
+            bc: "#7c3aed",
+          },
+        });
+      }
+      const eid = `estr_${idx}_${otherSym}`;
+      if (cy.getElementById(eid).empty()) {
+        const sc = typeof p.score === "number" ? p.score : 0.7;
+        cy.add({ data: { id: eid, source: `g_${idx}`, target: nid, etype: "string", rlabel: k < 4 ? `S=${sc.toFixed(2)}` : "", w: 1.5 + (sc - 0.65) * 3.5, color: "#7c3aed" } });
+        added++;
+      }
+    });
+    if (added > 0) {
+      cy.layout({
+        name: "concentric",
+        padding: 44,
+        animate: false,
+        minNodeSpacing: 28,
+        concentric: (n) => (n.id() === `g_${idx}` ? 3 : n.data("kind") === "drug" ? 2 : 1),
+        levelWidth: () => 1,
+      }).run();
+      cy.fit(undefined, 40);
+    }
+    if (sub) sub.textContent = `${sym} Interaction Subnetwork + ${added} STRING PPI (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
   }
 
   function drawGlobalMap() {
@@ -161,15 +229,22 @@
     const partners = (full.corr[activeIdx] || []).slice(0, 6);
     const nbr = partners.length ? `<div style="margin-top:0.6rem;padding-top:0.55rem;border-top:1px solid var(--line);font-size:0.75rem;"><span style="color:var(--muted)">Co-responsive ORFs: </span>` +
       partners.map(([ni, r]) => `<button class="sim-tab" style="padding:0.12rem 0.42rem;margin:2px;" data-nbr="${ni}">${full.symbol[ni]} <span style="opacity:0.65">${r.toFixed(2)}</span></button>`).join("") + `</div>` : "";
-    const extLinks = `<div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+    const extLinks = `<div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+      <a class="pub-link" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">HPA ↗</a>
       <a class="pub-link" href="https://string-db.org/network/homo_sapiens/${encodeURIComponent(sym)}" target="_blank" rel="noopener">STRING ↗</a>
       <a class="pub-link" href="https://depmap.org/portal/gene/${encodeURIComponent(sym)}" target="_blank" rel="noopener">DepMap ↗</a>
       <a class="pub-link" href="https://www.cbioportal.org/results/cancerTypesSummary?case_set_id=all&gene_list=${encodeURIComponent(sym)}&cancer_study_list=tcga_pan_can_atlas_2018" target="_blank" rel="noopener">TCGA ↗</a>
       ${eid ? `<a class="pub-link" href="https://www.ncbi.nlm.nih.gov/gene/${eid}" target="_blank" rel="noopener">NCBI ↗</a>` : ""}
     </div>`;
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;gap:0.4rem;flex-wrap:wrap;">
+    const hp = hpa?.[String(oid)];
+    const hpaRow = hp ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
+      <span class="badge" style="padding:0.14rem 0.48rem;">HPA Prognosis: <strong style="color:#0f766e;">${hp[0]} fav</strong> · <strong style="color:#c81e51;">${hp[1]} unfav</strong></span>
+      ${hp[2] ? `<span class="badge badge-res" style="padding:0.14rem 0.48rem;">TCGA Cisplatin R</span>` : ""}
+      ${hp[3] ? `<span class="badge badge-res" style="padding:0.14rem 0.48rem;">TCGA 5-FU R</span>` : ""}
+    </div>` : "";
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.42rem;gap:0.4rem;flex-wrap:wrap;">
       <div><strong style="font-size:1.1rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
-      ${extLinks}</div>${bars}${nbr}`;
+      ${extLinks}</div>${hpaRow}${bars}${nbr}`;
     el.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(b.getAttribute("data-nbr"), 10)); }));
   }
 
@@ -231,6 +306,12 @@
   function bind() {
     $("drug-select")?.addEventListener("change", (e) => { activeDrug = e.target.value; page = 0; renderGraph(); renderGene(); renderTable(); });
     $("btn-drug-hub")?.addEventListener("click", () => { hubMode = hubMode === "drug" ? "gene" : "drug"; renderGraph(); });
+    $("btn-string-ppi")?.addEventListener("click", (e) => {
+      showStringPpi = !showStringPpi;
+      e.currentTarget.classList.toggle("active", showStringPpi);
+      hubMode = "gene";
+      renderGraph();
+    });
     $("edge-filter")?.addEventListener("change", (e) => { edgeFilter = e.target.value; hubMode = "gene"; renderGraph(); });
     document.querySelectorAll("[data-view-tab]").forEach((b) => b.addEventListener("click", () => {
       viewTab = b.getAttribute("data-view-tab");
@@ -283,6 +364,7 @@
     if ($("drug-select")) $("drug-select").innerHTML = summary.drugs.map((d) => `<option value="${d.key}" ${d.key === activeDrug ? "selected" : ""}>${d.label} (${d.drug_class}) — ${d.n_resist + d.n_sensit} hits</option>`).join("");
     renderSynergyAndEndo();
     full = await fetch("../../data/bogo_atlas_full.json").then((r) => r.json());
+    hpa = await fetch("../../data/bogo_hpa.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
     bounds = { x0, x1, y0, y1 };
