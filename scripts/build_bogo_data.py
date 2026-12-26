@@ -82,6 +82,7 @@ def main():
 
     orf_id, symbol, entrez, resp_type, n_resp = [], [], [], [], []
     fc_map = {k: [] for k, _, _ in DRUGS}
+    mp_map = {k: [] for k, _, _ in DRUGS}
     mq_map = {k: [] for k, _, _ in DRUGS}
     sym_to_idxs = {}
     orf_to_idx = {}
@@ -102,6 +103,7 @@ def main():
 
         for dk, _, _ in DRUGS:
             fc_map[dk].append(clean_num(row[col[f"FC_{dk}"]], 3))
+            mp_map[dk].append(mlog10(row[col[f"pval_{dk}"]]))
             mq_map[dk].append(mlog10(row[col[f"adj_pval_{dk}"]]))
 
     n_total = len(orf_id)
@@ -127,6 +129,7 @@ def main():
                 nx[idx] = x
                 ny[idx] = y
                 net_mapped += 1
+                break
 
     # --- S16: SAFE / Functional enrichment signals ---
     ws16 = wb["S16"]
@@ -225,23 +228,27 @@ def main():
         })
     wb.close()
 
-    # --- Per-drug stats & top hits ---
+    # --- Per-drug stats & top hits (manuscript rule: p < 0.05 & |log2FC| >= 0.5) ---
     drug_meta = []
     top_hits = {}
     mlog10_005 = -math.log10(0.05)  # ~1.301
     for dk, label, dclass in DRUGS:
         fcs = fc_map[dk]
+        mps = mp_map[dk]
         mqs = mq_map[dk]
         res_hits, sen_hits = [], []
+        n_fdr = 0
         for i in range(n_total):
-            f, q = fcs[i], mqs[i]
-            if f is None or q is None:
+            f, p, q = fcs[i], mps[i], mqs[i]
+            if f is None or p is None:
                 continue
-            if q >= mlog10_005:
+            if abs(f) >= 0.5 and q is not None and q >= mlog10_005:
+                n_fdr += 1
+            if abs(f) >= 0.5 and p >= mlog10_005:
                 if f > 0:
-                    res_hits.append((f, q, i))
-                elif f < 0:
-                    sen_hits.append((f, q, i))
+                    res_hits.append((f, p, i))
+                else:
+                    sen_hits.append((f, p, i))
         res_hits.sort(key=lambda x: x[0], reverse=True)
         sen_hits.sort(key=lambda x: x[0])
         drug_meta.append({
@@ -250,10 +257,11 @@ def main():
             "drug_class": dclass,
             "n_resist": len(res_hits),
             "n_sensit": len(sen_hits),
+            "n_fdr": n_fdr,
         })
         top_hits[dk] = {
-            "resist": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mq": q} for f, q, i in res_hits[:20]],
-            "sensit": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mq": q} for f, q, i in sen_hits[:20]],
+            "resist": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mp": p} for f, p, i in res_hits[:20]],
+            "sensit": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mp": p} for f, p, i in sen_hits[:20]],
         }
 
     summary = {
@@ -280,6 +288,7 @@ def main():
         "ny": ny,
         "drugs": [k for k, _, _ in DRUGS],
         "fc": fc_map,
+        "mp": mp_map,
         "mq": mq_map,
     }
 

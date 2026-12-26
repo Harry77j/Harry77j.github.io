@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kyeong Beom (Harry) Jo — Functional Genomics &amp; Virtual Cell Research</title>
-  <meta name="description" content="Ph.D. researcher at McGill University &amp; RI-MUHC mapping proteome-wide gain-of-function perturbation landscapes and benchmarking virtual cell foundation models." />
+  <meta name="description" content="Ph.D. researcher at McGill University &amp; RI-MUHC studying proteome-wide gain-of-function perturbation screening and virtual cell benchmarking." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,27 +22,23 @@
         <a href="#research" data-en="Research" data-ko="연구">Research</a>
         <a href="./publications/bogo/" class="nav-atlas">BOGO Atlas ↗</a>
         <a href="#publications" data-en="Publications" data-ko="논문">Publications</a>
-        <a href="#experience" data-en="Experience" data-ko="경력">Experience</a>
+        <a href="#cv" data-en="Experience" data-ko="경력">Experience</a>
       </nav>
-      <div class="controls">
-        <button id="lang-toggle" class="pill-toggle" type="button" aria-label="Toggle language">한국어</button>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">☀</button>
-      </div>
+      <button id="lang-toggle" class="pill-toggle" type="button" aria-label="Toggle language">한국어</button>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
       <div class="hero-grid">
-        <div class="card">
-          <span class="badge badge-teal"><span class="dot"></span>
-            <span data-en="Ph.D. Student · McGill University &amp; RI-MUHC · FRQS Scholar" data-ko="박사과정 · McGill University &amp; RI-MUHC · FRQS 장학생">Ph.D. Student · McGill University &amp; RI-MUHC · FRQS Scholar</span>
-          </span>
-          <h1 data-en="Mapping how single-copy human proteins reshape cancer drug response." data-ko="단일 카피 인간 단백질이 항암제 반응 지형을 어떻게 바꾸는지 지도화합니다.">Mapping how single-copy human proteins reshape cancer drug response.</h1>
-          <p class="hero-lead" data-en="I am a Ph.D. researcher in the <a href='https://kimlab.us/' target='_blank' style='color:var(--teal);font-weight:600;'>Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. Combining proteome-wide ORFeome gain-of-function (GOF) screening with AI virtual cell benchmarking, I uncover mechanisms of chemotherapy resistance and rational drug combinations." data-ko="맥길 대학교 및 RI-MUHC <a href='https://kimlab.us/' target='_blank' style='color:var(--teal);font-weight:600;'>김대겸 교수님 연구실</a>에서 박사과정을 밟고 있습니다. 프로테옴 규모 ORFeome 과발현(GOF) 스크리닝과 AI 가상세포 벤치마킹을 결합해 항암제 내성 기전과 합리적 병용 요법을 찾습니다.">I am a Ph.D. researcher in the <a href="https://kimlab.us/" target="_blank" style="color:var(--teal);font-weight:600;">Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. Combining proteome-wide ORFeome gain-of-function (GOF) screening with AI virtual cell benchmarking, I uncover mechanisms of chemotherapy resistance and rational drug combinations.</p>
+        <img src="./assets/avatar.png" alt="Kyeong Beom (Harry) Jo" class="hero-photo" />
+        <div>
+          <div class="eyebrow" data-en="Ph.D. Student · McGill University &amp; RI-MUHC · FRQS Scholar" data-ko="박사과정 · McGill University &amp; RI-MUHC · FRQS 장학생">Ph.D. Student · McGill University &amp; RI-MUHC · FRQS Scholar</div>
+          <h1 class="serif" data-en="Kyeong Beom (Harry) Jo" data-ko="조경범 (Harry Jo)">Kyeong Beom (Harry) Jo</h1>
+          <p class="hero-lead" data-en="I am a Ph.D. researcher in the <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. Using single-copy human ORFeome gain-of-function (GOF) screening and AI virtual cell benchmarking, I map how gene overexpression shapes cancer chemotherapy response and reveals rational drug combinations." data-ko="맥길 대학교 및 RI-MUHC <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>김대겸 교수님 연구실</a>에서 박사과정을 밟고 있습니다. 단일 카피 인간 ORFeome 과발현(GOF) 스크리닝과 AI 가상세포 벤치마킹을 통해 유전자 과발현이 항암제 반응에 미치는 영향을 지도화하고 합리적 병용 전략을 연구합니다.">I am a Ph.D. researcher in the <a href="https://kimlab.us/" target="_blank" style="color:var(--accent);font-weight:600;">Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. Using single-copy human ORFeome gain-of-function (GOF) screening and AI virtual cell benchmarking, I map how gene overexpression shapes cancer chemotherapy response and reveals rational drug combinations.</p>
           <div class="hero-actions">
-            <a href="./publications/bogo/" class="btn btn-primary" data-en="Explore BOGO Interactive Atlas →" data-ko="BOGO 인터랙티브 아틀라스 탐색 →">Explore BOGO Interactive Atlas →</a>
-            <a href="#publications" class="btn" data-en="All Publications (8)" data-ko="전체 논문 (8편)">All Publications (8)</a>
+            <a href="./publications/bogo/" class="btn btn-primary" data-en="Explore BOGO Interactive Atlas →" data-ko="BOGO 인터랙티브 아틀라스 보기 →">Explore BOGO Interactive Atlas →</a>
+            <a href="#publications" class="btn" data-en="Publications" data-ko="논문 목록">Publications</a>
           </div>
           <div class="social-row">
             <a href="https://scholar.google.com/citations?user=fiWHs_IAAAAJ&hl=en" target="_blank">Google Scholar ↗</a>
@@ -52,28 +48,6 @@
             <a href="mailto:kyeong.jo@mail.mcgill.ca" class="mono">kyeong.jo@mail.mcgill.ca</a>
           </div>
         </div>
-
-        <div class="card banner-card">
-          <img src="./assets/banner.jpg" alt="Functional Genomics and AI Virtual Cell Banner" class="banner-img" />
-          <div class="stat-grid">
-            <div class="stat-tile">
-              <div class="stat-val mono" style="color:var(--teal)">14,506</div>
-              <div class="stat-lbl" data-en="Human ORFs Screened" data-ko="스크리닝 인간 ORF">Human ORFs Screened</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-val mono" style="color:var(--coral)">16</div>
-              <div class="stat-lbl" data-en="Anticancer Drugs" data-ko="항암제 (4대 기전)">Anticancer Drugs</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-val mono" style="color:var(--indigo)">11,597</div>
-              <div class="stat-lbl" data-en="Network ORF Nodes" data-ko="유사도 네트워크 노드">Network ORF Nodes</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-val mono" style="color:var(--amber)">9</div>
-              <div class="stat-lbl" data-en="Foundation Backbones" data-ko="파운데이션 백본 모델">Foundation Backbones</div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -81,38 +55,80 @@
       <div class="section-head">
         <div>
           <h2 class="section-title" data-en="Featured Research" data-ko="대표 연구">Featured Research</h2>
-          <p class="section-sub" data-en="Interactive visual stories, open-source pipelines, and standardized perturbation corpora." data-ko="인터랙티브 연구 스토리, 오픈소스 파이프라인 및 표준화 섭동 코퍼스.">Interactive visual stories, open-source pipelines, and standardized perturbation corpora.</p>
+          <p class="section-sub" data-en="Interactive visual explanations and open-source functional genomics resources." data-ko="인터랙티브 연구 시각화 및 오픈소스 기능유전체 리소스.">Interactive visual explanations and open-source functional genomics resources.</p>
         </div>
       </div>
-      <div class="grid-2">
-        <article class="card feat-card">
+      <div class="divider-list">
+        <article class="project-row">
+          <a href="./publications/bogo/" class="project-thumb" aria-label="Open BOGO Interactive Atlas">
+            <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="140" fill="#f8fafc"/>
+              <line x1="68" y1="68" x2="108" y2="48" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="68" y1="68" x2="102" y2="92" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="108" y1="48" x2="152" y2="40" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="108" y1="48" x2="146" y2="76" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="102" y1="92" x2="146" y2="76" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="146" y1="76" x2="188" y2="54" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="146" y1="76" x2="182" y2="102" stroke="#cbd5e1" stroke-width="1.2"/>
+              <circle cx="52" cy="52" r="22" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-opacity="0.35"/>
+              <circle cx="52" cy="52" r="6" fill="#2563eb"/>
+              <circle cx="108" cy="48" r="20" fill="#c81e51" fill-opacity="0.10" stroke="#c81e51" stroke-opacity="0.35"/>
+              <circle cx="108" cy="48" r="6.5" fill="#c81e51"/>
+              <circle cx="102" cy="92" r="18" fill="#0f766e" fill-opacity="0.10" stroke="#0f766e" stroke-opacity="0.35"/>
+              <circle cx="102" cy="92" r="5.5" fill="#0f766e"/>
+              <circle cx="152" cy="40" r="4.5" fill="#c81e51"/>
+              <circle cx="146" cy="76" r="22" fill="#7c3aed" fill-opacity="0.09" stroke="#7c3aed" stroke-opacity="0.3"/>
+              <circle cx="146" cy="76" r="6" fill="#7c3aed"/>
+              <circle cx="188" cy="54" r="5" fill="#1d6fb8"/>
+              <circle cx="182" cy="102" r="5" fill="#1d6fb8"/>
+              <text x="16" y="126" fill="#64748b" font-size="9" font-family="JetBrains Mono,monospace" font-weight="600">Bxb1 → Network → Synergy</text>
+            </svg>
+          </a>
           <div>
             <div class="chip-row">
-              <span class="badge badge-teal" data-en="Interactive Story + Live Atlas" data-ko="인터랙티브 스토리 + 라이브 아틀라스">Interactive Story + Live Atlas</span>
-              <span class="badge badge-coral">Under Revision · Genome Medicine</span>
+              <span class="badge badge-teal" data-en="Interactive Story + Explorer" data-ko="인터랙티브 스토리 + 탐색기">Interactive Story + Explorer</span>
+              <span class="badge badge-res">Under Revision · Genome Medicine</span>
             </div>
             <h3>BOGO: A Proteome-Wide Gain-of-Function Atlas Mapping Chemotherapy Response</h3>
-            <p data-en="Single-copy Bxb1 landing-pad human ORFeome screening across 16 anticancer drugs maps resistance and sensitization profiles, uncovers endolysosomal drug-trapping cascades, and validates tumor-selective TAS-102 + ABT-263 synergy." data-ko="단일 카피 Bxb1 landing pad 기반 인간 ORFeome을 16종 항암제에 스크리닝해 내성·민감성 지형을 구축하고, 엔도리소좀 약물 격리 경로 및 종양 선택적 TAS-102 + ABT-263 병용 시너지를 검증했습니다.">Single-copy Bxb1 landing-pad human ORFeome screening across 16 anticancer drugs maps resistance and sensitization profiles, uncovers endolysosomal drug-trapping cascades, and validates tumor-selective TAS-102 + ABT-263 synergy.</p>
-          </div>
-          <div class="chip-row">
-            <a href="./publications/bogo/" class="btn btn-primary btn-sm" data-en="Open Interactive Atlas →" data-ko="인터랙티브 아틀라스 열기 →">Open Interactive Atlas →</a>
-            <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank" class="btn btn-sm">bioRxiv</a>
-            <a href="https://github.com/Harry77j/BOGO_analysis" target="_blank" class="btn btn-sm">GitHub</a>
+            <p data-en="Site-specific Bxb1 landing-pad integration of human ORFeome cDNAs paired with systematic chemotherapy profiling, co-response network mapping, and rational combination discovery (TAS-102 + ABT-263)." data-ko="Bxb1 landing pad로 인간 ORFeome을 세포당 단일 카피로 통합해 항암제 반응 지형과 유사도 네트워크를 구축하고, 내성을 극복하는 병용 전략(TAS-102 + ABT-263)을 검증했습니다.">Site-specific Bxb1 landing-pad integration of human ORFeome cDNAs paired with systematic chemotherapy profiling, co-response network mapping, and rational combination discovery (TAS-102 + ABT-263).</p>
+            <div class="chip-row">
+              <a href="./publications/bogo/" class="btn btn-primary btn-sm" data-en="Open Interactive Page →" data-ko="인터랙티브 페이지 열기 →">Open Interactive Page →</a>
+              <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank" class="btn btn-sm">bioRxiv</a>
+              <a href="https://github.com/Harry77j/BOGO_analysis" target="_blank" class="btn btn-sm">GitHub</a>
+            </div>
           </div>
         </article>
 
-        <article class="card feat-card">
+        <article class="project-row">
+          <a href="https://github.com/Harry77j/GOF_embedding" target="_blank" class="project-thumb" aria-label="GOF_embedding repository">
+            <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="140" fill="#f8fafc"/>
+              <g fill="#0f766e" opacity="0.82">
+                <rect x="28" y="34" width="14" height="14" rx="3"/><rect x="46" y="34" width="14" height="14" rx="3" opacity="0.5"/>
+                <rect x="64" y="34" width="14" height="14" rx="3" opacity="0.28"/><rect x="82" y="34" width="14" height="14" rx="3" opacity="0.7"/>
+                <rect x="28" y="52" width="14" height="14" rx="3" opacity="0.4"/><rect x="46" y="52" width="14" height="14" rx="3" opacity="0.9"/>
+                <rect x="64" y="52" width="14" height="14" rx="3" opacity="0.6"/><rect x="82" y="52" width="14" height="14" rx="3" opacity="0.3"/>
+                <rect x="28" y="70" width="14" height="14" rx="3" opacity="0.2"/><rect x="46" y="70" width="14" height="14" rx="3" opacity="0.45"/>
+                <rect x="64" y="70" width="14" height="14" rx="3" opacity="0.95"/><rect x="82" y="70" width="14" height="14" rx="3" opacity="0.55"/>
+              </g>
+              <path d="M108,59 L134,59" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <rect x="142" y="36" width="70" height="12" rx="4" fill="#1d6fb8" fill-opacity="0.8"/>
+              <rect x="142" y="54" width="54" height="12" rx="4" fill="#0f766e" fill-opacity="0.75"/>
+              <rect x="142" y="72" width="62" height="12" rx="4" fill="#6d28d9" fill-opacity="0.7"/>
+              <text x="16" y="126" fill="#64748b" font-size="9" font-family="JetBrains Mono,monospace" font-weight="600">BOGO-Std-v1 · Virtual Cell Eval</text>
+            </svg>
+          </a>
           <div>
             <div class="chip-row">
-              <span class="badge badge-indigo">Virtual Cell Benchmark</span>
-              <span class="badge" data-en="Leaderboard Coming Soon" data-ko="리더보드 확장 예정">Leaderboard Coming Soon</span>
+              <span class="badge badge-violet">Virtual Cell Benchmark</span>
+              <span class="badge" data-en="Interactive View Planned" data-ko="벤치마크 뷰어 추가 예정">Interactive View Planned</span>
             </div>
             <h3>GOF_embedding (BOGO-Std-v1): Evaluating Virtual Cell Models on Human ORFeome GOF</h3>
-            <p data-en="Standardized BOGO-Std-v1 corpus, categorized 9-backbone foundation model embeddings, and strict outer-fold evaluation pipelines for benchmarking single-copy gain-of-function perturbation prediction." data-ko="표준화된 BOGO-Std-v1 코퍼스, 9개 백본 파운데이션 모델 임베딩, 엄격한 outer-fold 벤치마크 파이프라인으로 단일 카피 GOF 섭동 예측 성능을 평가합니다.">Standardized BOGO-Std-v1 corpus, categorized 9-backbone foundation model embeddings, and strict outer-fold evaluation pipelines for benchmarking single-copy gain-of-function perturbation prediction.</p>
-          </div>
-          <div class="chip-row">
-            <a href="https://doi.org/10.5281/zenodo.25390257" target="_blank" class="btn btn-sm">Zenodo DOI ↗</a>
-            <a href="https://github.com/Harry77j/GOF_embedding" target="_blank" class="btn btn-sm">GitHub</a>
+            <p data-en="Standardized corpus, categorized foundation model embeddings, and strict outer-fold evaluation pipelines for benchmarking virtual cell models on single-copy gain-of-function perturbations." data-ko="단일 카피 인간 ORFeome GOF 섭동 데이터를 기반으로 파운데이션 모델 임베딩을 비교 평가하는 표준화 코퍼스(BOGO-Std-v1) 및 엄격한 outer-fold 벤치마크 파이프라인입니다.">Standardized corpus, categorized foundation model embeddings, and strict outer-fold evaluation pipelines for benchmarking virtual cell models on single-copy gain-of-function perturbations.</p>
+            <div class="chip-row">
+              <a href="https://doi.org/10.5281/zenodo.25390257" target="_blank" class="btn btn-sm">Zenodo DOI ↗</a>
+              <a href="https://github.com/Harry77j/GOF_embedding" target="_blank" class="btn btn-sm">GitHub</a>
+            </div>
           </div>
         </article>
       </div>
@@ -125,24 +141,24 @@
           <p class="section-sub" data-en="* indicates first / co-first authorship." data-ko="* 표시는 제1 / 공동 제1저자 논문입니다.">* indicates first / co-first authorship.</p>
         </div>
         <div class="chip-row">
-          <button class="filter-btn active" data-pub-filter="all" type="button">All (8)</button>
-          <button class="filter-btn" data-pub-filter="first" type="button">First Author (2)</button>
-          <button class="filter-btn" data-pub-filter="genomics" type="button">Functional Genomics (4)</button>
-          <button class="filter-btn" data-pub-filter="omics" type="button">EVs &amp; Multi-Omics (4)</button>
+          <button class="filter-btn active" data-pub-filter="all" type="button">All</button>
+          <button class="filter-btn" data-pub-filter="first" type="button">First Author</button>
+          <button class="filter-btn" data-pub-filter="genomics" type="button">Functional Genomics</button>
+          <button class="filter-btn" data-pub-filter="omics" type="button">EVs &amp; Multi-Omics</button>
         </div>
       </div>
-      <div class="pub-list">
-        <article class="card pub-item" data-pub-cat="first genomics">
+      <div class="divider-list">
+        <article class="pub-item" data-pub-cat="first genomics">
           <div class="pub-title">A Proteome-Wide Gain-of-Function Atlas Mapping the Landscape of Chemotherapy Response</div>
           <div class="pub-authors"><strong style="color:var(--ink)">Jo KB*</strong>, Alruwaili MM, Kim DE, Koh Y, You K, et al.</div>
           <div class="pub-meta">
-            <span class="badge badge-coral">bioRxiv · 2025 · Under revision at Genome Medicine</span>
+            <span class="badge badge-res">bioRxiv · 2025 · Under revision at Genome Medicine</span>
             <a class="pub-link" href="./publications/bogo/">Interactive Atlas</a>
             <a class="pub-link" href="https://doi.org/10.1101/2025.09.02.673780" target="_blank">DOI</a>
             <a class="pub-link" href="https://github.com/Harry77j/BOGO_analysis" target="_blank">Code</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="omics genomics">
+        <article class="pub-item" data-pub-cat="omics genomics">
           <div class="pub-title">A Cross-Tissue Multi-Omics Atlas of Brain Transcriptomes and Liquid Biopsy EV Proteomes in Parkinson's Disease and Multiple System Atrophy</div>
           <div class="pub-authors">Lee EH, Lee Y, <strong style="color:var(--ink)">Jo KB</strong>, Song H, Han J, et al.</div>
           <div class="pub-meta">
@@ -150,15 +166,15 @@
             <a class="pub-link" href="https://doi.org/10.64898/2026.11.24.768920" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="omics genomics">
+        <article class="pub-item" data-pub-cat="omics genomics">
           <div class="pub-title">Deep Plasma Proteomics Coupled with Functional Genomics Reveals Drivers of Parkinson's Disease Progression and Levodopa Response</div>
           <div class="pub-authors">Kim JS, Jeong CH, Kim SH, Kim HY, Lee SM, <strong style="color:var(--ink)">Jo KB</strong>, et al.</div>
           <div class="pub-meta">
-            <span class="badge badge-indigo">bioRxiv · 2026 · Under revision at Signal Transduct. Target. Ther.</span>
+            <span class="badge badge-violet">bioRxiv · 2026 · Under revision at Signal Transduct. Target. Ther.</span>
             <a class="pub-link" href="https://doi.org/10.64898/2026.01.19.699565" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="genomics">
+        <article class="pub-item" data-pub-cat="genomics">
           <div class="pub-title">Oxygen-Dependent Subcellular Redistribution of PHD3 Links the Hypoxic Microenvironment to Mitochondrial Metabolic Reprogramming in ccRCC</div>
           <div class="pub-authors">Sim JL, Lim SY, Lee CJ, Kim HJ, Lee W, ..., <strong style="color:var(--ink)">Jo KB</strong>, et al.</div>
           <div class="pub-meta">
@@ -166,7 +182,7 @@
             <a class="pub-link" href="https://doi.org/10.1038/s12276-026-01814-z" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="omics">
+        <article class="pub-item" data-pub-cat="omics">
           <div class="pub-title">Biogenesis and Delivery of Extracellular Vesicles: Harnessing the Power of EVs for Diagnostics and Therapeutics</div>
           <div class="pub-authors">Yu J, Sane S, Kim JE, Yun SG, Kim HJ, <strong style="color:var(--ink)">Jo KB</strong>, et al.</div>
           <div class="pub-meta">
@@ -174,7 +190,7 @@
             <a class="pub-link" href="https://doi.org/10.3389/fmolb.2023.1330400" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="omics">
+        <article class="pub-item" data-pub-cat="omics">
           <div class="pub-title">miR-150-PTPMT1-Cardiolipin Signaling in Pulmonary Arterial Hypertension</div>
           <div class="pub-authors">Russomanno G, <strong style="color:var(--ink)">Jo KB</strong>, Abdul-Salam VB, Morgan C, Endruschat J, et al.</div>
           <div class="pub-meta">
@@ -182,7 +198,7 @@
             <a class="pub-link" href="https://doi.org/10.1016/j.omtn.2020.10.042" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="omics">
+        <article class="pub-item" data-pub-cat="omics">
           <div class="pub-title">Therapeutic Potential of KLF2-Induced Exosomal microRNAs in Pulmonary Hypertension</div>
           <div class="pub-authors">Sindi HA, Russomanno G, Satta S, Abdul-Salam VB, <strong style="color:var(--ink)">Jo KB</strong>, et al.</div>
           <div class="pub-meta">
@@ -190,7 +206,7 @@
             <a class="pub-link" href="https://doi.org/10.1038/s41467-020-14966-x" target="_blank">DOI</a>
           </div>
         </article>
-        <article class="card pub-item" data-pub-cat="first">
+        <article class="pub-item" data-pub-cat="first">
           <div class="pub-title">The Role of Complement in the Immunologic Microenvironment of Tumor Cells: Potential Therapeutic Targets</div>
           <div class="pub-authors"><strong style="color:var(--ink)">Jo KB*</strong>, Snape A.</div>
           <div class="pub-meta">
@@ -201,15 +217,10 @@
       </div>
     </section>
 
-    <section id="experience" class="section">
-      <div class="section-head">
+    <section id="cv" class="section">
+      <div class="grid-2">
         <div>
-          <h2 class="section-title" data-en="Experience, Honors &amp; Methods" data-ko="경력 · 수상 · 연구 역량">Experience, Honors &amp; Methods</h2>
-        </div>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <h3 style="margin-top:0;font-size:1rem;" data-en="Experience &amp; Education" data-ko="경력 및 학력">Experience &amp; Education</h3>
+          <h2 class="section-title" style="margin-bottom:1rem;" data-en="Experience &amp; Education" data-ko="경력 및 학력">Experience &amp; Education</h2>
           <ul class="timeline">
             <li><span class="yr mono">2025 – Present</span><br><strong>Ph.D. Student</strong>, McGill University &amp; RI-MUHC (<a href="https://kimlab.us/" target="_blank">Kim Lab</a>)</li>
             <li><span class="yr mono">2023 – 2025</span><br><strong>Research Affiliate</strong>, Roswell Park Comprehensive Cancer Center</li>
@@ -219,26 +230,18 @@
             <li><span class="yr mono">2013 – 2016</span><br><strong>B.Sc. (Hons) Biomedical Science</strong>, King's College London</li>
           </ul>
         </div>
-        <div class="card">
-          <h3 style="margin-top:0;font-size:1rem;" data-en="Selected Honors" data-ko="주요 장학 · 수상">Selected Honors</h3>
-          <ul class="timeline">
-            <li><span class="yr mono">2026 – 2030</span><br><strong>FRQS Doctoral Training Scholarship</strong><br><span style="color:var(--muted);font-size:0.8rem">Fonds de recherche du Québec – Santé</span></li>
-            <li><span class="yr mono">2026</span><br><strong>Mogam Study Abroad Scholarship</strong><br><span style="color:var(--muted);font-size:0.8rem">Mogam Science Scholarship Foundation</span></li>
+        <div>
+          <h2 class="section-title" style="margin-bottom:1rem;" data-en="Honors &amp; Methods" data-ko="장학 · 수상 및 역량">Honors &amp; Methods</h2>
+          <ul class="timeline" style="margin-bottom:1.35rem;">
+            <li><span class="yr mono">2026 – 2030</span><br><strong>FRQS Doctoral Training Scholarship</strong></li>
+            <li><span class="yr mono">2026</span><br><strong>Mogam Study Abroad Scholarship</strong></li>
             <li><span class="yr mono">2026</span><br><strong>Wellcome Connecting Science Bursary</strong></li>
             <li><span class="yr mono">2025 – Present</span><br><strong>VP Academic</strong>, CRP Student Council, RI-MUHC</li>
           </ul>
-        </div>
-        <div class="card">
-          <h3 style="margin-top:0;font-size:1rem;" data-en="Methods &amp; Stack" data-ko="분석 및 실험 역량">Methods &amp; Stack</h3>
-          <p style="font-size:0.8rem;color:var(--muted);margin:0 0 0.45rem;">Computational</p>
-          <div class="chip-row" style="margin-bottom:1rem;">
-            <span class="badge">Python</span><span class="badge">R</span><span class="badge">Perturb-seq</span>
-            <span class="badge">Linux / HPC</span><span class="badge">Foundation Models</span><span class="badge">Cytoscape</span>
-          </div>
-          <p style="font-size:0.8rem;color:var(--muted);margin:0 0 0.45rem;">Experimental</p>
           <div class="chip-row">
-            <span class="badge">Bxb1 Landing Pad</span><span class="badge">ORFeome Screening</span>
-            <span class="badge">Drug Synergy Assays</span><span class="badge">Cloning &amp; SDM</span>
+            <span class="badge">Python</span><span class="badge">R</span><span class="badge">Perturb-seq</span>
+            <span class="badge">Foundation Models</span><span class="badge">Bxb1 Landing Pad</span>
+            <span class="badge">ORFeome Screening</span><span class="badge">Drug Synergy</span>
           </div>
         </div>
       </div>

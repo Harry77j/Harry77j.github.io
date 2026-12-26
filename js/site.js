@@ -1,15 +1,5 @@
 (() => {
-  const THEME_KEY = "harry77j_theme";
   const LANG_KEY = "harry77j_lang";
-
-  function applyTheme(theme) {
-    const t = theme === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
-    localStorage.setItem(THEME_KEY, t);
-    const btn = document.getElementById("theme-toggle");
-    if (btn) btn.textContent = t === "dark" ? "☀" : "☾";
-    window.dispatchEvent(new CustomEvent("bogo:themechange", { detail: t }));
-  }
 
   function applyLang(lang) {
     const l = lang === "ko" ? "ko" : "en";
@@ -42,18 +32,10 @@
   }
 
   window.getSiteLang = () => document.documentElement.getAttribute("data-lang") || "en";
-  window.getSiteTheme = () => document.documentElement.getAttribute("data-theme") || "dark";
 
   document.addEventListener("DOMContentLoaded", () => {
-    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-    const savedLang = localStorage.getItem(LANG_KEY) || "en";
-    applyTheme(savedTheme);
-    applyLang(savedLang);
+    applyLang(localStorage.getItem(LANG_KEY) || "en");
     initFilters();
-
-    document.getElementById("theme-toggle")?.addEventListener("click", () => {
-      applyTheme(window.getSiteTheme() === "dark" ? "light" : "dark");
-    });
     document.getElementById("lang-toggle")?.addEventListener("click", () => {
       applyLang(window.getSiteLang() === "en" ? "ko" : "en");
     });
