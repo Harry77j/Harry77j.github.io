@@ -187,7 +187,6 @@ function init3DBxb1() {
 
   const capEl = document.getElementById("sim-bxb1-cap");
   const playBtn = document.getElementById("sim-bxb1-play");
-  const recBtn = document.getElementById("sim-bxb1-record");
   const scrub = document.getElementById("sim-bxb1-scrub");
   const tabs = document.querySelectorAll("[data-bxb-stage]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -286,28 +285,6 @@ function init3DBxb1() {
   }
 
   playBtn?.addEventListener("click", () => { playing = !playing; updateScene(t); });
-  recBtn?.addEventListener("click", () => {
-    if (!renderer.domElement.captureStream || typeof MediaRecorder === "undefined") {
-      alert("Video recording is not supported in this browser. Open Fullscreen Slide View to screen-record.");
-      return;
-    }
-    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
-    const stream = renderer.domElement.captureStream(30);
-    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
-    const chunks = [];
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-      a.download = "bogo_bxb1_3d_animation.webm";
-      a.click();
-      if (recBtn) { recBtn.disabled = false; recBtn.textContent = "⬇ Save Video (.webm)"; }
-    };
-    t = 0; playing = true; last = performance.now();
-    if (recBtn) { recBtn.disabled = true; recBtn.textContent = "● Recording (22s)…"; }
-    recorder.start();
-    setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, DUR * 1000);
-  });
   scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; updateScene(t); });
   tabs.forEach((b) => b.addEventListener("click", () => {
     const i = parseInt(b.getAttribute("data-bxb-stage"), 10);

@@ -60,8 +60,6 @@
       </div>
       <div class="sim-controls">
         <button id="sim-bxb1-play" class="btn btn-sm" type="button">❚❚ Pause</button>
-        <button id="sim-bxb1-record" class="btn btn-sm" type="button">⬇ Save Video (.webm)</button>
-        <a href="./animation.html" class="btn btn-sm" target="_blank">Slide View ↗</a>
         <div class="sim-tabs">
           <button class="sim-tab active" data-bxb-stage="0" type="button">01 Donor Plasmid</button>
           <button class="sim-tab" data-bxb-stage="1" type="button">02 Cell Entry</button>
@@ -72,16 +70,6 @@
       </div>
       <p id="sim-bxb1-cap" class="sim-caption"></p>
     </section>
-
-    <!-- Plain-language ORF / ORFeome primer -->
-    <div class="panel" style="background:var(--surface-soft);padding:0.9rem 1.15rem;margin-bottom:1.25rem;display:flex;gap:0.85rem;align-items:flex-start;flex-wrap:wrap;">
-      <span class="badge badge-teal" style="margin-top:2px;">ORF Primer</span>
-      <p style="margin:0;font-size:0.86rem;color:var(--ink-soft);flex:1;min-width:260px;"
-         data-en="<strong>What is an ORF?</strong> An <em>Open Reading Frame</em> (ORF) is the protein-coding DNA segment of a gene. The <strong>human ORFeome</strong> is a genome-scale library of full-length human ORFs. Unlike CRISPR knockout (turning genes <em>off</em>), BOGO turns each gene <em>on</em>—one precise copy per cell—to mirror gene amplification and overexpression seen in drug-resistant tumors."
-         data-ko="<strong>ORF란?</strong> <em>Open Reading Frame</em>(열린 해독틀)은 유전자 안에서 실제 단백질을 암호화하는 DNA 구간입니다. <strong>인간 ORFeome</strong>은 사람 전체 유전자의 전장 ORF를 모아 둔 라이브러리입니다. 유전자를 <em>끄는</em> CRISPR 녹아웃과 반대로, BOGO는 세포당 정확히 1카피씩 유전자를 <em>켜서</em> 내성 종양에서 흔한 유전자 증폭·과발현을 직접 재현합니다.">
-        <strong>What is an ORF?</strong> An <em>Open Reading Frame</em> (ORF) is the protein-coding DNA segment of a gene. The <strong>human ORFeome</strong> is a genome-scale library of full-length human ORFs. Unlike CRISPR knockout (turning genes <em>off</em>), BOGO turns each gene <em>on</em>—one precise copy per cell—to mirror gene amplification and overexpression seen in drug-resistant tumors.
-      </p>
-    </div>
 
     <!-- Animation 2: Chemotherapy Profile -> Similarity Network -> Synergy -->
     <section id="network-story" class="fig-box">
@@ -172,27 +160,17 @@
 
       <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
             <h3 style="margin:0;font-size:0.94rem;" data-en="Endolysosomal Trafficking Hits (S17)" data-ko="엔도리소좀 수송 핵심 유전자 (S17)">Endolysosomal Trafficking Hits (S17)</h3>
             <span class="badge badge-amber">TAS-102 log2FC</span>
           </div>
-          <p style="margin:0 0 0.7rem;font-size:0.79rem;color:var(--muted);"
-             data-en="<strong>Why this appears:</strong> SAFE enrichment on the similarity map identified <em>MVB / endosome</em> as a top hub (<em>p</em> = 0.001). Subunits across ESCRT → HOPS → V-ATPase (e.g., <code>SNF8</code>) shift TAS-102 sensitivity, pointing to vesicular trafficking &amp; autophagy as a shared drug-response axis."
-             data-ko="<strong>왜 나오나요?</strong> 글로벌 유사도 네트워크 SAFE 분석에서 <em>MVB/엔도좀</em>이 핵심 모듈(<em>p</em> = 0.001)로 도출되었습니다. ESCRT→HOPS→V-ATPase 복합체(예: <code>SNF8</code>)가 TAS-102 민감도를 일관되게 변화시켜, 소포 수송·자가포식이 공통 약물 반응 축임을 보여줍니다.">
-            <strong>Why this appears:</strong> SAFE enrichment on the similarity map identified <em>MVB / endosome</em> as a top hub (<em>p</em> = 0.001). Subunits across ESCRT → HOPS → V-ATPase (e.g., <code>SNF8</code>) shift TAS-102 sensitivity, pointing to vesicular trafficking &amp; autophagy as a shared drug-response axis.
-          </p>
           <div id="endo-card-body"></div>
         </div>
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
             <h3 style="margin:0;font-size:0.94rem;" data-en="TAS-102 + ABT-263 Synergy (S19)" data-ko="TAS-102 + ABT-263 병용 시너지 (S19)">TAS-102 + ABT-263 Synergy (S19)</h3>
             <span class="badge badge-res">Bliss Score</span>
           </div>
-          <p style="margin:0 0 0.7rem;font-size:0.79rem;color:var(--muted);"
-             data-en="<strong>Why this combination?</strong> Both <code>BCL2</code> (log2FC +0.56, <em>p</em> = 0.009) and Core <code>BCL2L2</code>/BCL-w (+0.70, <em>p</em> = 0.010) protect cells from TAS-102. Blocking BCL-2/BCL-w/BCL-xL with <strong>ABT-263</strong> removes that anti-apoptotic buffer, selectively killing cancer cells while sparing normal <code>hTERT-HPNE</code>."
-             data-ko="<strong>왜 이 병용인가요?</strong> BOGO 스크리닝에서 <code>BCL2</code>(+0.56, <em>p</em> = 0.009)와 Core <code>BCL2L2</code>(+0.70, <em>p</em> = 0.010)가 TAS-102 내성을 유도했습니다. 이에 BCL-2/BCL-w/BCL-xL 억제제 <strong>ABT-263</strong>을 병용해 정상 세포(<code>hTERT-HPNE</code>) 독성을 피하면서 암세포 선택적 시너지를 검증했습니다.">
-            <strong>Why this combination?</strong> Both <code>BCL2</code> (log2FC +0.56, <em>p</em> = 0.009) and Core <code>BCL2L2</code>/BCL-w (+0.70, <em>p</em> = 0.010) protect cells from TAS-102. Blocking BCL-2/BCL-w/BCL-xL with <strong>ABT-263</strong> removes that anti-apoptotic buffer, selectively killing cancer cells while sparing normal <code>hTERT-HPNE</code>.
-          </p>
           <div id="synergy-card-body"></div>
         </div>
       </div>
