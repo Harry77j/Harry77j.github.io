@@ -105,8 +105,7 @@
     const playBtn = document.getElementById("sim-net-play"), scrub = document.getElementById("sim-net-scrub");
     const tabs = document.querySelectorAll("[data-net-stage]");
     if (!svgEl || !capEl) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let t = reduced ? 17.4 : 0, playing = !reduced, last = performance.now();
+    let t = 0, playing = true, last = performance.now();
     function render() {
       const { svg, stage } = draw(t);
       svgEl.innerHTML = svg;
