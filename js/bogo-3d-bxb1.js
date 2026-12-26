@@ -194,7 +194,7 @@ function init3DBxb1() {
     { id: "lbl-wt", txt: "WT HeLa → AAVS1 Knock-in", show: (t) => t < 2.2, pos: () => new THREE.Vector3(0, 3.8, 0) },
     { id: "lbl-lp", txt: "BFP+ Landing Pad · EF1α–attP–mTagBFP2", show: (t) => t >= 1.8 && t < 5.0, pos: () => new THREE.Vector3(-0.3, 0.95, 0) },
     { id: "lbl-plasmid", txt: "attB – hORFeome – IRES – mCherry – polyA", show: (t) => t >= 5.0 && t < 15.2, pos: () => plasmid.position.clone().add(new THREE.Vector3(0, -1.55 * Math.max(0.45, plasmid.scale.x), 0)) },
-    { id: "lbl-bxb", txt: "Bxb1 (attP×attB)", show: (t) => t >= 10.6 && t < 19.4, pos: () => integrase.position.clone().add(new THREE.Vector3(-0.35, -0.98, 0)) },
+    { id: "lbl-bxb", txt: "Bxb1 integrase (attP × attB)", show: (t) => t >= 10.6 && t < 19.4, pos: () => integrase.position.clone().add(new THREE.Vector3(-0.85, -0.98, 0)) },
     { id: "lbl-orf", txt: "EF1α – Human ORF", show: (t) => t >= 16.5 && t < 23.0, pos: () => new THREE.Vector3(-0.25, 0.98, 0) },
     { id: "lbl-ires", txt: "IRES", show: (t) => t >= 16.6, pos: () => new THREE.Vector3(0.95, -1.42, 0) },
     { id: "lbl-mch", txt: "mCherry", show: (t) => t >= 16.8 && t < 23.2, pos: () => new THREE.Vector3(1.85, 0.98, 0) },

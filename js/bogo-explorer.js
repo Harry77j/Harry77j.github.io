@@ -237,10 +237,16 @@
       ${eid ? `<a class="pub-link" href="https://www.ncbi.nlm.nih.gov/gene/${eid}" target="_blank" rel="noopener">NCBI ↗</a>` : ""}
     </div>`;
     const hp = hpa?.[String(oid)];
+    const lang = window.getSiteLang ? window.getSiteLang() : "en";
+    const hpaTip = lang === "ko"
+      ? "HPA/TCGA 암종 중 고발현이 환자 생존에 유리한(좋은 예후) 또는 불리한(나쁜 예후) 암종 수 (논문 Table S13)"
+      : "Number of HPA/TCGA cancer types where high expression correlates with better (favorable) or worse (unfavorable) patient survival (Table S13).";
     const hpaRow = hp ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
-      <span class="badge" style="padding:0.14rem 0.48rem;">HPA Prognosis: <strong style="color:#0f766e;">${hp[0]} fav</strong> · <strong style="color:#c81e51;">${hp[1]} unfav</strong></span>
-      ${hp[2] ? `<span class="badge badge-res" style="padding:0.14rem 0.48rem;">TCGA Cisplatin R</span>` : ""}
-      ${hp[3] ? `<span class="badge badge-res" style="padding:0.14rem 0.48rem;">TCGA 5-FU R</span>` : ""}
+      <span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko"
+        ? `HPA 생존 예후 (고발현): <strong style="color:#0f766e;">좋은 예후 ${hp[0]}암종</strong> · <strong style="color:#c81e51;">나쁜 예후 ${hp[1]}암종</strong>`
+        : `HPA Survival (high expr.): <strong style="color:#0f766e;">${hp[0]} better</strong> · <strong style="color:#c81e51;">${hp[1]} worse</strong> cancer types`}</span>
+      ${hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported Cisplatin resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
+      ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported 5-FU resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
     </div>` : "";
     el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.42rem;gap:0.4rem;flex-wrap:wrap;">
       <div><strong style="font-size:1.1rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
@@ -371,5 +377,6 @@
     if ($("atlas-status")) $("atlas-status").textContent = "Interactive Network Ready";
     selectGene("BCL2L2");
     renderTable();
+    window.addEventListener("bogo:langchange", () => { if (activeIdx >= 0) renderGene(); });
   });
 })();

@@ -62,22 +62,26 @@
     s.push(`<text x="34" y="252" fill="#c81e51" font-size="8.8" font-family="JetBrains Mono,monospace">■ Resistance (log2FC ≥ +0.5)</text>`);
     s.push(`<text x="34" y="267" fill="#1d6fb8" font-size="8.8" font-family="JetBrains Mono,monospace">■ Sensitization (log2FC ≤ −0.5)</text>`);
 
+    const lerpFocus = (a, b, k) => a + (b - a) * k;
     if (p3 > 0.1) {
       DOMS.forEach((d, di) => {
         const hi = p4 > 0.1 && di === 0;
-        s.push(`<circle cx="${d.cx}" cy="${d.cy}" r="${d.r}" fill="${d.col}" fill-opacity="${(p3 * (hi ? 0.14 : 0.06)).toFixed(2)}" stroke="${d.col}" stroke-opacity="${(p3 * (hi ? 0.85 : 0.35)).toFixed(2)}" stroke-width="${hi ? 1.8 : 1}"/>`);
-        s.push(`<text x="${d.cx}" y="${d.cy + d.r + 13}" text-anchor="middle" fill="${hi ? "#0f172a" : "#475569"}" font-size="8.6" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${p3.toFixed(2)}">${d.lbl}</text>`);
+        const fOp = p3 * (di === 0 ? 1.0 : lerpFocus(1.0, 0.14, p4));
+        s.push(`<circle cx="${d.cx}" cy="${d.cy}" r="${d.r}" fill="${d.col}" fill-opacity="${(fOp * (hi ? 0.16 : 0.06)).toFixed(2)}" stroke="${d.col}" stroke-opacity="${(fOp * (hi ? 0.92 : 0.35)).toFixed(2)}" stroke-width="${hi ? 2.0 : 1}"/>`);
+        s.push(`<text x="${d.cx}" y="${d.cy + d.r + 13}" text-anchor="middle" fill="${hi ? "#0f172a" : "#475569"}" font-size="8.6" font-family="JetBrains Mono,monospace" font-weight="${hi ? 700 : 600}" opacity="${fOp.toFixed(2)}">${d.lbl}</text>`);
       });
     }
     if (p2 > 0.15) {
       for (let i = 0; i < GN.length - 1; i += 2) {
         const a = GN[i], b = GN[i + 1];
-        if (a.di === b.di) s.push(`<line x1="${n1(a.x)}" y1="${n1(a.y)}" x2="${n1(b.x)}" y2="${n1(b.y)}" stroke="#94a3b8" stroke-opacity="${(p2 * 0.45).toFixed(2)}" stroke-width="0.9"/>`);
+        const eOp = p2 * 0.45 * (a.di === 0 ? 1.0 : lerpFocus(1.0, 0.12, p4));
+        if (a.di === b.di) s.push(`<line x1="${n1(a.x)}" y1="${n1(a.y)}" x2="${n1(b.x)}" y2="${n1(b.y)}" stroke="${a.di === 0 && p4 > 0.1 ? a.col : "#94a3b8"}" stroke-opacity="${eOp.toFixed(2)}" stroke-width="${a.di === 0 && p4 > 0.1 ? 1.2 : 0.9}"/>`);
       }
     }
     GN.forEach((g) => {
       const x = mx + 120 + (g.x - (mx + 120)) * p2, y = my + 90 + (g.y - (my + 90)) * p2;
-      if (p2 > 0.03) s.push(`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(g.r)}" fill="${g.col}" opacity="${(0.3 + 0.65 * p2).toFixed(2)}"/>`);
+      const gOp = (0.3 + 0.65 * p2) * (g.di === 0 ? 1.0 : lerpFocus(1.0, 0.14, p4));
+      if (p2 > 0.03) s.push(`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(g.r)}" fill="${g.col}" opacity="${gOp.toFixed(2)}"/>`);
     });
 
     const bars = [
