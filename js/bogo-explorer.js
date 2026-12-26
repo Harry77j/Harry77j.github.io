@@ -18,6 +18,7 @@
   const fmt = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
   const pStr = (mp) => { if (mp == null) return "—"; const p = Math.pow(10, -mp); return p < 0.001 ? p.toExponential(1) : p.toFixed(3); };
   const isHit = (f, p) => f !== null && p !== null && Math.abs(f) >= FC_THR && p >= P_SIG;
+  const track = (name, params = {}) => { if (typeof window.gtag === "function") window.gtag("event", name, params); };
 
   function initCytoscape() {
     if (!window.cytoscape || !$("cy-network")) return;
@@ -469,7 +470,12 @@
     const rows = filtered(), start = page * 30;
     if (cnt) cnt.textContent = `${rows.length.toLocaleString()} hits`;
     body.innerHTML = rows.slice(start, start + 30).map((r) => `<tr class="clickable" data-i="${r.i}"><td class="mono" style="font-weight:600">${r.s}</td><td class="mono">${r.o}</td><td class="mono ${r.fc >= 0 ? "pos" : "neg"}">${r.fc >= 0 ? "+" : ""}${fmt(r.fc, 2)}</td><td class="mono">${pStr(r.mp)}</td><td>${r.type}</td></tr>`).join("");
-    body.querySelectorAll("[data-i]").forEach((tr) => tr.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(tr.getAttribute("data-i"), 10)); }));
+    body.querySelectorAll("[data-i]").forEach((tr) => tr.addEventListener("click", () => {
+      const idx = parseInt(tr.getAttribute("data-i"), 10);
+      hubMode = "gene";
+      selectGeneByIdx(idx);
+      track("gene_search", { gene: full.symbol[idx], source: "table" });
+    }));
     if ($("page-info")) $("page-info").textContent = `${rows.length ? start + 1 : 0}–${Math.min(start + 30, rows.length)} / ${rows.length}`;
   }
 
@@ -486,13 +492,14 @@
   }
 
   function bind() {
-    $("drug-select")?.addEventListener("change", (e) => { activeDrug = e.target.value; page = 0; renderGraph(); renderGene(); renderTable(); });
+    $("drug-select")?.addEventListener("change", (e) => { activeDrug = e.target.value; page = 0; renderGraph(); renderGene(); renderTable(); track("drug_select", { drug: activeDrug }); });
     $("btn-drug-hub")?.addEventListener("click", () => { hubMode = hubMode === "drug" ? "gene" : "drug"; renderGraph(); });
     $("btn-string-ppi")?.addEventListener("click", (e) => {
       showStringPpi = !showStringPpi;
       e.currentTarget.classList.toggle("active", showStringPpi);
       hubMode = "gene";
       renderGraph();
+      track("toggle_string_ppi", { enabled: showStringPpi, gene: full?.symbol?.[activeIdx] || "" });
     });
     $("edge-filter")?.addEventListener("change", (e) => { edgeFilter = e.target.value; hubMode = "gene"; renderGraph(); });
     document.querySelectorAll("[data-view-tab]").forEach((b) => b.addEventListener("click", () => {
@@ -515,11 +522,13 @@
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
       a.download = `gof_atlas_${base}.cyjs`;
       a.click();
+      track("export_cytoscape", { target: base, mode: hubMode });
     });
     $("export-sif")?.addEventListener("click", () => {
       if (!cy) return;
       const lines = ["Source\tInteraction\tTarget\tWeight", ...cy.edges().map((e) => `${cy.getElementById(e.data("source")).data("label")}\t${e.data("etype")}\t${cy.getElementById(e.data("target")).data("label")}\t${e.data("rlabel") || e.data("w").toFixed(2)}`)];
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/tab-separated-values" })); a.download = `bogo_${full.symbol[activeIdx]}_network.tsv`; a.click();
+      track("export_tsv", { gene: full.symbol[activeIdx] || "" });
     });
     $("sig-mode")?.addEventListener("change", (e) => { sigMode = e.target.value; page = 0; renderTable(); });
     $("filter-dir")?.addEventListener("change", (e) => { filterDir = e.target.value; page = 0; renderTable(); });
@@ -527,8 +536,10 @@
     $("prev-page")?.addEventListener("click", () => { if (page > 0) { page--; renderTable(); } });
     $("next-page")?.addEventListener("click", () => { if ((page + 1) * 30 < filtered().length) { page++; renderTable(); } });
     $("download-csv")?.addEventListener("click", () => {
-      const csv = ["Gene_Symbol,ORF_ID,Drug,log2FC,p_value,Type", ...filtered().map((r) => `${r.s},${r.o},${activeDrug},${r.fc},${pStr(r.mp)},"${r.type}"`)].join("\n");
+      const rows = filtered();
+      const csv = ["Gene_Symbol,ORF_ID,Drug,log2FC,p_value,Type", ...rows.map((r) => `${r.s},${r.o},${activeDrug},${r.fc},${pStr(r.mp)},"${r.type}"`)].join("\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `bogo_${activeDrug}_hits.csv`; a.click();
+      track("export_csv", { drug: activeDrug, row_count: rows.length });
     });
     document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => { const c = th.getAttribute("data-sort"); sortAsc = sortCol === c ? !sortAsc : c === "s"; sortCol = c; renderTable(); }));
     const inp = $("gene-search"), ac = $("ac-list");
@@ -548,11 +559,13 @@
         hubMode = "multi";
         renderGraph();
         renderGene();
+        track("gene_search", { gene: multiIdxs.map((i) => full.symbol[i]).join(","), source: "multi_enter", gene_count: multiIdxs.length });
       } else if (found.length === 1) {
         e.preventDefault();
         ac?.classList.remove("open");
         hubMode = "gene";
         selectGeneByIdx(found[0]);
+        track("gene_search", { gene: full.symbol[found[0]], source: "enter" });
       }
     });
     inp?.addEventListener("input", () => {
@@ -571,7 +584,13 @@
       const shown = hits.slice(0, 10);
       ac.innerHTML = shown.map((i) => `<div class="ac-item" data-ac="${i}"><span>${full.symbol[i]}</span><span class="mono" style="color:var(--muted)">#${full.orf_id[i]}</span></div>`).join("");
       ac.classList.toggle("open", shown.length > 0);
-      ac.querySelectorAll("[data-ac]").forEach((it) => it.addEventListener("click", () => { ac.classList.remove("open"); hubMode = "gene"; selectGeneByIdx(parseInt(it.getAttribute("data-ac"), 10)); }));
+      ac.querySelectorAll("[data-ac]").forEach((it) => it.addEventListener("click", () => {
+        const idx = parseInt(it.getAttribute("data-ac"), 10);
+        ac.classList.remove("open");
+        hubMode = "gene";
+        selectGeneByIdx(idx);
+        track("gene_search", { gene: full.symbol[idx], source: "autocomplete" });
+      }));
     });
     document.addEventListener("click", (e) => { if (ac && !e.target.closest?.(".search-wrap")) ac.classList.remove("open"); });
     const nc = $("network-canvas");
@@ -582,7 +601,12 @@
   document.addEventListener("DOMContentLoaded", async () => {
     const qc = $("quick-genes");
     if (qc) qc.innerHTML = QUICK.map((g) => `<button class="sim-tab" type="button" data-quick="${g}">${g}</button>`).join("");
-    qc?.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGene(b.getAttribute("data-quick")); }));
+    qc?.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => {
+      const sym = b.getAttribute("data-quick");
+      hubMode = "gene";
+      selectGene(sym);
+      track("gene_search", { gene: sym, source: "quick" });
+    }));
     bind();
     summary = await fetch("../../data/bogo_summary.json").then((r) => r.json());
     summary.domains.forEach((d, di) => d.indices.forEach((i) => domMap.set(i, di)));
