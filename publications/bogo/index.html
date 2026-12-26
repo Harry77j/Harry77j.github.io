@@ -24,7 +24,7 @@
       <nav class="nav">
         <a href="#bxb1" data-en="Gene Overexpression Platform" data-ko="유전자 과발현 플랫폼">Gene Overexpression Platform</a>
         <a href="#network-story" data-en="Chemotherapy Network" data-ko="항암제 네트워크">Chemotherapy Network</a>
-        <a href="#explorer" class="nav-atlas" data-en="Interactome Explorer" data-ko="인터랙톰 탐색기">Interactome Explorer</a>
+        <a href="#explorer" class="nav-atlas" data-en="Network Explorer" data-ko="네트워크 탐색기">Network Explorer</a>
       </nav>
       <button id="lang-toggle" class="pill-toggle" type="button">한국어</button>
     </div>
@@ -37,14 +37,14 @@
       </div>
       <h1 class="story-question serif"
           data-en="How does single-copy human gene overexpression reshape chemotherapy response—and reveal rational drug combinations?"
-          data-ko="인간 유전자를 단일 카피로 과발현시키면 항암제 반응 지형은 어떻게 바뀌고, 내성을 깨는 병용 타겟을 어떻게 찾을 수 있을까?">
+          data-ko="단일 카피 인간 유전자 과발현이 항암제 반응에 미치는 영향과 내성 극복 병용 전략">
         How does single-copy human gene overexpression reshape chemotherapy response—and reveal rational drug combinations?
       </h1>
       <p style="margin:0 0 0.9rem;font-size:0.89rem;color:var(--muted);">
         <strong style="color:var(--ink)">Kyeong Beom Jo*</strong>, Mohammed M. Alruwaili, Da-Eun Kim, Yongjun Koh, Kyungmin You, et al., Dae-Kyum Kim (<a href="https://kimlab.us/" target="_blank">Kim Lab</a>, McGill University &amp; RI-MUHC)
       </p>
       <div class="chip-row">
-        <a href="#explorer" class="btn btn-primary btn-sm" data-en="Open Interactome Explorer ↓" data-ko="인터랙톰 탐색기로 이동 ↓">Open Interactome Explorer ↓</a>
+        <a href="#explorer" class="btn btn-primary btn-sm" data-en="Open Network Explorer ↓" data-ko="네트워크 탐색기로 이동 ↓">Open Network Explorer ↓</a>
         <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank" class="btn btn-sm">bioRxiv Preprint ↗</a>
         <a href="https://github.com/Harry77j/BOGO_analysis" target="_blank" class="btn btn-sm">GitHub: BOGO_analysis ↗</a>
       </div>
@@ -52,7 +52,7 @@
 
     <!-- Animation 1: Real-Time 3D WebGL Bxb1 Molecular & Cellular Cinema -->
     <section id="bxb1" class="fig-box">
-      <div class="fig-label" data-en="3D Molecular Animation · Platform Architecture" data-ko="3D 분자 애니메이션 · 플랫폼 원리">3D Molecular Animation · Platform Architecture</div>
+      <div class="fig-label" data-en="Gene Overexpression Platform" data-ko="유전자 과발현 플랫폼 원리">Gene Overexpression Platform</div>
       <h2 class="fig-title" data-en="Single-Copy hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad" data-ko="Bxb1 Landing Pad를 통한 Chr19 AAVS1 단일 카피 hORFeome 세포 통합">Single-Copy hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad</h2>
       <div id="bxb1-3d-stage" class="stage-3d-wrap">
         <span class="stage-hint mono">Drag to rotate 3D view</span>
@@ -95,7 +95,7 @@
     <section id="explorer" class="section">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-en="GOF Atlas Gene–Drug &amp; Co-Response Interactome" data-ko="GOF Atlas 유전자–항암제 및 공동 반응 인터랙톰 탐색기">GOF Atlas Gene–Drug &amp; Co-Response Interactome</h2>
+          <h2 class="section-title" data-en="GOF Atlas Gene–Drug &amp; Co-Response Network" data-ko="GOF Atlas 유전자–항암제 및 공동 반응 네트워크 탐색기">GOF Atlas Gene–Drug &amp; Co-Response Network</h2>
           <p class="section-sub" data-en="Query any gene or drug to inspect differentially overexpressed ORFs* and co-responsive partner genes." data-ko="유전자 또는 약물을 검색해 차등 과발현 ORF(Differentially overexpressed ORFs)*와 공동 반응 파트너 유전자를 탐색하세요.">Query any gene or drug to inspect differentially overexpressed ORFs* and co-responsive partner genes.</p>
           <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--muted);" data-en="* p &lt; 0.05 and |log2FC| ≥ 0.5" data-ko="* p &lt; 0.05 및 |log2FC| ≥ 0.5">* p &lt; 0.05 and |log2FC| ≥ 0.5</p>
         </div>
@@ -219,8 +219,8 @@
 
   <script src="../../assets/vendor/cytoscape.min.js"></script>
   <script src="../../js/site.js"></script>
-  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226j"></script>
-  <script src="../../js/bogo-sim-net.js?v=20261226j"></script>
-  <script src="../../js/bogo-explorer.js?v=20261226j"></script>
+  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226l"></script>
+  <script src="../../js/bogo-sim-net.js?v=20261226l"></script>
+  <script src="../../js/bogo-explorer.js?v=20261226l"></script>
 </body>
 </html>

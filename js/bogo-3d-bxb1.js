@@ -17,8 +17,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 const STAGES = [
   { start: 0, end: 5.0, en: "1. WT → BFP+ Bxb1 Landing Pad — Starting from WT HeLa, a single-copy EF1α–attP–mTagBFP2 landing pad is knocked into Chr19 AAVS1, turning the cell blue (BFP+).", ko: "1. WT → BFP+ Bxb1 Landing Pad 구축 — WT HeLa의 Chr19 AAVS1 위치에 단일 카피 EF1α–attP–mTagBFP2 landing pad를 도입해 세포가 파란색(BFP+)을 띱니다." },
-  { start: 5.0, end: 10.0, en: "2. Promoterless hORFeome Donor Plasmid — En masse LR cloning builds a circular attB–ORF–IRES–mCherry–polyA plasmid (silent without a promoter).", ko: "2. 프로모터 없는 hORFeome 도너 플라스미드 — En masse LR 반응으로 원형 attB–ORF–IRES–mCherry–polyA 플라스미드 풀을 제작합니다." },
-  { start: 10.0, end: 15.0, en: "3. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter the blue BFP+ HeLa cell and dock precisely onto attP at Chr19 AAVS1.", ko: "3. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 인테그레이즈가 파란색(BFP+) HeLa 세포 핵으로 들어가 Chr19 AAVS1의 attP에 결합합니다." },
+  { start: 5.0, end: 10.0, en: "2. Promoterless Proteome-wide hORFeome plasmid — En masse LR cloning builds a circular attB–ORF–IRES–mCherry–polyA plasmid (silent without a promoter).", ko: "2. 프로모터 없는 Proteome-wide hORFeome plasmid — En masse LR 반응으로 원형 attB–ORF–IRES–mCherry–polyA 플라스미드 풀을 제작합니다." },
+  { start: 10.0, end: 15.0, en: "3. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter the blue BFP+ HeLa cell and dock precisely onto attP at Chr19 AAVS1.", ko: "3. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 integrase가 파란색(BFP+) HeLa 세포 핵으로 들어가 Chr19 AAVS1의 attP에 결합합니다." },
   { start: 15.0, end: 20.0, en: "4. 3D Helix attP × attB Recombination — Bxb1 splices one ORF–IRES–mCherry–polyA cassette behind EF1α (IRES co-expresses ORF and mCherry from one mRNA).", ko: "4. 3D 이중나선 attP × attB 재조합 — Bxb1이 EF1α 뒤에 단일 카피 ORF–IRES–mCherry–polyA를 삽입하며, IRES가 하나의 mRNA에서 ORF와 mCherry를 동시 발현시킵니다." },
   { start: 20.0, end: 25.0, en: "5. polyA Stop → mCherry+ Switch — Transcription stops at the polyA terminator before reaching BFP, leaving downstream BFP untranscribed and switching cells to mCherry+.", ko: "5. polyA 전사 종결 → mCherry+ 전환 — 전사가 polyA에서 BFP 전에 멈춰 하류 파란색 DNA(BFP)는 전사되지 않고 세포가 mCherry+/BFP−로 전환됩니다." },
 ];

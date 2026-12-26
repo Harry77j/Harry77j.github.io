@@ -6,7 +6,7 @@
   const P_SIG = -Math.log10(0.05), FC_THR = 0.5;
   const DOM_COLS = ["#e11d48", "#0f766e", "#7c3aed", "#1d6fb8"];
   const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#94a3b8" };
-  const QUICK = ["BCL2L2", "BCL2", "MTCH2", "HEBP2", "SNF8", "DEDD2", "TYMS", "PARP1"];
+  const QUICK = ["BCL2", "BCL2L2", "MTCH2", "HEBP2", "SNF8", "DEDD2", "TYMS", "PARP1"];
   let summary = null, full = null, hpa = null, cy = null;
   let activeDrug = "TAS102", activeIdx = -1, hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc";
   let showStringPpi = false, stringCache = new Map();
@@ -239,21 +239,64 @@
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
     const favList = hp && Array.isArray(hp[4]) ? hp[4] : [];
     const unfavList = hp && Array.isArray(hp[5]) ? hp[5] : [];
+    const detailRows = hp && Array.isArray(hp[6]) ? hp[6] : [];
+    const CANCER_FULL = {
+      BLCA: "Bladder", BRCA: "Breast", CESC: "Cervical", COAD: "Colon", GBM: "Glioblastoma",
+      HNSC: "Head & Neck", KICH: "Kidney Chromophobe", KIRC: "Renal (KIRC)", KIRP: "Kidney Papillary",
+      LIHC: "Liver", LUAD: "Lung Adeno", LUSC: "Lung Squamous", OV: "Ovarian", PAAD: "Pancreatic",
+      PRAD: "Prostate", READ: "Rectal", SKCM: "Melanoma", STAD: "Stomach", TGCT: "Testicular",
+      THCA: "Thyroid", UCEC: "Endometrial",
+    };
+    const HPA_SLUG = {
+      BLCA: "urothelial+cancer", BRCA: "breast+cancer", CESC: "cervical+cancer", COAD: "colorectal+cancer",
+      GBM: "glioma", HNSC: "head+and+neck+cancer", KICH: "renal+cancer", KIRC: "renal+cancer",
+      KIRP: "renal+cancer", LIHC: "liver+cancer", LUAD: "lung+cancer", LUSC: "lung+cancer",
+      OV: "ovarian+cancer", PAAD: "pancreatic+cancer", PRAD: "prostate+cancer", READ: "colorectal+cancer",
+      SKCM: "melanoma", STAD: "stomach+cancer", TGCT: "testis+cancer", THCA: "thyroid+cancer",
+      UCEC: "endometrial+cancer",
+    };
+    const ensg = hp && typeof hp[7] === "string" ? hp[7] : "";
     const fmtList = (arr) => arr.length ? arr.join(", ") : "";
-    const hpaTip = lang === "ko"
-      ? "HPA/TCGA에서 고발현이 환자 생존율 증가(좋은 예후) 또는 감소(나쁜 예후)와 유의하게 연관된 암종"
-      : "TCGA/HPA cancer types where high expression correlates with significantly better (favorable) or worse (unfavorable) patient survival.";
     const hpaParts = [];
     if (favList.length) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? "좋은 예후" : "Better"}: ${fmtList(favList)}</strong>`);
     else if (hp && hp[0] > 0) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? `좋은 예후 ${hp[0]}암종` : `${hp[0]} better`}</strong>`);
     if (unfavList.length) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? "나쁜 예후" : "Worse"}: ${fmtList(unfavList)}</strong>`);
     else if (hp && hp[1] > 0) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? `나쁜 예후 ${hp[1]}암종` : `${hp[1]} worse`}</strong>`);
-    const hpaRow = `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
-      ${hpaParts.length ? `<span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko" ? "HPA 생존 예후 (고발현)" : "HPA Survival (high expr.)"} · ${hpaParts.join(" · ")}</span>` : ""}
-      <a class="pub-link" style="font-size:0.72rem;" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener" title="${lang === "ko" ? "HPA에서 암종별 생존 곡선 확인" : "View cancer-type survival curves on HPA"}">${lang === "ko" ? "암종별 HPA ↗" : "HPA by cancer ↗"}</a>
-      ${hp && hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported Cisplatin resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
-      ${hp && hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported 5-FU resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
-    </div>`;
+    const detailTable = detailRows.length ? `<details style="margin:0.35rem 0 0.55rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `예후 근거 상세 &amp; KM 생존 곡선 (${detailRows.length}암종)` : `View HPA Prognosis &amp; KM Curves (${detailRows.length} cancer types)`}</summary>
+      <div style="overflow-x:auto;margin-top:0.42rem;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.71rem;">
+          <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+            <th style="padding:3px 4px;">${lang === "ko" ? "암종" : "Cancer"}</th>
+            <th style="padding:3px 4px;">${lang === "ko" ? "예후" : "Outcome"}</th>
+            <th style="padding:3px 4px;">${lang === "ko" ? "검증" : "Status"}</th>
+            <th style="padding:3px 4px;text-align:right;">TCGA p</th>
+            <th style="padding:3px 4px;text-align:right;">Val. p</th>
+            <th style="padding:3px 4px;text-align:right;">KM</th>
+          </tr></thead>
+          <tbody>
+            ${detailRows.map(([code, isFav, isVal, pT, pV]) => {
+              const slug = HPA_SLUG[code];
+              const kmUrl = ensg && slug ? `https://www.proteinatlas.org/${ensg}-${encodeURIComponent(sym)}/pathology/${slug}` : `https://www.proteinatlas.org/search/${encodeURIComponent(sym)}`;
+              return `<tr style="border-bottom:1px solid #eef2f6;">
+                <td style="padding:3px 4px;"><strong>${code}</strong> <span style="color:var(--muted)">${CANCER_FULL[code] || ""}</span></td>
+                <td style="padding:3px 4px;color:${isFav ? "#0f766e" : "#c81e51"};font-weight:600;">${isFav ? (lang === "ko" ? "좋은 예후" : "Favorable") : (lang === "ko" ? "나쁜 예후" : "Unfavorable")}</td>
+                <td style="padding:3px 4px;"><span class="badge" style="padding:0.06rem 0.35rem;font-size:0.65rem;${isVal ? "border-color:#0f766e;color:#0f766e;" : ""}">${isVal ? "Validated" : "Potential"}</span></td>
+                <td class="mono" style="padding:3px 4px;text-align:right;">${pT || "—"}</td>
+                <td class="mono" style="padding:3px 4px;text-align:right;">${pV || "—"}</td>
+                <td style="padding:3px 4px;text-align:right;"><a class="pub-link" style="font-size:0.68rem;" href="${kmUrl}" target="_blank" rel="noopener">KM ↗</a></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </details>` : "";
+    const hpaRow = `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:${detailRows.length ? "0.2rem" : "0.55rem"};font-size:0.72rem;">
+      ${hpaParts.length ? `<span class="badge" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "HPA 생존 예후 (고발현)" : "HPA Survival (high expr.)"} · ${hpaParts.join(" · ")}</span>` : ""}
+      <a class="pub-link" style="font-size:0.72rem;" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">${lang === "ko" ? "암종별 HPA ↗" : "HPA by cancer ↗"}</a>
+      ${hp && hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
+      ${hp && hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
+    </div>${detailTable}`;
     el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.42rem;gap:0.4rem;flex-wrap:wrap;">
       <div><strong style="font-size:1.1rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
       ${extLinks}</div>${hpaRow}${bars}${nbr}`;
@@ -380,7 +423,7 @@
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
     bounds = { x0, x1, y0, y1 };
-    selectGene("BCL2L2");
+    selectGene("BCL2");
     renderTable();
     window.addEventListener("bogo:langchange", () => { if (activeIdx >= 0) renderGene(); });
   });
