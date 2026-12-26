@@ -16,10 +16,10 @@ const ph = (t, a, b) => ease(clamp((t - a) / (b - a)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 const STAGES = [
-  { start: 0, end: 5.0, en: "1. BFP+ Bxb1 Landing Pad — A single-copy hEF1α–attP–mTagBFP2 landing pad is engineered at Chr19 AAVS1, making parental cells glow blue (BFP+).", ko: "1. BFP+ Bxb1 Landing Pad 제작 — Chr19 AAVS1 위치에 단일 카피 hEF1α–attP–mTagBFP2 landing pad를 도입해 모세포가 파란색(BFP+)을 띱니다." },
+  { start: 0, end: 5.0, en: "1. WT → BFP+ Bxb1 Landing Pad — Starting from WT HeLa, a single-copy EF1α–attP–mTagBFP2 landing pad is knocked into Chr19 AAVS1, turning the cell blue (BFP+).", ko: "1. WT → BFP+ Bxb1 Landing Pad 구축 — WT HeLa의 Chr19 AAVS1 위치에 단일 카피 EF1α–attP–mTagBFP2 landing pad를 도입해 세포가 파란색(BFP+)을 띱니다." },
   { start: 5.0, end: 10.0, en: "2. Promoterless hORFeome Donor Plasmid — En masse LR cloning builds a circular attB–ORF–IRES–mCherry–polyA plasmid (silent without a promoter).", ko: "2. 프로모터 없는 hORFeome 도너 플라스미드 — En masse LR 반응으로 원형 attB–ORF–IRES–mCherry–polyA 플라스미드 풀을 제작합니다." },
   { start: 10.0, end: 15.0, en: "3. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter the blue BFP+ HeLa cell and dock precisely onto attP at Chr19 AAVS1.", ko: "3. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 인테그레이즈가 파란색(BFP+) HeLa 세포 핵으로 들어가 Chr19 AAVS1의 attP에 결합합니다." },
-  { start: 15.0, end: 20.0, en: "4. 3D Helix attP × attB Recombination — Bxb1 splices one ORF–IRES–mCherry–polyA cassette right behind hEF1α, pushing mTagBFP2 downstream on the same locus.", ko: "4. 3D 이중나선 attP × attB 재조합 — Bxb1이 hEF1α 바로 뒤에 단일 카피 ORF–IRES–mCherry–polyA를 삽입하고 mTagBFP2를 하류로 밀어냅니다." },
+  { start: 15.0, end: 20.0, en: "4. 3D Helix attP × attB Recombination — Bxb1 splices one ORF–IRES–mCherry–polyA cassette behind EF1α (IRES co-expresses ORF and mCherry from one mRNA).", ko: "4. 3D 이중나선 attP × attB 재조합 — Bxb1이 EF1α 뒤에 단일 카피 ORF–IRES–mCherry–polyA를 삽입하며, IRES가 하나의 mRNA에서 ORF와 mCherry를 동시 발현시킵니다." },
   { start: 20.0, end: 25.0, en: "5. polyA Stop → mCherry+ Switch — Transcription stops at the polyA terminator before reaching BFP, leaving downstream BFP untranscribed and switching cells to mCherry+.", ko: "5. polyA 전사 종결 → mCherry+ 전환 — 전사가 polyA에서 BFP 전에 멈춰 하류 파란색 DNA(BFP)는 전사되지 않고 세포가 mCherry+/BFP−로 전환됩니다." },
 ];
 
@@ -138,9 +138,16 @@ function init3DBxb1() {
 
   // Integrated ORF-IRES-mCherry-polyA linear helix (splices cleanly between attP and BFP)
   const intCassette = new THREE.Group();
-  intCassette.add(makeLinearHelix(-0.75, 0.72, 0.26, 1.9, 0x0f766e, 0x14b8a6, 0x99f6e4)); // Human ORF
-  intCassette.add(makeLinearHelix(0.72, 1.15, 0.24, 0.6, 0x64748b, 0x94a3b8, 0xcbd5e1));  // IRES
-  intCassette.add(makeLinearHelix(1.15, 2.40, 0.26, 1.6, 0xdc2626, 0xf43f5e, 0xfecdd3));  // mCherry
+  intCassette.add(makeLinearHelix(-0.75, 0.68, 0.26, 1.85, 0x0f766e, 0x14b8a6, 0x99f6e4)); // Human ORF
+  intCassette.add(makeLinearHelix(0.68, 1.22, 0.26, 0.75, 0x7c3aed, 0xa78bfa, 0xddd6fe));  // IRES (distinct violet)
+  const iresCollar = new THREE.Mesh(
+    new THREE.TorusGeometry(0.38, 0.06, 12, 28),
+    new THREE.MeshPhysicalMaterial({ color: 0x7c3aed, roughness: 0.22, clearcoat: 0.85, emissive: 0x7c3aed, emissiveIntensity: 0.22 })
+  );
+  iresCollar.position.set(0.95, 0, 0);
+  iresCollar.rotation.y = Math.PI / 2;
+  intCassette.add(iresCollar);
+  intCassette.add(makeLinearHelix(1.22, 2.40, 0.26, 1.55, 0xdc2626, 0xf43f5e, 0xfecdd3));  // mCherry
   // Distinct polyA transcriptional stop/terminator disc right before downstream BFP
   const polyARing = new THREE.Mesh(
     new THREE.TorusGeometry(0.42, 0.085, 16, 32),
@@ -184,11 +191,14 @@ function init3DBxb1() {
 
   // Floating crisp 2D HTML labels anchored to 3D points
   const labelsSpec = [
-    { id: "lbl-lp", txt: "BFP+ Landing Pad · hEF1α–attP–mTagBFP2", show: (t) => t < 5.0, pos: () => new THREE.Vector3(-0.3, 0.85, 0) },
+    { id: "lbl-wt", txt: "WT HeLa → AAVS1 Knock-in", show: (t) => t < 2.2, pos: () => new THREE.Vector3(0, 3.8, 0) },
+    { id: "lbl-lp", txt: "BFP+ Landing Pad · EF1α–attP–mTagBFP2", show: (t) => t >= 1.8 && t < 5.0, pos: () => new THREE.Vector3(-0.3, 0.85, 0) },
     { id: "lbl-plasmid", txt: "attB – hORFeome – IRES – mCherry – polyA", show: (t) => t >= 5.0 && t < 15.2, pos: () => plasmid.position.clone().add(new THREE.Vector3(0, -1.55 * Math.max(0.45, plasmid.scale.x), 0)) },
     { id: "lbl-bxb", txt: "Bxb1 Integrase (attP × attB)", show: (t) => t >= 10.6 && t < 19.4, pos: () => integrase.position.clone().add(new THREE.Vector3(0, -0.82, 0)) },
-    { id: "lbl-orf", txt: "hEF1α – ORF – IRES – mCherry", show: (t) => t >= 16.5 && t < 23.0, pos: () => new THREE.Vector3(0.4, 0.85, 0) },
-    { id: "lbl-polya", txt: "polyA STOP (blocks BFP)", show: (t) => t >= 17.6, pos: () => new THREE.Vector3(2.58, -0.78, 0) },
+    { id: "lbl-orf", txt: "EF1α – Human ORF", show: (t) => t >= 16.5 && t < 23.0, pos: () => new THREE.Vector3(-0.05, 0.90, 0) },
+    { id: "lbl-ires", txt: "IRES (bicistronic)", show: (t) => t >= 16.6, pos: () => new THREE.Vector3(0.95, -0.80, 0) },
+    { id: "lbl-mch", txt: "mCherry", show: (t) => t >= 16.8 && t < 23.2, pos: () => new THREE.Vector3(1.85, 0.90, 0) },
+    { id: "lbl-polya", txt: "polyA STOP (blocks BFP)", show: (t) => t >= 17.6, pos: () => new THREE.Vector3(2.58, -0.80, 0) },
     { id: "lbl-bfp-off", txt: "BFP (untranscribed)", show: (t) => t >= 18.8, pos: () => new THREE.Vector3(4.55, 0.72, 0) },
     { id: "lbl-cell", txt: "mCherry+ / BFP− (1 ORF / cell)", show: (t) => t >= 20.6, pos: () => new THREE.Vector3(0, 4.1, 0) },
   ];
@@ -216,9 +226,10 @@ function init3DBxb1() {
   const tabs = document.querySelectorAll("[data-bxb-stage]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let t = reduced ? 22.0 : 0, playing = !reduced, last = performance.now();
-  const cBlue = new THREE.Color(0x2563eb), cRed = new THREE.Color(0xdc2626);
+  const cWT = new THREE.Color(0x94a3b8), cBlue = new THREE.Color(0x2563eb), cRed = new THREE.Color(0xdc2626);
 
   function updateScene(time) {
+    const pLP = ph(time, 0.8, 3.2);
     const pEntry = ph(time, 10.0, 14.8);
     const pSplice = ph(time, 15.0, 19.2);
     const pSwitch = ph(time, 20.0, 23.8);
@@ -254,10 +265,10 @@ function init3DBxb1() {
     intCassette.position.y = (1 - pSplice) * 0.65;
 
     // Transcription pulses:
-    // - Ch1 (t < 10): blue pulses run from hEF1α (-2.4) across attP into mTagBFP2 (+2.1)
-    // - Ch5 (t >= 19.2): red pulses run from hEF1α (-2.4) to mCherry (+2.4) and STOP at polyA (+2.58) before BFP!
+    // - Ch1 after LP knock-in (2.2 <= t < 14.8): blue pulses run from EF1α (-2.4) into mTagBFP2 (+2.0)
+    // - Ch5 (t >= 19.0): red pulses run from EF1α (-2.4) across ORF & IRES to mCherry (+2.42) and STOP at polyA (+2.58)!
     pulses.forEach((sp, i) => {
-      const preMode = time < 14.8;
+      const preMode = time >= 2.2 && time < 14.8;
       const postMode = time >= 19.0;
       sp.visible = preMode || postMode;
       if (preMode) {
@@ -267,13 +278,14 @@ function init3DBxb1() {
       } else if (postMode) {
         sp.material.color.setHex(0xf43f5e);
         const u = ((time * 0.62 + i * 0.2) % 1);
-        // Stops cleanly at polyA terminator (x = 2.45), never entering downstream BFP (x > 2.85)!
+        // Stops cleanly at polyA terminator (x = 2.42), never entering downstream BFP (x > 2.85)!
         sp.position.set(lerp(-2.4, 2.42, u), 0.36, 0.08);
       }
     });
 
-    // Cell fluorescence switch: Blue BFP+ -> Crimson mCherry+
-    const curCol = cBlue.clone().lerp(cRed, pSwitch);
+    // Cell fluorescence switch: Grey WT -> Blue BFP+ (LP knock-in) -> Crimson mCherry+ (Bxb1 integration)
+    const baseCol = cWT.clone().lerp(cBlue, pLP);
+    const curCol = baseCol.lerp(cRed, pSwitch);
     cellMat.color.copy(curCol);
     nucMat.color.copy(curCol);
     cellGlow.color.copy(curCol);
