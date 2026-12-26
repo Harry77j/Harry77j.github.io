@@ -97,7 +97,8 @@
       <div class="section-head">
         <div>
           <h2 class="section-title" data-en="BOGO Gene–Drug &amp; Co-Response Interactome" data-ko="BOGO 유전자–항암제 및 공동 반응 인터랙톰 탐색기">BOGO Gene–Drug &amp; Co-Response Interactome</h2>
-          <p class="section-sub" data-en="Query any gene or drug to inspect resistance/sensitization interactions (p &lt; 0.05, |log2FC| ≥ 0.5) and correlated partner ORFs." data-ko="유전자 또는 약물을 검색해 유의한 내성·민감화 인터랙션(p &lt; 0.05, |log2FC| ≥ 0.5)과 공동 반응 파트너 유전자를 탐색하세요.">Query any gene or drug to inspect resistance/sensitization interactions (p &lt; 0.05, |log2FC| ≥ 0.5) and correlated partner ORFs.</p>
+          <p class="section-sub" data-en="Query any gene or drug to inspect differentially overexpressed ORFs* and co-responsive partner genes." data-ko="유전자 또는 약물을 검색해 차등 과발현 ORF(Differentially overexpressed ORFs)*와 공동 반응 파트너 유전자를 탐색하세요.">Query any gene or drug to inspect differentially overexpressed ORFs* and co-responsive partner genes.</p>
+          <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--muted);" data-en="* p &lt; 0.05 and |log2FC| ≥ 0.5" data-ko="* p &lt; 0.05 및 |log2FC| ≥ 0.5">* p &lt; 0.05 and |log2FC| ≥ 0.5</p>
         </div>
       </div>
 
@@ -180,8 +181,7 @@
             <span id="hit-count" class="badge mono">—</span>
             <input id="table-filter" class="input" style="width:135px;padding:0.28rem 0.58rem;" placeholder="Filter gene…" />
             <select id="sig-mode" class="select" style="padding:0.28rem 0.52rem;">
-              <option value="pval" selected>p &lt; 0.05 &amp; |log2FC| ≥ 0.5</option>
-              <option value="fdr">FDR &lt; 0.05 &amp; |log2FC| ≥ 0.5</option>
+              <option value="pval" selected>Differentially overexpressed ORFs*</option>
               <option value="all">All measured ORFs</option>
             </select>
             <select id="filter-dir" class="select" style="padding:0.28rem 0.52rem;">
@@ -220,8 +220,8 @@
 
   <script src="../../assets/vendor/cytoscape.min.js"></script>
   <script src="../../js/site.js"></script>
-  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226h"></script>
-  <script src="../../js/bogo-sim-net.js?v=20261226h"></script>
-  <script src="../../js/bogo-explorer.js?v=20261226h"></script>
+  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226i"></script>
+  <script src="../../js/bogo-sim-net.js?v=20261226i"></script>
+  <script src="../../js/bogo-explorer.js?v=20261226i"></script>
 </body>
 </html>

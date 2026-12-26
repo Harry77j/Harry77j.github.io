@@ -237,13 +237,19 @@
     </div>`;
     const hp = hpa?.[String(oid)];
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
+    const favList = hp && Array.isArray(hp[4]) ? hp[4] : [];
+    const unfavList = hp && Array.isArray(hp[5]) ? hp[5] : [];
+    const fmtList = (arr) => arr.length ? arr.join(", ") : "";
     const hpaTip = lang === "ko"
-      ? "HPA/TCGA 전체 암종 중 고발현이 좋은 예후/나쁜 예후와 연관된 암종 수 (Table S13). 구체 암종명은 오른쪽 HPA ↗ 링크에서 확인하세요."
-      : "Count of HPA/TCGA cancer types where high expression correlates with better/worse survival (Table S13). Click HPA ↗ to inspect exact cancer types.";
+      ? "HPA/TCGA에서 고발현이 환자 생존율 증가(좋은 예후) 또는 감소(나쁜 예후)와 유의하게 연관된 암종"
+      : "TCGA/HPA cancer types where high expression correlates with significantly better (favorable) or worse (unfavorable) patient survival.";
+    const hpaParts = [];
+    if (favList.length) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? "좋은 예후" : "Better"}: ${fmtList(favList)}</strong>`);
+    else if (hp && hp[0] > 0) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? `좋은 예후 ${hp[0]}암종` : `${hp[0]} better`}</strong>`);
+    if (unfavList.length) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? "나쁜 예후" : "Worse"}: ${fmtList(unfavList)}</strong>`);
+    else if (hp && hp[1] > 0) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? `나쁜 예후 ${hp[1]}암종` : `${hp[1]} worse`}</strong>`);
     const hpaRow = `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
-      ${hp ? `<span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko"
-        ? `HPA 전체 암종 예후 (고발현): <strong style="color:#0f766e;">좋은 예후 ${hp[0]}</strong> · <strong style="color:#c81e51;">나쁜 예후 ${hp[1]}</strong>`
-        : `HPA Pan-Cancer Survival: <strong style="color:#0f766e;">${hp[0]} better</strong> · <strong style="color:#c81e51;">${hp[1]} worse</strong>`}</span>` : ""}
+      ${hpaParts.length ? `<span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko" ? "HPA 생존 예후 (고발현)" : "HPA Survival (high expr.)"} · ${hpaParts.join(" · ")}</span>` : ""}
       <a class="pub-link" style="font-size:0.72rem;" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener" title="${lang === "ko" ? "HPA에서 암종별 생존 곡선 확인" : "View cancer-type survival curves on HPA"}">${lang === "ko" ? "암종별 HPA ↗" : "HPA by cancer ↗"}</a>
       ${hp && hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported Cisplatin resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
       ${hp && hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported 5-FU resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
