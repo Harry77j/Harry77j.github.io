@@ -380,7 +380,6 @@
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
     bounds = { x0, x1, y0, y1 };
-    if ($("atlas-status")) $("atlas-status").textContent = "Interactive Network Ready";
     selectGene("BCL2L2");
     renderTable();
     window.addEventListener("bogo:langchange", () => { if (activeIdx >= 0) renderGene(); });
