@@ -1,176 +1,150 @@
-/** White-canvas BOGO Data Explorer using manuscript threshold: p < 0.05 & |log2FC| >= 0.5. */
+/**
+ * Unified HuRI-Style BOGO Interaction Explorer (Cytoscape.js Gene-Drug & ORF-ORF Co-Response Graph
+ * + integrated Global Similarity Map + 16-Drug Chemotherapy Profile + Hit Table). No Volcano Plot.
+ */
 (() => {
-  const P_SIG = -Math.log10(0.05);
-  const FC_THR = 0.5;
+  const P_SIG = -Math.log10(0.05), FC_THR = 0.5;
   const DOM_COLS = ["#e11d48", "#0f766e", "#7c3aed", "#1d6fb8"];
-  const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#cbd5e1" };
+  const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#94a3b8" };
   const QUICK = ["BCL2L2", "BCL2L1", "MARCHF1", "FUNDC2", "HEBP2", "SNF8", "TYMS", "PARP1"];
-  let summary = null, full = null;
-  let activeDrug = "TAS102", activeIdx = -1, colorMode = "lfc";
+  let summary = null, full = null, cy = null;
+  let activeDrug = "TAS102", activeIdx = -1, hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc";
   let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0;
   let view = { scale: 1, tx: 0, ty: 0 }, bounds = null, dragging = null;
-  let domMap = new Map(), endoSet = new Set(), netHits = [], volcHits = [];
+  let domMap = new Map(), endoSet = new Set(), netHits = [];
 
   const $ = (id) => document.getElementById(id);
   const fmt = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
-  const pFromNegLog = (mp) => {
-    if (mp === null || mp === undefined) return "—";
-    const p = Math.pow(10, -mp);
-    return p < 0.001 ? p.toExponential(1) : p.toFixed(3);
-  };
-  const isSig = (f, p, q) => {
-    if (f === null) return false;
-    if (sigMode === "all") return true;
-    if (sigMode === "fdr") return Math.abs(f) >= FC_THR && q !== null && q >= P_SIG;
-    return Math.abs(f) >= FC_THR && p !== null && p >= P_SIG;
-  };
+  const pStr = (mp) => { if (mp == null) return "—"; const p = Math.pow(10, -mp); return p < 0.001 ? p.toExponential(1) : p.toFixed(3); };
+  const isHit = (f, p) => f !== null && p !== null && Math.abs(f) >= FC_THR && p >= P_SIG;
 
-  function setupCanvas(c) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const r = c.getBoundingClientRect();
-    if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
-      c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  function initCytoscape() {
+    if (!window.cytoscape || !$("cy-network")) return;
+    cy = window.cytoscape({
+      container: $("cy-network"),
+      wheelSensitivity: 0.22,
+      minZoom: 0.45,
+      maxZoom: 2.6,
+      style: [
+        { selector: "node", style: { label: "data(label)", "font-family": "JetBrains Mono, monospace", "font-size": 10.5, "font-weight": 600, color: "#0f172a", "text-valign": "bottom", "text-margin-y": 5, "background-color": "data(color)", width: "data(size)", height: "data(size)", "border-width": "data(bw)", "border-color": "data(bc)", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": 2, "text-background-shape": "roundrectangle" } },
+        { selector: "node[kind='drug']", style: { shape: "round-rectangle", width: "label", height: 22, padding: "8px", "text-valign": "center", "text-margin-y": 0, color: "#ffffff", "text-background-opacity": 0, "font-size": 9.2 } },
+        { selector: "node[kind='hub']", style: { "font-size": 12, "font-weight": 700, "z-index": 20 } },
+        { selector: "edge", style: { width: "data(w)", "line-color": "data(color)", "curve-style": "bezier", opacity: 0.86 } },
+        { selector: "edge[etype='corr']", style: { "line-style": "dashed", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 8.5, color: "#475569", "text-background-color": "#ffffff", "text-background-opacity": 0.88, "text-background-padding": 1.5, opacity: 0.72 } },
+      ],
+    });
+    cy.on("tap", "node", (evt) => {
+      const d = evt.target.data();
+      if (d.orfIdx !== undefined) { hubMode = "gene"; selectGeneByIdx(d.orfIdx); }
+      else if (d.drugKey) { activeDrug = d.drugKey; if ($("drug-select")) $("drug-select").value = activeDrug; hubMode = "drug"; renderGraph(); renderGene(); renderTable(); }
+    });
+  }
+
+  function buildGeneSubnetwork(idx) {
+    const els = [], sym = full.symbol[idx], tier = full.type[idx] || "Peripheral";
+    els.push({ data: { id: `g_${idx}`, label: sym, kind: "hub", orfIdx: idx, color: TIER_COLS[tier] || "#0f766e", size: 38, bw: 3, bc: "#0f172a" } });
+    const partners = edgeFilter === "drug" ? [] : (full.corr[idx] || []).slice(0, 8);
+    const partnerSet = new Map(partners);
+    partners.forEach(([pi, r], k) => {
+      const pt = full.type[pi] || "Peripheral";
+      els.push({ data: { id: `g_${pi}`, label: full.symbol[pi], kind: "orf", orfIdx: pi, color: TIER_COLS[pt] || "#1d6fb8", size: pt === "Core" ? 26 : 21, bw: 1.5, bc: "#ffffff" } });
+      els.push({ data: { id: `ec_${idx}_${pi}`, source: `g_${idx}`, target: `g_${pi}`, etype: "corr", rlabel: k < 5 ? `r=${r.toFixed(2)}` : "", w: 1.2 + (r - 0.45) * 3.2, color: "#0f766e" } });
+    });
+    for (let a = 0; a < partners.length; a++) {
+      const [pa] = partners[a], ca = full.corr[pa] || [];
+      for (const [pb, r2] of ca) {
+        if (pb > pa && partnerSet.has(pb) && r2 >= 0.68) {
+          els.push({ data: { id: `ec_${pa}_${pb}`, source: `g_${pa}`, target: `g_${pb}`, etype: "corr", rlabel: "", w: 1.1, color: "#cbd5e1" } });
+        }
+      }
     }
-    const ctx = c.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx, w: r.width, h: r.height };
-  }
-
-  function renderSynergy() {
-    const el = $("synergy-card-body");
-    if (!el || !summary?.synergy) return;
-    el.innerHTML = summary.synergy.map((r) => {
-      const norm = r.cell_line.toLowerCase().includes("hpne");
-      const col = norm ? "#94a3b8" : "#c81e51";
-      return `<div style="margin-bottom:0.7rem;">
-        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.2rem;">
-          <strong>${r.cell_line}</strong>
-          <span class="mono" style="color:${col}">Mean ${fmt(r.mean_bliss, 1)} · SubIC50 ${fmt(r.subic50_bliss, 1)} · Max ${fmt(r.max_bliss, 1)}</span>
-        </div>
-        <div style="height:9px;border-radius:5px;background:#f1f5f9;position:relative;overflow:hidden;">
-          <div style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, (r.max_bliss / 65) * 100).toFixed(1)}%;background:${col};opacity:0.22;"></div>
-          <div style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, (r.mean_bliss / 65) * 100).toFixed(1)}%;background:${col};border-radius:5px;"></div>
-        </div></div>`;
-    }).join("");
-  }
-
-  function renderEndo() {
-    const el = $("endo-card-body");
-    if (!el || !summary?.endo?.genes) return;
-    const rows = summary.endo.genes.filter((g) => g.tas102_fc !== null).sort((a, b) => Math.abs(b.tas102_fc) - Math.abs(a.tas102_fc)).slice(0, 10);
-    el.innerHTML = rows.map((g) => {
-      const v = g.tas102_fc, pct = Math.min(48, (Math.abs(v) / 2.2) * 48), left = v >= 0 ? 50 : 50 - pct;
-      return `<div class="mini-bar-row"><a href="#explorer" class="mono" data-pick="${g.symbol}" style="font-weight:600;">${g.symbol}</a>
-        <div class="mini-track"><div class="mini-mid"></div><div class="mini-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${v >= 0 ? "#c81e51" : "#1d6fb8"};"></div></div>
-        <span class="mono ${v >= 0 ? "pos" : "neg"}" style="text-align:right;">${v >= 0 ? "+" : ""}${fmt(v, 2)}</span></div>`;
-    }).join("");
-    el.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", (e) => {
-      e.preventDefault(); selectGene(a.getAttribute("data-pick")); $("explorer")?.scrollIntoView({ behavior: "smooth" });
-    }));
-  }
-
-  function computeBounds() {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < full.nx.length; i++) {
-      const x = full.nx[i], y = full.ny[i];
-      if (x === null || y === null) continue;
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    if (edgeFilter !== "corr") {
+      full.drugs.forEach((dk) => {
+        const f = full.fc[dk][idx], p = full.mp[dk][idx];
+        if (!isHit(f, p)) return;
+        els.push({ data: { id: `d_${dk}`, label: dk, kind: "drug", drugKey: dk, color: f > 0 ? "#c81e51" : "#1d6fb8", size: 28, bw: dk === activeDrug ? 2.5 : 0, bc: "#0f172a" } });
+        els.push({ data: { id: `ed_${idx}_${dk}`, source: `g_${idx}`, target: `d_${dk}`, etype: f > 0 ? "res" : "sen", w: Math.min(4.8, 1.4 + Math.abs(f) * 1.3), color: f > 0 ? "#c81e51" : "#1d6fb8" } });
+        partners.slice(0, 5).forEach(([pi]) => {
+          const pf = full.fc[dk][pi], pp = full.mp[dk][pi];
+          if (isHit(pf, pp) && Math.sign(pf) === Math.sign(f)) {
+            els.push({ data: { id: `ed_${pi}_${dk}`, source: `g_${pi}`, target: `d_${dk}`, etype: pf > 0 ? "res" : "sen", w: 1.1, color: pf > 0 ? "rgba(200,30,81,0.35)" : "rgba(29,111,184,0.35)" } });
+          }
+        });
+      });
     }
-    bounds = { x0, x1, y0, y1 };
-  }
-  function toScreen(x, y, w, h) {
-    const pad = 28, s = Math.min((w - pad * 2) / (bounds.x1 - bounds.x0 || 1), (h - pad * 2) / (bounds.y1 - bounds.y0 || 1));
-    const ox = (w - (bounds.x1 - bounds.x0) * s) / 2, oy = (h - (bounds.y1 - bounds.y0) * s) / 2;
-    return [(ox + (x - bounds.x0) * s) * view.scale + view.tx, (oy + (bounds.y1 - y) * s) * view.scale + view.ty];
+    return els;
   }
 
-  function drawNetwork() {
+  function buildDrugSubnetwork(dk) {
+    const els = [{ data: { id: `d_${dk}`, label: dk, kind: "drug", drugKey: dk, color: "#0f172a", size: 34, bw: 2, bc: "#0f766e" } }];
+    const th = summary.top_hits[dk] || { resist: [], sensit: [] };
+    const picked = [...th.resist.slice(0, 8), ...th.sensit.slice(0, 8)];
+    const pSet = new Set(picked.map((x) => x.i));
+    picked.forEach((h) => {
+      const f = h.fc;
+      els.push({ data: { id: `g_${h.i}`, label: h.s, kind: "orf", orfIdx: h.i, color: f > 0 ? "#c81e51" : "#1d6fb8", size: 23, bw: h.i === activeIdx ? 2.5 : 1.2, bc: h.i === activeIdx ? "#0f172a" : "#ffffff" } });
+      els.push({ data: { id: `ed_${h.i}_${dk}`, source: `d_${dk}`, target: `g_${h.i}`, etype: f > 0 ? "res" : "sen", w: Math.min(4.5, 1.3 + Math.abs(f) * 1.1), color: f > 0 ? "#c81e51" : "#1d6fb8" } });
+    });
+    picked.forEach((h) => {
+      (full.corr[h.i] || []).forEach(([nb, r]) => {
+        if (nb > h.i && pSet.has(nb) && r >= 0.62) els.push({ data: { id: `ec_${h.i}_${nb}`, source: `g_${h.i}`, target: `g_${nb}`, etype: "corr", rlabel: "", w: 1.2, color: "#94a3b8" } });
+      });
+    });
+    return els;
+  }
+
+  function renderGraph() {
+    if (!full) return;
+    if (viewTab === "map") { drawGlobalMap(); return; }
+    if (!cy) initCytoscape();
+    if (!cy) return;
+    const els = hubMode === "drug" ? buildDrugSubnetwork(activeDrug) : buildGeneSubnetwork(activeIdx);
+    cy.elements().remove();
+    cy.add(els);
+    const centerId = hubMode === "drug" ? `d_${activeDrug}` : `g_${activeIdx}`;
+    cy.layout({
+      name: "concentric",
+      padding: 44,
+      animate: false,
+      minNodeSpacing: 28,
+      concentric: (n) => (n.id() === centerId ? 3 : n.data("kind") === "drug" ? 2 : 1),
+      levelWidth: () => 1,
+    }).run();
+    cy.fit(undefined, 40);
+    const sub = $("net-subtitle");
+    if (sub) sub.textContent = hubMode === "drug" ? `${activeDrug} Top Driver Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)` : `${full.symbol[activeIdx]} Interaction Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+  }
+
+  function drawGlobalMap() {
+    const sub = $("net-subtitle");
+    if (sub) sub.textContent = `Global Similarity Map · ${activeDrug}`;
     const c = $("network-canvas");
     if (!c || !full || !bounds) return;
-    const { ctx, w, h } = setupCanvas(c);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
+    if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = r.width, h = r.height;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+    const pad = 26, s = Math.min((w - pad * 2) / (bounds.x1 - bounds.x0 || 1), (h - pad * 2) / (bounds.y1 - bounds.y0 || 1));
+    const ox = (w - (bounds.x1 - bounds.x0) * s) / 2, oy = (h - (bounds.y1 - bounds.y0) * s) / 2;
+    const toSc = (x, y) => [(ox + (x - bounds.x0) * s) * view.scale + view.tx, (oy + (bounds.y1 - y) * s) * view.scale + view.ty];
     const fcs = full.fc[activeDrug], mps = full.mp[activeDrug];
     netHits = [];
     for (let i = 0; i < full.nx.length; i++) {
       const x = full.nx[i], y = full.ny[i];
       if (x === null || y === null) continue;
-      const [px, py] = toScreen(x, y, w, h);
-      if (px < -6 || px > w + 6 || py < -6 || py > h + 6) continue;
-      let col = "rgba(148,163,184,0.28)", rad = 1.6;
-      if (colorMode === "lfc") {
-        const f = fcs[i], p = mps[i];
-        if (f !== null && p !== null && p >= P_SIG && Math.abs(f) >= FC_THR) {
-          col = f >= 0 ? "rgba(200,30,81,0.78)" : "rgba(29,111,184,0.78)";
-          rad = Math.min(3.9, 2.0 + Math.abs(f) * 0.55);
-        }
-      } else if (colorMode === "domain") {
-        const di = domMap.get(i);
-        if (di !== undefined) { col = DOM_COLS[di % 4]; rad = 3.0; }
-      } else if (colorMode === "tier") {
-        const t = full.type[i];
-        col = TIER_COLS[t] || col;
-        rad = t === "Core" ? 4.2 : t === "Multidrug" ? 2.4 : 1.6;
-      } else if (colorMode === "endo") {
-        if (endoSet.has(i)) { col = "#b45309"; rad = 3.9; }
-      }
-      ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      const [px, py] = toSc(x, y);
+      let col = "rgba(148,163,184,0.26)", rad = 1.6;
+      if (colorMode === "lfc" && isHit(fcs[i], mps[i])) { col = fcs[i] > 0 ? "rgba(200,30,81,0.78)" : "rgba(29,111,184,0.78)"; rad = 2.4; }
+      else if (colorMode === "domain" && domMap.has(i)) { col = DOM_COLS[domMap.get(i) % 4]; rad = 2.9; }
+      else if (colorMode === "tier") { col = TIER_COLS[full.type[i]] || col; rad = full.type[i] === "Core" ? 3.8 : 1.9; }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
       netHits.push({ i, px, py });
     }
-    if (colorMode === "domain" || colorMode === "lfc") {
-      ctx.font = "600 10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-      summary.domains.forEach((d, di) => {
-        if (d.cx === null || d.cy === null) return;
-        const [bx, by] = toScreen(d.cx, d.cy, w, h);
-        const px = Math.max(94, Math.min(w - 94, bx + [26, -28, 0, 0][di % 4]));
-        const py = Math.max(22, Math.min(h - 14, by + [0, -26, 26, -6][di % 4]));
-        const tw = ctx.measureText(d.signal).width + 12;
-        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(px - tw / 2, py - 16, tw, 16);
-        ctx.strokeStyle = DOM_COLS[di % 4]; ctx.lineWidth = 1; ctx.strokeRect(px - tw / 2, py - 16, tw, 16);
-        ctx.fillStyle = DOM_COLS[di % 4]; ctx.fillText(d.signal, px, py - 5);
-      });
-    }
     if (activeIdx >= 0 && full.nx[activeIdx] !== null) {
-      const [px, py] = toScreen(full.nx[activeIdx], full.ny[activeIdx], w, h);
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+      const [px, py] = toSc(full.nx[activeIdx], full.ny[activeIdx]);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.stroke();
     }
-  }
-
-  function drawVolcano() {
-    const c = $("volcano-canvas");
-    if (!c || !full) return;
-    const { ctx, w, h } = setupCanvas(c);
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
-    const pad = { l: 44, r: 16, t: 16, b: 34 };
-    const fcs = full.fc[activeDrug], mps = full.mp[activeDrug];
-    let maxP = 4;
-    for (let i = 0; i < mps.length; i++) if (mps[i] !== null && mps[i] > maxP) maxP = Math.min(mps[i], 10);
-    const xm = (f) => pad.l + ((Math.max(-4, Math.min(4, f)) + 4) / 8) * (w - pad.l - pad.r);
-    const ym = (p) => h - pad.b - (Math.min(maxP, Math.max(0, p)) / maxP) * (h - pad.t - pad.b);
-
-    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-    [xm(-FC_THR), xm(FC_THR)].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke(); });
-    ctx.beginPath(); ctx.moveTo(pad.l, ym(P_SIG)); ctx.lineTo(w - pad.r, ym(P_SIG)); ctx.stroke();
-    ctx.setLineDash([]);
-
-    volcHits = [];
-    for (let i = 0; i < fcs.length; i++) {
-      const f = fcs[i], p = mps[i];
-      if (f === null || p === null) continue;
-      const px = xm(f), py = ym(p), sig = p >= P_SIG && Math.abs(f) >= FC_THR;
-      ctx.fillStyle = sig ? (f >= 0 ? "rgba(200,30,81,0.72)" : "rgba(29,111,184,0.72)") : "rgba(148,163,184,0.32)";
-      ctx.beginPath(); ctx.arc(px, py, sig ? 2.1 : 1.35, 0, Math.PI * 2); ctx.fill();
-      if (sig || i === activeIdx) volcHits.push({ i, px, py });
-    }
-    if (activeIdx >= 0 && fcs[activeIdx] !== null && mps[activeIdx] !== null) {
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.1;
-      ctx.beginPath(); ctx.arc(xm(fcs[activeIdx]), ym(mps[activeIdx]), 7, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.fillStyle = "#334155"; ctx.font = "500 10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-    ctx.fillText(`log2FC (${activeDrug})`, w / 2, h - 10);
-    ctx.save(); ctx.translate(14, h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("-log10(p-value)", 0, 0); ctx.restore();
   }
 
   function renderGene() {
@@ -179,25 +153,34 @@
     const sym = full.symbol[activeIdx], oid = full.orf_id[activeIdx], eid = full.entrez[activeIdx];
     const bars = full.drugs.map((dk) => {
       const f = full.fc[dk][activeIdx], p = full.mp[dk][activeIdx];
-      const v = f ?? 0, pct = Math.min(48, (Math.abs(v) / 2.8) * 48), left = v >= 0 ? 50 : 50 - pct;
-      const sig = p !== null && p >= P_SIG && Math.abs(v) >= FC_THR;
-      const col = sig ? (v >= 0 ? "#c81e51" : "#1d6fb8") : "#94a3b8";
+      const v = f ?? 0, pct = Math.min(48, (Math.abs(v) / 2.8) * 48), left = v >= 0 ? 50 : 50 - pct, sig = isHit(f, p);
       return `<div class="mini-bar-row"><span class="mono" style="${dk === activeDrug ? "color:#0f766e;font-weight:700" : ""}">${dk}</span>
-        <div class="mini-track"><div class="mini-mid"></div><div class="mini-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${col};opacity:${sig ? 0.95 : 0.42};"></div></div>
+        <div class="mini-track"><div class="mini-mid"></div><div class="mini-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${sig ? (v >= 0 ? "#c81e51" : "#1d6fb8") : "#94a3b8"};opacity:${sig ? 0.95 : 0.4};"></div></div>
         <span class="mono ${sig ? (v >= 0 ? "pos" : "neg") : ""}" style="text-align:right;">${f === null ? "—" : (v >= 0 ? "+" : "") + fmt(v, 2)}${sig ? "*" : ""}</span></div>`;
     }).join("");
-    let nbr = "";
-    if (full.nx[activeIdx] !== null) {
-      const gx = full.nx[activeIdx], gy = full.ny[activeIdx], arr = [];
-      for (let i = 0; i < full.nx.length; i++) if (i !== activeIdx && full.nx[i] !== null) arr.push([(full.nx[i] - gx) ** 2 + (full.ny[i] - gy) ** 2, i]);
-      arr.sort((a, b) => a[0] - b[0]);
-      nbr = `<div style="margin-top:0.65rem;padding-top:0.55rem;border-top:1px solid var(--line);font-size:0.76rem;"><span style="color:var(--muted)">Nearest neighbors: </span>` +
-        arr.slice(0, 6).map(([, ni]) => `<button class="sim-tab" style="padding:0.12rem 0.42rem;margin:2px;" data-nbr="${full.symbol[ni]}">${full.symbol[ni]}</button>`).join("") + `</div>`;
-    }
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.55rem;gap:0.4rem;flex-wrap:wrap;">
-      <div><strong style="font-size:1.12rem;">${sym}</strong> <span class="mono" style="font-size:0.75rem;color:var(--muted)">ORF #${oid}${full.type[activeIdx] ? " · " + full.type[activeIdx] : ""}</span></div>
+    const partners = (full.corr[activeIdx] || []).slice(0, 6);
+    const nbr = partners.length ? `<div style="margin-top:0.6rem;padding-top:0.55rem;border-top:1px solid var(--line);font-size:0.75rem;"><span style="color:var(--muted)">Co-responsive ORFs: </span>` +
+      partners.map(([ni, r]) => `<button class="sim-tab" style="padding:0.12rem 0.42rem;margin:2px;" data-nbr="${ni}">${full.symbol[ni]} <span style="opacity:0.65">${r.toFixed(2)}</span></button>`).join("") + `</div>` : "";
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;gap:0.4rem;flex-wrap:wrap;">
+      <div><strong style="font-size:1.1rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
       ${eid ? `<a class="pub-link" href="https://www.ncbi.nlm.nih.gov/gene/${eid}" target="_blank">NCBI ↗</a>` : ""}</div>${bars}${nbr}`;
-    el.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => selectGene(b.getAttribute("data-nbr"))));
+    el.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(b.getAttribute("data-nbr"), 10)); }));
+  }
+
+  function renderSynergyAndEndo() {
+    const sc = $("synergy-card-body"), ec = $("endo-card-body");
+    if (sc && summary?.synergy) sc.innerHTML = summary.synergy.map((r) => {
+      const col = r.cell_line.toLowerCase().includes("hpne") ? "#94a3b8" : "#c81e51";
+      return `<div style="margin-bottom:0.68rem;"><div style="display:flex;justify-content:space-between;font-size:0.79rem;margin-bottom:0.18rem;"><strong>${r.cell_line}</strong><span class="mono" style="color:${col}">Mean ${fmt(r.mean_bliss, 1)} · SubIC50 ${fmt(r.subic50_bliss, 1)} · Max ${fmt(r.max_bliss, 1)}</span></div>
+        <div style="height:9px;border-radius:5px;background:#f1f5f9;position:relative;overflow:hidden;"><div style="position:absolute;inset:0 auto 0 0;width:${Math.min(100, (r.max_bliss / 65) * 100).toFixed(1)}%;background:${col};opacity:0.22;"></div><div style="position:absolute;inset:0 auto 0 0;width:${Math.min(100, (r.mean_bliss / 65) * 100).toFixed(1)}%;background:${col};border-radius:5px;"></div></div></div>`;
+    }).join("");
+    if (ec && summary?.endo?.genes) {
+      ec.innerHTML = summary.endo.genes.filter((g) => g.tas102_fc !== null).sort((a, b) => Math.abs(b.tas102_fc) - Math.abs(a.tas102_fc)).slice(0, 10).map((g) => {
+        const v = g.tas102_fc, pct = Math.min(48, (Math.abs(v) / 2.2) * 48), left = v >= 0 ? 50 : 50 - pct;
+        return `<div class="mini-bar-row"><a href="#explorer" class="mono" data-pick="${g.symbol}" style="font-weight:600;">${g.symbol}</a><div class="mini-track"><div class="mini-mid"></div><div class="mini-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${v >= 0 ? "#c81e51" : "#1d6fb8"};"></div></div><span class="mono ${v >= 0 ? "pos" : "neg"}" style="text-align:right;">${v >= 0 ? "+" : ""}${fmt(v, 2)}</span></div>`;
+      }).join("");
+      ec.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); hubMode = "gene"; selectGene(a.getAttribute("data-pick")); $("explorer")?.scrollIntoView({ behavior: "smooth" }); }));
+    }
   }
 
   function filtered() {
@@ -205,7 +188,9 @@
     const fcs = full.fc[activeDrug], mps = full.mp[activeDrug], mqs = full.mq[activeDrug], q = query.trim().toUpperCase(), out = [];
     for (let i = 0; i < full.symbol.length; i++) {
       const f = fcs[i], p = mps[i], qv = mqs[i];
-      if (f === null || p === null || !isSig(f, p, qv)) continue;
+      if (f === null || p === null) continue;
+      if (sigMode === "pval" && !(Math.abs(f) >= FC_THR && p >= P_SIG)) continue;
+      if (sigMode === "fdr" && !(Math.abs(f) >= FC_THR && qv !== null && qv >= P_SIG)) continue;
       if (filterDir === "res" && f <= 0) continue;
       if (filterDir === "sen" && f >= 0) continue;
       if (q && !full.symbol[i].toUpperCase().includes(q)) continue;
@@ -218,88 +203,84 @@
   function renderTable() {
     const body = $("hit-table-body"), cnt = $("hit-count");
     if (!body || !full) return;
-    const rows = filtered(), start = page * 35;
-    if (cnt) cnt.textContent = `${rows.length.toLocaleString()} ORFs`;
-    body.innerHTML = rows.slice(start, start + 35).map((r) => `<tr class="clickable" data-i="${r.i}">
-      <td class="mono" style="font-weight:600">${r.s}</td><td class="mono">${r.o}</td>
-      <td class="mono ${r.fc >= 0 ? "pos" : "neg"}">${r.fc >= 0 ? "+" : ""}${fmt(r.fc, 3)}</td>
-      <td class="mono">${pFromNegLog(r.mp)}</td><td class="mono">${fmt(r.mq, 2)}</td><td>${r.type}</td></tr>`).join("");
-    body.querySelectorAll("[data-i]").forEach((tr) => tr.addEventListener("click", () => {
-      activeIdx = parseInt(tr.getAttribute("data-i"), 10); drawNetwork(); drawVolcano(); renderGene();
-    }));
-    const pg = $("page-info");
-    if (pg) pg.textContent = `${rows.length ? start + 1 : 0}–${Math.min(start + 35, rows.length)} / ${rows.length}`;
+    const rows = filtered(), start = page * 30;
+    if (cnt) cnt.textContent = `${rows.length.toLocaleString()} hits`;
+    body.innerHTML = rows.slice(start, start + 30).map((r) => `<tr class="clickable" data-i="${r.i}"><td class="mono" style="font-weight:600">${r.s}</td><td class="mono">${r.o}</td><td class="mono ${r.fc >= 0 ? "pos" : "neg"}">${r.fc >= 0 ? "+" : ""}${fmt(r.fc, 2)}</td><td class="mono">${pStr(r.mp)}</td><td>${r.type}</td></tr>`).join("");
+    body.querySelectorAll("[data-i]").forEach((tr) => tr.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(tr.getAttribute("data-i"), 10)); }));
+    if ($("page-info")) $("page-info").textContent = `${rows.length ? start + 1 : 0}–${Math.min(start + 30, rows.length)} / ${rows.length}`;
   }
 
+  function selectGeneByIdx(idx) {
+    if (!full || idx < 0) return;
+    activeIdx = idx;
+    if ($("gene-search")) $("gene-search").value = full.symbol[idx];
+    renderGraph(); renderGene();
+  }
   function selectGene(sym) {
     if (!full || !sym) return;
     const idx = full.symbol.findIndex((s) => s.toUpperCase() === sym.trim().toUpperCase());
-    if (idx < 0) return;
-    activeIdx = idx;
-    if ($("gene-search")) $("gene-search").value = full.symbol[idx];
-    drawNetwork(); drawVolcano(); renderGene();
+    if (idx >= 0) selectGeneByIdx(idx);
   }
 
   function bind() {
-    $("drug-select")?.addEventListener("change", (e) => { activeDrug = e.target.value; page = 0; drawNetwork(); drawVolcano(); renderGene(); renderTable(); });
-    document.querySelectorAll("[data-color-mode]").forEach((b) => b.addEventListener("click", () => {
-      colorMode = b.getAttribute("data-color-mode");
-      document.querySelectorAll("[data-color-mode]").forEach((x) => x.classList.toggle("active", x === b));
-      drawNetwork();
+    $("drug-select")?.addEventListener("change", (e) => { activeDrug = e.target.value; page = 0; renderGraph(); renderGene(); renderTable(); });
+    $("btn-drug-hub")?.addEventListener("click", () => { hubMode = hubMode === "drug" ? "gene" : "drug"; renderGraph(); });
+    $("edge-filter")?.addEventListener("change", (e) => { edgeFilter = e.target.value; hubMode = "gene"; renderGraph(); });
+    document.querySelectorAll("[data-view-tab]").forEach((b) => b.addEventListener("click", () => {
+      viewTab = b.getAttribute("data-view-tab");
+      document.querySelectorAll("[data-view-tab]").forEach((x) => x.classList.toggle("active", x === b));
+      $("cy-network").style.display = viewTab === "graph" ? "block" : "none";
+      $("network-canvas").style.display = viewTab === "map" ? "block" : "none";
+      $("map-color-bar").style.display = viewTab === "map" ? "flex" : "none";
+      $("graph-ctrl-bar").style.display = viewTab === "graph" ? "flex" : "none";
+      renderGraph();
     }));
+    document.querySelectorAll("[data-color-mode]").forEach((b) => b.addEventListener("click", () => { colorMode = b.getAttribute("data-color-mode"); document.querySelectorAll("[data-color-mode]").forEach((x) => x.classList.toggle("active", x === b)); drawGlobalMap(); }));
+    $("fit-net")?.addEventListener("click", () => { if (viewTab === "graph" && cy) cy.fit(undefined, 30); else { view = { scale: 1, tx: 0, ty: 0 }; drawGlobalMap(); } });
+    $("export-sif")?.addEventListener("click", () => {
+      if (!cy) return;
+      const lines = ["Source\tInteraction\tTarget\tWeight", ...cy.edges().map((e) => `${cy.getElementById(e.data("source")).data("label")}\t${e.data("etype")}\t${cy.getElementById(e.data("target")).data("label")}\t${e.data("rlabel") || e.data("w").toFixed(2)}`)];
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/tab-separated-values" })); a.download = `bogo_${full.symbol[activeIdx]}_network.tsv`; a.click();
+    });
     $("sig-mode")?.addEventListener("change", (e) => { sigMode = e.target.value; page = 0; renderTable(); });
     $("filter-dir")?.addEventListener("change", (e) => { filterDir = e.target.value; page = 0; renderTable(); });
     $("table-filter")?.addEventListener("input", (e) => { query = e.target.value; page = 0; renderTable(); });
     $("prev-page")?.addEventListener("click", () => { if (page > 0) { page--; renderTable(); } });
-    $("next-page")?.addEventListener("click", () => { if ((page + 1) * 35 < filtered().length) { page++; renderTable(); } });
-    $("reset-net")?.addEventListener("click", () => { view = { scale: 1, tx: 0, ty: 0 }; drawNetwork(); });
+    $("next-page")?.addEventListener("click", () => { if ((page + 1) * 30 < filtered().length) { page++; renderTable(); } });
     $("download-csv")?.addEventListener("click", () => {
-      const csv = ["Gene_Symbol,ORF_ID,Drug,log2FC,p_value,negLog10FDR,Type", ...filtered().map((r) => `${r.s},${r.o},${activeDrug},${r.fc},${pFromNegLog(r.mp)},${r.mq},"${r.type}"`)].join("\n");
+      const csv = ["Gene_Symbol,ORF_ID,Drug,log2FC,p_value,Type", ...filtered().map((r) => `${r.s},${r.o},${activeDrug},${r.fc},${pStr(r.mp)},"${r.type}"`)].join("\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `bogo_${activeDrug}_hits.csv`; a.click();
     });
-    document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
-      const c = th.getAttribute("data-sort"); sortAsc = sortCol === c ? !sortAsc : c === "s"; sortCol = c; renderTable();
-    }));
+    document.querySelectorAll("th[data-sort]").forEach((th) => th.addEventListener("click", () => { const c = th.getAttribute("data-sort"); sortAsc = sortCol === c ? !sortAsc : c === "s"; sortCol = c; renderTable(); }));
     const inp = $("gene-search"), ac = $("ac-list");
     inp?.addEventListener("input", () => {
       const q = inp.value.trim().toUpperCase();
       if (!full || !q) { ac?.classList.remove("open"); return; }
       const hits = []; for (let i = 0; i < full.symbol.length && hits.length < 8; i++) if (full.symbol[i].toUpperCase().startsWith(q)) hits.push(i);
-      ac.innerHTML = hits.map((i) => `<div class="ac-item" data-ac="${full.symbol[i]}"><span>${full.symbol[i]}</span><span class="mono" style="color:var(--muted)">#${full.orf_id[i]}</span></div>`).join("");
+      ac.innerHTML = hits.map((i) => `<div class="ac-item" data-ac="${i}"><span>${full.symbol[i]}</span><span class="mono" style="color:var(--muted)">#${full.orf_id[i]}</span></div>`).join("");
       ac.classList.toggle("open", hits.length > 0);
-      ac.querySelectorAll("[data-ac]").forEach((it) => it.addEventListener("click", () => { selectGene(it.getAttribute("data-ac")); ac.classList.remove("open"); }));
+      ac.querySelectorAll("[data-ac]").forEach((it) => it.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(it.getAttribute("data-ac"), 10)); ac.classList.remove("open"); }));
     });
-    const nc = $("network-canvas"), nt = $("net-tooltip");
-    nc?.addEventListener("mousemove", (e) => {
-      const r = nc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      if (dragging) { view.tx += mx - dragging.x; view.ty += my - dragging.y; dragging = { x: mx, y: my }; drawNetwork(); return; }
-      let best = null, bd = 64; for (const h of netHits) { const d = (h.px - mx) ** 2 + (h.py - my) ** 2; if (d < bd) { bd = d; best = h; } }
-      if (best && nt) { nt.style.display = "block"; nt.style.left = Math.min(r.width - 175, mx + 12) + "px"; nt.style.top = Math.max(8, my - 12) + "px"; nt.innerHTML = `<strong>${full.symbol[best.i]}</strong> · ${full.type[best.i]}<br><span class="mono">${activeDrug}: ${fmt(full.fc[activeDrug][best.i], 2)} (p=${pFromNegLog(full.mp[activeDrug][best.i])})</span>`; } else if (nt) nt.style.display = "none";
-    });
-    nc?.addEventListener("mousedown", (e) => { const r = nc.getBoundingClientRect(); dragging = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-    window.addEventListener("mouseup", () => { dragging = null; });
-    nc?.addEventListener("click", (e) => { const r = nc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 81; for (const h of netHits) { const d = (h.px - mx) ** 2 + (h.py - my) ** 2; if (d < bd) { bd = d; best = h; } } if (best) selectGene(full.symbol[best.i]); });
-    nc?.addEventListener("wheel", (e) => { e.preventDefault(); view.scale = Math.max(0.7, Math.min(6, view.scale * (e.deltaY < 0 ? 1.14 : 0.88))); drawNetwork(); }, { passive: false });
-    const vc = $("volcano-canvas"), vt = $("volc-tooltip");
-    vc?.addEventListener("mousemove", (e) => { const r = vc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 81; for (const h of volcHits) { const d = (h.px - mx) ** 2 + (h.py - my) ** 2; if (d < bd) { bd = d; best = h; } } if (best && vt) { vt.style.display = "block"; vt.style.left = Math.min(r.width - 170, mx + 12) + "px"; vt.style.top = Math.max(8, my - 12) + "px"; vt.innerHTML = `<strong>${full.symbol[best.i]}</strong><br><span class="mono">LFC ${fmt(full.fc[activeDrug][best.i], 2)} · p=${pFromNegLog(full.mp[activeDrug][best.i])}</span>`; } else if (vt) vt.style.display = "none"; });
-    vc?.addEventListener("click", (e) => { const r = vc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 100; for (const h of volcHits) { const d = (h.px - mx) ** 2 + (h.py - my) ** 2; if (d < bd) { bd = d; best = h; } } if (best) selectGene(full.symbol[best.i]); });
-    window.addEventListener("resize", () => { drawNetwork(); drawVolcano(); });
+    const nc = $("network-canvas");
+    nc?.addEventListener("click", (e) => { const r = nc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 81; for (const h of netHits) { const d = (h.px - mx) ** 2 + (h.py - my) ** 2; if (d < bd) { bd = d; best = h; } } if (best) { hubMode = "gene"; viewTab = "graph"; document.querySelector("[data-view-tab='graph']")?.click(); selectGeneByIdx(best.i); } });
+    nc?.addEventListener("wheel", (e) => { e.preventDefault(); view.scale = Math.max(0.7, Math.min(6, view.scale * (e.deltaY < 0 ? 1.14 : 0.88))); drawGlobalMap(); }, { passive: false });
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
     const qc = $("quick-genes");
     if (qc) qc.innerHTML = QUICK.map((g) => `<button class="sim-tab" type="button" data-quick="${g}">${g}</button>`).join("");
-    qc?.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => selectGene(b.getAttribute("data-quick"))));
+    qc?.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGene(b.getAttribute("data-quick")); }));
     bind();
     summary = await fetch("../../data/bogo_summary.json").then((r) => r.json());
     summary.domains.forEach((d, di) => d.indices.forEach((i) => domMap.set(i, di)));
     summary.endo.indices.forEach((i) => endoSet.add(i));
     if ($("drug-select")) $("drug-select").innerHTML = summary.drugs.map((d) => `<option value="${d.key}" ${d.key === activeDrug ? "selected" : ""}>${d.label} (${d.drug_class}) — ${d.n_resist + d.n_sensit} hits</option>`).join("");
-    renderSynergy(); renderEndo();
-    if ($("atlas-status")) $("atlas-status").textContent = "Loading atlas…";
+    renderSynergyAndEndo();
     full = await fetch("../../data/bogo_atlas_full.json").then((r) => r.json());
-    computeBounds();
-    if ($("atlas-status")) $("atlas-status").textContent = "Atlas ready · p < 0.05 & |log2FC| ≥ 0.5";
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
+    bounds = { x0, x1, y0, y1 };
+    if ($("atlas-status")) $("atlas-status").textContent = "Interactive Network Ready";
     selectGene("BCL2L2");
     renderTable();
   });

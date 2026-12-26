@@ -1,0 +1,129 @@
+/** Animation 2: Chemotherapy Profiles -> Co-Response Similarity Network -> SAFE Modules -> Synergy. */
+(() => {
+  const W = 860, H = 305, DUR = 18.0;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const ph = (t, a, b) => ease(clamp((t - a) / (b - a)));
+  const n1 = (x) => x.toFixed(1);
+
+  function seeded(seed) {
+    let a = seed | 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const STAGES = [
+    { start: 0, end: 4.5, en: "1. Chemotherapy Profiling — Single-copy ORFeome cells are challenged across 16 anticancer drugs (4 classes); hits satisfy p < 0.05 and |log2FC| ≥ 0.5.", ko: "1. 16종 항암제 반응 프로파일링 — 단일 카피 ORFeome 세포 풀을 4대 기전 16종 항암제로 처리해 유의 반응(p < 0.05, |log2FC| ≥ 0.5)을 정량화합니다." },
+    { start: 4.5, end: 9.0, en: "2. Co-Response Correlation — Pairwise Pearson correlation across 16-drug profiles links co-responsive ORFs into Core (≥ 7 drugs), Multidrug, and specific tiers.", ko: "2. 약물 반응 상관관계 연결 — 16종 약물 반응 벡터 간 Pearson 상관관계로 공동 반응 유전자들을 연결하고 Core·Multidrug 계층을 분류합니다." },
+    { start: 9.0, end: 13.5, en: "3. Functional Neighborhoods (SAFE) — Enriched biological modules emerge: MVB/endosome, BH3-only apoptosis, TGF-β/SMAD, and cell-to-cell adhesion.", ko: "3. 기능적 모듈 군집화(SAFE) — 글로벌 네트워크에서 엔도좀/MVB, BH3 세포자멸사, TGF-β/SMAD, 세포 접착 모듈이 뚜렷하게 분리됩니다." },
+    { start: 13.5, end: 18.0, en: "4. Rational Combination — Core BCL-2 survival hits (BCL2L2, BCL2L1) nominate TAS-102 + ABT-263, yielding tumor-selective Bliss synergy (34.6 vs 5.1 normal).", ko: "4. 합리적 병용 전략 — Core BCL-2 내성 축(BCL2L2, BCL2L1)을 ABT-263으로 표적해 TAS-102와 종양 선택적 시너지(Bliss 34.6 vs 5.1)를 입증합니다." },
+  ];
+
+  const rand = seeded(42);
+  const MAT = Array.from({ length: 12 }, (_, r) =>
+    Array.from({ length: 10 }, (__, c) => clamp((r < 3 && c < 4 ? 0.78 : r >= 9 && c >= 6 ? -0.78 : (rand() - 0.5) * 1.1) + (rand() - 0.5) * 0.4, -1, 1))
+  );
+  const DOMS = [
+    { cx: 430, cy: 106, r: 44, col: "#e11d48", lbl: "BH3 / Apoptosis" },
+    { cx: 560, cy: 122, r: 48, col: "#0f766e", lbl: "MVB / Endosome" },
+    { cx: 472, cy: 210, r: 44, col: "#7c3aed", lbl: "TGF-β / SMAD" },
+    { cx: 604, cy: 218, r: 40, col: "#1d6fb8", lbl: "Cell Adhesion" },
+  ];
+  const GN = [];
+  DOMS.forEach((d, di) => {
+    for (let i = 0; i < 14; i++) {
+      const a = rand() * Math.PI * 2, rr = (0.18 + rand() * 0.78) * d.r;
+      GN.push({ x: d.cx + Math.cos(a) * rr, y: d.cy + Math.sin(a) * rr, di, col: d.col, r: 2.6 + rand() * 1.8 });
+    }
+  });
+
+  function draw(t) {
+    const p1 = ph(t, 0.2, 3.8), p2 = ph(t, 4.5, 8.2), p3 = ph(t, 9.0, 12.8), p4 = ph(t, 13.5, 17.0);
+    const st = STAGES.findIndex((s) => t >= s.start && t <= s.end);
+    const stage = st === -1 ? 3 : st;
+    const s = [`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`];
+    s.push(`<text x="28" y="26" fill="${stage === 0 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">01  CHEMOTHERAPY PROFILE</text>`);
+    s.push(`<text x="296" y="26" fill="${stage >= 1 && stage <= 2 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">02  CO-RESPONSE NETWORK &amp; SAFE</text>`);
+    s.push(`<text x="688" y="26" fill="${stage === 3 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">03  SYNERGY</text>`);
+    s.push(`<line x1="274" y1="36" x2="274" y2="274" stroke="#e5e7eb"/><line x1="668" y1="36" x2="668" y2="274" stroke="#e5e7eb"/>`);
+
+    const mx = 34, my = 54, cw = 21, ch = 15;
+    for (let r = 0; r < 12; r++) {
+      for (let c = 0; c < 10; c++) {
+        const rev = clamp((p1 * 12 - c * 0.65) / 1.6), v = MAT[r][c] * rev;
+        const fill = rev < 0.05 ? "#f1f5f9" : v >= 0 ? `rgba(200,30,81,${(0.12 + v * 0.85).toFixed(2)})` : `rgba(29,111,184,${(0.12 + -v * 0.85).toFixed(2)})`;
+        s.push(`<rect x="${mx + c * cw}" y="${my + r * ch}" width="${cw - 2}" height="${ch - 2}" rx="2.5" fill="${fill}"/>`);
+      }
+    }
+    s.push(`<text x="34" y="252" fill="#c81e51" font-size="8.8" font-family="JetBrains Mono,monospace">■ Resistance (log2FC ≥ +0.5)</text>`);
+    s.push(`<text x="34" y="267" fill="#1d6fb8" font-size="8.8" font-family="JetBrains Mono,monospace">■ Sensitization (log2FC ≤ −0.5)</text>`);
+
+    if (p3 > 0.1) {
+      DOMS.forEach((d, di) => {
+        const hi = p4 > 0.1 && di === 0;
+        s.push(`<circle cx="${d.cx}" cy="${d.cy}" r="${d.r}" fill="${d.col}" fill-opacity="${(p3 * (hi ? 0.14 : 0.06)).toFixed(2)}" stroke="${d.col}" stroke-opacity="${(p3 * (hi ? 0.85 : 0.35)).toFixed(2)}" stroke-width="${hi ? 1.8 : 1}"/>`);
+        s.push(`<text x="${d.cx}" y="${d.cy + d.r + 13}" text-anchor="middle" fill="${hi ? "#0f172a" : "#475569"}" font-size="8.6" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${p3.toFixed(2)}">${d.lbl}</text>`);
+      });
+    }
+    if (p2 > 0.15) {
+      for (let i = 0; i < GN.length - 1; i += 2) {
+        const a = GN[i], b = GN[i + 1];
+        if (a.di === b.di) s.push(`<line x1="${n1(a.x)}" y1="${n1(a.y)}" x2="${n1(b.x)}" y2="${n1(b.y)}" stroke="#94a3b8" stroke-opacity="${(p2 * 0.45).toFixed(2)}" stroke-width="0.9"/>`);
+      }
+    }
+    GN.forEach((g) => {
+      const x = mx + 120 + (g.x - (mx + 120)) * p2, y = my + 90 + (g.y - (my + 90)) * p2;
+      if (p2 > 0.03) s.push(`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(g.r)}" fill="${g.col}" opacity="${(0.3 + 0.65 * p2).toFixed(2)}"/>`);
+    });
+
+    const bars = [
+      { lbl: "HCT 116 WT", val: 34.6, max: 63.0, col: "#c81e51" },
+      { lbl: "MIA PaCa-2", val: 19.6, max: 50.5, col: "#c81e51" },
+      { lbl: "HCT 116 KO", val: 18.2, max: 48.4, col: "#c81e51" },
+      { lbl: "hTERT-HPNE", val: 5.1, max: 12.1, col: "#94a3b8" },
+    ];
+    s.push(`<text x="688" y="62" fill="#0f172a" font-size="9.2" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${(0.2 + 0.8 * p4).toFixed(2)}">TAS-102 + ABT-263</text>`);
+    bars.forEach((b, i) => {
+      const by = 84 + i * 44;
+      s.push(`<text x="688" y="${by}" fill="#334155" font-size="8.8" font-family="Plus Jakarta Sans,sans-serif" font-weight="600">${b.lbl}</text>`);
+      s.push(`<text x="832" y="${by}" text-anchor="end" fill="${b.col}" font-size="8.5" font-family="JetBrains Mono,monospace">${b.val}</text>`);
+      s.push(`<rect x="688" y="${by + 6}" width="144" height="10" rx="5" fill="#f1f5f9"/>`);
+      s.push(`<rect x="688" y="${by + 6}" width="${n1((b.max / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}" opacity="0.22"/>`);
+      s.push(`<rect x="688" y="${by + 6}" width="${n1((b.val / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}"/>`);
+    });
+    s.push(`<text x="688" y="266" fill="#64748b" font-size="8.2" font-family="JetBrains Mono,monospace">Mean (solid) · Max Bliss (tint)</text>`);
+    s.push(`<rect x="0" y="${H - 3}" width="${n1((t / DUR) * W)}" height="3" fill="#0f766e"/>`);
+    return { svg: s.join(""), stage };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const svgEl = document.getElementById("sim-net-svg"), capEl = document.getElementById("sim-net-cap");
+    const playBtn = document.getElementById("sim-net-play"), scrub = document.getElementById("sim-net-scrub");
+    const tabs = document.querySelectorAll("[data-net-stage]");
+    if (!svgEl || !capEl) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let t = reduced ? 17.4 : 0, playing = !reduced, last = performance.now();
+    function render() {
+      const { svg, stage } = draw(t);
+      svgEl.innerHTML = svg;
+      capEl.textContent = STAGES[stage][window.getSiteLang ? window.getSiteLang() : "en"];
+      if (scrub) scrub.value = t.toFixed(2);
+      tabs.forEach((b, i) => b.classList.toggle("active", i === stage));
+      if (playBtn) playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play";
+    }
+    function tick(now) {
+      const dt = Math.min((now - last) / 1000, 0.1); last = now;
+      if (playing) { t = (t + dt) % DUR; render(); }
+      requestAnimationFrame(tick);
+    }
+    playBtn?.addEventListener("click", () => { playing = !playing; render(); });
+    scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; render(); });
+    tabs.forEach((b) => b.addEventListener("click", () => { t = STAGES[parseInt(b.getAttribute("data-net-stage"), 10)].end - 0.5; playing = false; render(); }));
+    window.addEventListener("bogo:langchange", render);
+    render(); requestAnimationFrame(tick);
+  });
+})();

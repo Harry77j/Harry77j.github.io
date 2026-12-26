@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#fef2f2"/>
+  <rect x="11" y="11" width="42" height="42" rx="9" fill="#E2231A"/>
+  <path d="M23 22 L27 17 L32 22 L37 17 L41 22 Z" fill="#fde047"/>
+  <text x="32" y="41" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700" font-family="Georgia,serif">KCL</text>
+</svg>

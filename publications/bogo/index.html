@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOGO Interactive Atlas — Proteome-Wide Gain-of-Function Chemotherapy Map</title>
-  <meta name="description" content="Interactive visual explanation of single-copy Bxb1 hORFeome integration, drug-response similarity network, and searchable BOGO atlas." />
+  <title>BOGO Interactive Atlas — 3D Bxb1 Mechanism &amp; Drug-Response Interactome</title>
+  <meta name="description" content="3D molecular visualization of Bxb1 single-copy human ORFeome integration and HuRI-style interactive chemotherapy response network." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="../../assets/styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "../../assets/vendor/three.module.min.js" } }
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -19,9 +22,9 @@
         <span>← Kyeong Beom (Harry) Jo</span>
       </a>
       <nav class="nav">
-        <a href="#bxb1" data-en="Bxb1 Platform" data-ko="Bxb1 플랫폼">Bxb1 Platform</a>
-        <a href="#network-story" data-en="Network" data-ko="네트워크">Network</a>
-        <a href="#explorer" class="nav-atlas" data-en="Data Explorer" data-ko="데이터 탐색기">Data Explorer</a>
+        <a href="#bxb1" data-en="3D Bxb1 Platform" data-ko="3D Bxb1 원리">3D Bxb1 Platform</a>
+        <a href="#network-story" data-en="Chemotherapy Network" data-ko="항암제 네트워크">Chemotherapy Network</a>
+        <a href="#explorer" class="nav-atlas" data-en="Interactome Explorer" data-ko="인터랙톰 탐색기">Interactome Explorer</a>
       </nav>
       <button id="lang-toggle" class="pill-toggle" type="button">한국어</button>
     </div>
@@ -31,60 +34,54 @@
     <section class="story-hero">
       <div class="chip-row">
         <span class="badge badge-res">bioRxiv · Under Revision at Genome Medicine</span>
-        <span id="atlas-status" class="badge mono">Initializing…</span>
+        <span id="atlas-status" class="badge mono">Loading…</span>
       </div>
       <h1 class="story-question serif"
           data-en="How does single-copy human gene overexpression reshape chemotherapy response—and reveal rational drug combinations?"
           data-ko="인간 유전자를 단일 카피로 과발현시키면 항암제 반응 지형은 어떻게 바뀌고, 내성을 깨는 병용 타겟을 어떻게 찾을 수 있을까?">
         How does single-copy human gene overexpression reshape chemotherapy response—and reveal rational drug combinations?
       </h1>
-      <p style="margin:0 0 1rem;font-size:0.9rem;color:var(--muted);">
+      <p style="margin:0 0 0.9rem;font-size:0.89rem;color:var(--muted);">
         <strong style="color:var(--ink)">Kyeong Beom Jo*</strong>, Mohammed M. Alruwaili, Da-Eun Kim, Yongjun Koh, Kyungmin You, et al., Dae-Kyum Kim (<a href="https://kimlab.us/" target="_blank">Kim Lab</a>, McGill University &amp; RI-MUHC)
       </p>
       <div class="chip-row">
-        <a href="#explorer" class="btn btn-primary btn-sm" data-en="Jump to Data Explorer ↓" data-ko="데이터 탐색기로 바로 이동 ↓">Jump to Data Explorer ↓</a>
+        <a href="#explorer" class="btn btn-primary btn-sm" data-en="Open Interactome Explorer ↓" data-ko="인터랙톰 탐색기로 이동 ↓">Open Interactome Explorer ↓</a>
         <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank" class="btn btn-sm">bioRxiv Preprint ↗</a>
         <a href="https://github.com/Harry77j/BOGO_analysis" target="_blank" class="btn btn-sm">GitHub: BOGO_analysis ↗</a>
       </div>
     </section>
 
-    <!-- Animation 1: Bxb1 Landing Pad x hORFeome -->
+    <!-- Animation 1: Real-Time 3D WebGL Bxb1 Molecular & Cellular Cinema -->
     <section id="bxb1" class="fig-box">
-      <div class="fig-label" data-en="Animation 1 · Platform Mechanism" data-ko="애니메이션 1 · 플랫폼 원리">Animation 1 · Platform Mechanism</div>
-      <h2 class="fig-title" data-en="Single-Copy hORFeome Integration via the Bxb1 Landing Pad" data-ko="Bxb1 Landing Pad와 hORFeome의 단일 카피 세포 통합 과정">Single-Copy hORFeome Integration via the Bxb1 Landing Pad</h2>
-      <div class="sim-stage-wrap">
-        <svg id="sim-bxb1-svg" class="sim-svg" viewBox="0 0 860 310" role="img" aria-label="Bxb1 landing pad integration animation"></svg>
+      <div class="fig-label" data-en="3D Molecular Animation · Platform Architecture" data-ko="3D 분자 애니메이션 · 플랫폼 원리">3D Molecular Animation · Platform Architecture</div>
+      <h2 class="fig-title" data-en="Single-Copy hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad" data-ko="Bxb1 Landing Pad를 통한 Chr19 AAVS1 단일 카피 hORFeome 세포 통합">Single-Copy hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad</h2>
+      <div id="bxb1-3d-stage" class="stage-3d-wrap">
+        <span class="stage-hint mono">Drag to rotate 3D view</span>
       </div>
       <div class="sim-controls">
         <button id="sim-bxb1-play" class="btn btn-sm" type="button">❚❚ Pause</button>
         <div class="sim-tabs">
-          <button class="sim-tab active" data-bxb-stage="0" type="button">01 LR Cloning</button>
-          <button class="sim-tab" data-bxb-stage="1" type="button">02 AAVS1 Cell</button>
-          <button class="sim-tab" data-bxb-stage="2" type="button">03 attP×attB</button>
-          <button class="sim-tab" data-bxb-stage="3" type="button">04 FACS Switch</button>
+          <button class="sim-tab active" data-bxb-stage="0" type="button">01 Donor Plasmid</button>
+          <button class="sim-tab" data-bxb-stage="1" type="button">02 Cell Entry</button>
+          <button class="sim-tab" data-bxb-stage="2" type="button">03 3D Helix attP×attB</button>
+          <button class="sim-tab" data-bxb-stage="3" type="button">04 mCherry+ Switch</button>
         </div>
-        <input id="sim-bxb1-scrub" class="sim-scrub" type="range" min="0" max="18" step="0.1" value="0" aria-label="Bxb1 animation timeline" />
+        <input id="sim-bxb1-scrub" class="sim-scrub" type="range" min="0" max="22" step="0.1" value="0" aria-label="3D animation timeline" />
       </div>
       <p id="sim-bxb1-cap" class="sim-caption"></p>
     </section>
 
-    <p style="margin:0.8rem 0 1.4rem;font-size:0.94rem;color:var(--ink-soft);"
-       data-en="Unlike lentiviral screens that suffer from random multi-copy integration and transcript-length bias, <strong>BOGO</strong> (Bxb1-landing pad human ORFeome-integrated Gene Overexpression) places a single promoterless <code>ORF–IRES–mCherry</code> cassette behind the endogenous <code>hEF1α</code> promoter at <code>Chr19 AAVS1</code>. Unintegrated plasmids remain transcriptionally silent, while successful recombinants switch cleanly from blue <code>mTagBFP2+</code> to red <code>mCherry+</code> for FACS purification."
-       data-ko="무작위 다중 카피 통합과 유전자 길이 편향을 겪는 렌티바이러스 스크리닝과 달리, <strong>BOGO</strong> 플랫폼은 프로모터가 없는 <code>ORF–IRES–mCherry</code> 카세트를 <code>Chr19 AAVS1</code>의 <code>hEF1α</code> 프로모터 바로 뒤에 정확히 1카피 삽입합니다. 삽입되지 않은 플라스미드는 발현되지 않으며, 재조합에 성공한 세포만 파란색 <code>mTagBFP2+</code>에서 빨간색 <code>mCherry+</code>로 전환되어 FACS로 정제됩니다.">
-      Unlike lentiviral screens that suffer from random multi-copy integration and transcript-length bias, <strong>BOGO</strong> (Bxb1-landing pad human ORFeome-integrated Gene Overexpression) places a single promoterless <code>ORF–IRES–mCherry</code> cassette behind the endogenous <code>hEF1α</code> promoter at <code>Chr19 AAVS1</code>. Unintegrated plasmids remain transcriptionally silent, while successful recombinants switch cleanly from blue <code>mTagBFP2+</code> to red <code>mCherry+</code> for FACS purification.
-    </p>
-
-    <!-- Animation 2: Network & Synergy -->
+    <!-- Animation 2: Chemotherapy Profile -> Similarity Network -> Synergy -->
     <section id="network-story" class="fig-box">
-      <div class="fig-label" data-en="Animation 2 · Systems Discovery" data-ko="애니메이션 2 · 네트워크 및 병용 타겟 발굴">Animation 2 · Systems Discovery</div>
-      <h2 class="fig-title" data-en="From Chemotherapy Profiles to Functional Neighborhoods &amp; Rational Synergy" data-ko="항암제 반응 프로파일에서 유사도 네트워크 및 병용 시너지까지">From Chemotherapy Profiles to Functional Neighborhoods &amp; Rational Synergy</h2>
+      <div class="fig-label" data-en="Systems Pharmacology · Network Convergence" data-ko="시스템 약리학 · 네트워크 수렴">Systems Pharmacology · Network Convergence</div>
+      <h2 class="fig-title" data-en="From Chemotherapy Profiles to Functional Neighborhoods &amp; Rational Synergy" data-ko="항암제 반응 프로파일에서 기능 모듈 및 합리적 병용 시너지까지">From Chemotherapy Profiles to Functional Neighborhoods &amp; Rational Synergy</h2>
       <div class="sim-stage-wrap">
-        <svg id="sim-net-svg" class="sim-svg" viewBox="0 0 860 310" role="img" aria-label="Drug-response similarity network animation"></svg>
+        <svg id="sim-net-svg" class="sim-svg" viewBox="0 0 860 305" role="img" aria-label="Chemotherapy profile and similarity network animation"></svg>
       </div>
       <div class="sim-controls">
         <button id="sim-net-play" class="btn btn-sm" type="button">❚❚ Pause</button>
         <div class="sim-tabs">
-          <button class="sim-tab active" data-net-stage="0" type="button">01 Drug Matrix</button>
+          <button class="sim-tab active" data-net-stage="0" type="button">01 Drug Profile</button>
           <button class="sim-tab" data-net-stage="1" type="button">02 Correlation</button>
           <button class="sim-tab" data-net-stage="2" type="button">03 SAFE Modules</button>
           <button class="sim-tab" data-net-stage="3" type="button">04 Synergy</button>
@@ -94,112 +91,122 @@
       <p id="sim-net-cap" class="sim-caption"></p>
     </section>
 
-    <section class="section" style="padding-top:1.4rem;">
-      <div class="grid-2">
+    <!-- Unified HuRI-Style Interactome Explorer + 16-Drug Profile -->
+    <section id="explorer" class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-en="BOGO Gene–Drug &amp; Co-Response Interactome" data-ko="BOGO 유전자–항암제 및 공동 반응 인터랙톰 탐색기">BOGO Gene–Drug &amp; Co-Response Interactome</h2>
+          <p class="section-sub" data-en="Query any gene or drug to inspect resistance/sensitization interactions (p &lt; 0.05, |log2FC| ≥ 0.5) and correlated partner ORFs." data-ko="유전자 또는 약물을 검색해 유의한 내성·민감화 인터랙션(p &lt; 0.05, |log2FC| ≥ 0.5)과 공동 반응 파트너 유전자를 탐색하세요.">Query any gene or drug to inspect resistance/sensitization interactions (p &lt; 0.05, |log2FC| ≥ 0.5) and correlated partner ORFs.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="explorer-bar" style="margin-bottom:0.55rem;">
+          <div class="search-wrap">
+            <input id="gene-search" class="input" style="width:100%;" placeholder="Query gene (e.g. BCL2L2)…" autocomplete="off" />
+            <div id="ac-list" class="ac-list"></div>
+          </div>
+          <select id="drug-select" class="select" aria-label="Select anticancer drug"></select>
+          <div class="chip-row">
+            <button class="sim-tab active" data-view-tab="graph" type="button">Interaction Graph</button>
+            <button class="sim-tab" data-view-tab="map" type="button">Global Atlas Map</button>
+            <button id="fit-net" class="btn btn-sm" type="button">Fit</button>
+            <button id="export-sif" class="btn btn-sm" type="button">Export TSV</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div class="chip-row">
+            <span style="font-size:0.73rem;color:var(--muted);">Quick query:</span>
+            <div id="quick-genes" class="chip-row"></div>
+          </div>
+          <div id="graph-ctrl-bar" class="chip-row">
+            <select id="edge-filter" class="select" style="padding:0.26rem 0.55rem;font-size:0.76rem;">
+              <option value="all">Drugs + Co-Response ORFs</option>
+              <option value="drug">Gene–Drug Edges Only</option>
+              <option value="corr">ORF–ORF Co-Response Only</option>
+            </select>
+            <button id="btn-drug-hub" class="btn btn-sm" type="button">Toggle Drug Hub</button>
+          </div>
+          <div id="map-color-bar" class="chip-row" style="display:none;">
+            <button class="sim-tab active" data-color-mode="lfc" type="button">Drug LFC</button>
+            <button class="sim-tab" data-color-mode="domain" type="button">SAFE Domains</button>
+            <button class="sim-tab" data-color-mode="tier" type="button">ORF Tier</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer-split">
+        <div class="panel" style="padding:0.95rem;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;gap:0.4rem;flex-wrap:wrap;">
+            <strong id="net-subtitle" style="font-size:0.86rem;">Interaction Subnetwork</strong>
+            <span style="font-size:0.72rem;color:var(--muted);">Click any gene or drug node to pivot · Drag nodes</span>
+          </div>
+          <div class="net-frame">
+            <div id="cy-network"></div>
+            <canvas id="network-canvas" class="atlas-canvas"></canvas>
+          </div>
+          <div class="net-legend">
+            <span><strong style="color:var(--res)">━━</strong> Resistance (log2FC ≥ +0.5)</span>
+            <span><strong style="color:var(--sen)">━━</strong> Sensitization (log2FC ≤ −0.5)</span>
+            <span><strong style="color:var(--accent)">╌╌</strong> Co-response correlation (Pearson r)</span>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:0.95rem 1.05rem;">
+          <strong style="font-size:0.88rem;display:block;margin-bottom:0.5rem;" data-en="16-Drug Chemotherapy Profile (* p &lt; 0.05)" data-ko="16종 항암제 반응 프로파일 (* p &lt; 0.05)">16-Drug Chemotherapy Profile (* p &lt; 0.05)</strong>
+          <div id="gene-profile-body"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-            <h3 style="margin:0;font-size:0.98rem;" data-en="Endolysosomal Trafficking Hits (S17)" data-ko="엔도리소좀 수송 핵심 유전자 (S17)">Endolysosomal Trafficking Hits (S17)</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <h3 style="margin:0;font-size:0.94rem;" data-en="Endolysosomal Trafficking Hits (S17)" data-ko="엔도리소좀 수송 핵심 유전자 (S17)">Endolysosomal Trafficking Hits (S17)</h3>
             <span class="badge badge-amber">TAS-102 log2FC</span>
           </div>
           <div id="endo-card-body"></div>
         </div>
         <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-            <h3 style="margin:0;font-size:0.98rem;" data-en="TAS-102 + ABT-263 Synergy (S19)" data-ko="TAS-102 + ABT-263 병용 시너지 (S19)">TAS-102 + ABT-263 Synergy (S19)</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <h3 style="margin:0;font-size:0.94rem;" data-en="TAS-102 + ABT-263 Synergy (S19)" data-ko="TAS-102 + ABT-263 병용 시너지 (S19)">TAS-102 + ABT-263 Synergy (S19)</h3>
             <span class="badge badge-res">Bliss Score</span>
           </div>
           <div id="synergy-card-body"></div>
         </div>
       </div>
-    </section>
 
-    <section id="explorer" class="section">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title" data-en="Interactive BOGO Data Explorer" data-ko="인터랙티브 BOGO 데이터 탐색기">Interactive BOGO Data Explorer</h2>
-          <p class="section-sub" data-en="Significance follows the manuscript criterion: integrated p &lt; 0.05 and |log2FC| ≥ 0.5 (Additional File 3)." data-ko="유의 히트 기준은 논문 본문과 동일한 integrated p &lt; 0.05 &amp; |log2FC| ≥ 0.5 입니다 (Additional File 3 실데이터).">Significance follows the manuscript criterion: integrated p &lt; 0.05 and |log2FC| ≥ 0.5 (Additional File 3).</p>
-        </div>
-      </div>
-
-      <div class="panel" style="margin-bottom:1rem;">
-        <div class="explorer-bar" style="margin-bottom:0.6rem;">
-          <div class="search-wrap">
-            <input id="gene-search" class="input" style="width:100%;" placeholder="Search gene (e.g. BCL2L2)…" autocomplete="off" />
-            <div id="ac-list" class="ac-list"></div>
-          </div>
-          <select id="drug-select" class="select" aria-label="Select anticancer drug"></select>
-          <div class="chip-row">
-            <button class="sim-tab active" data-color-mode="lfc" type="button">Drug LFC</button>
-            <button class="sim-tab" data-color-mode="domain" type="button">SAFE Domains</button>
-            <button class="sim-tab" data-color-mode="tier" type="button">ORF Tier</button>
-            <button class="sim-tab" data-color-mode="endo" type="button">Endolysosomal</button>
-            <button id="reset-net" class="btn btn-sm" type="button">Reset View</button>
-          </div>
-        </div>
-        <div class="chip-row" style="align-items:center;">
-          <span style="font-size:0.74rem;color:var(--muted);">Quick spotlight:</span>
-          <div id="quick-genes" class="chip-row"></div>
-        </div>
-      </div>
-
-      <div class="panel" style="padding:1rem;margin-bottom:1rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
-          <strong style="font-size:0.9rem;" data-en="Global Drug-Response Similarity Network (S15 + S16)" data-ko="글로벌 약물 반응 유사도 네트워크 (S15 + S16)">Global Drug-Response Similarity Network (S15 + S16)</strong>
-          <span style="font-size:0.74rem;color:var(--muted);">Scroll to zoom · Drag to pan · Click node to inspect</span>
-        </div>
-        <div class="canvas-box">
-          <canvas id="network-canvas" class="atlas-canvas"></canvas>
-          <div id="net-tooltip" class="tooltip"></div>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:1rem;">
-        <div class="panel" style="padding:1rem;">
-          <strong style="font-size:0.88rem;display:block;margin-bottom:0.5rem;" data-en="Drug-Response Volcano Plot (p-value)" data-ko="약물 반응 Volcano Plot (p-value)">Drug-Response Volcano Plot (p-value)</strong>
-          <div class="canvas-box">
-            <canvas id="volcano-canvas" class="volcano-canvas"></canvas>
-            <div id="volc-tooltip" class="tooltip"></div>
-          </div>
-        </div>
-        <div class="panel" style="padding:1rem 1.1rem;">
-          <strong style="font-size:0.88rem;display:block;margin-bottom:0.5rem;" data-en="16-Drug Response Profile (* p &lt; 0.05, |log2FC| ≥ 0.5)" data-ko="16종 항암제 반응 프로파일 (* p &lt; 0.05, |log2FC| ≥ 0.5)">16-Drug Response Profile (* p &lt; 0.05, |log2FC| ≥ 0.5)</strong>
-          <div id="gene-profile-body"></div>
-        </div>
-      </div>
-
-      <div class="panel" style="padding:1rem 1.1rem;">
+      <div class="panel" style="padding:0.95rem 1.05rem;">
         <div class="explorer-bar">
-          <div class="chip-row" style="align-items:center;">
-            <strong style="font-size:0.9rem;">Hit Table</strong>
+          <div class="chip-row">
+            <strong style="font-size:0.88rem;">Interactions &amp; Hits</strong>
             <span id="hit-count" class="badge mono">—</span>
-            <input id="table-filter" class="input" style="width:140px;padding:0.3rem 0.6rem;" placeholder="Filter symbol…" />
-            <select id="sig-mode" class="select" style="padding:0.3rem 0.55rem;">
+            <input id="table-filter" class="input" style="width:135px;padding:0.28rem 0.58rem;" placeholder="Filter gene…" />
+            <select id="sig-mode" class="select" style="padding:0.28rem 0.52rem;">
               <option value="pval" selected>p &lt; 0.05 &amp; |log2FC| ≥ 0.5</option>
               <option value="fdr">FDR &lt; 0.05 &amp; |log2FC| ≥ 0.5</option>
               <option value="all">All measured ORFs</option>
             </select>
-            <select id="filter-dir" class="select" style="padding:0.3rem 0.55rem;">
+            <select id="filter-dir" class="select" style="padding:0.28rem 0.52rem;">
               <option value="all">All directions</option>
-              <option value="res">Resistance (LFC &gt; 0)</option>
-              <option value="sen">Sensitization (LFC &lt; 0)</option>
+              <option value="res">Resistance</option>
+              <option value="sen">Sensitization</option>
             </select>
           </div>
           <div class="chip-row">
-            <button id="prev-page" class="btn btn-sm" type="button">‹ Prev</button>
-            <span id="page-info" class="mono" style="font-size:0.75rem;color:var(--muted);"></span>
-            <button id="next-page" class="btn btn-sm" type="button">Next ›</button>
+            <button id="prev-page" class="btn btn-sm" type="button">‹</button>
+            <span id="page-info" class="mono" style="font-size:0.74rem;color:var(--muted);"></span>
+            <button id="next-page" class="btn btn-sm" type="button">›</button>
             <button id="download-csv" class="btn btn-primary btn-sm" type="button">Download CSV</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th data-sort="s">Gene Symbol ⇅</th>
+              <th data-sort="s">Gene ⇅</th>
               <th data-sort="o">ORF ID ⇅</th>
               <th data-sort="fc">log2FC ⇅</th>
               <th data-sort="mp">p-value ⇅</th>
-              <th data-sort="mq">-log10(FDR) ⇅</th>
-              <th>Type</th>
+              <th>Tier</th>
             </tr></thead>
             <tbody id="hit-table-body"></tbody>
           </table>
@@ -208,13 +215,15 @@
     </section>
 
     <footer>
-      <span>© 2026 Kyeong Beom (Harry) Jo · BOGO Atlas Companion Portal</span>
+      <span>© 2026 Kyeong Beom (Harry) Jo · BOGO Companion Portal</span>
       <span><a href="../../">← Home</a> · <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank">bioRxiv DOI ↗</a></span>
     </footer>
   </main>
 
+  <script src="../../assets/vendor/cytoscape.min.js"></script>
   <script src="../../js/site.js"></script>
-  <script src="../../js/bogo-sim.js"></script>
+  <script type="module" src="../../js/bogo-3d-bxb1.js"></script>
+  <script src="../../js/bogo-sim-net.js"></script>
   <script src="../../js/bogo-explorer.js"></script>
 </body>
 </html>

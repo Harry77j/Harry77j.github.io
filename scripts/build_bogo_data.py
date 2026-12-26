@@ -1,7 +1,8 @@
-"""Preprocess Genome Medicine Additional_file3.xlsx into strict JSON bundles for the BOGO Atlas."""
+"""Preprocess Additional_file3.xlsx into strict JSON bundles including pairwise 16-drug Pearson correlations."""
 import json
 import math
 from pathlib import Path
+import numpy as np
 import openpyxl
 
 XLSX_PATH = Path(r"c:\Users\kimla\Documents\2.Work\Paper Writing\Main_Screening\6. Genome Medicine\5. Additional_file3.xlsx")
@@ -27,14 +28,12 @@ DRUGS = [
 ]
 
 
-def clean_num(v, ndigits=3):
+def clean_num(v, ndigits=2):
     if v is None or v == "":
         return None
     try:
         f = float(v)
-        if not math.isfinite(f):
-            return None
-        return round(f, ndigits)
+        return round(f, ndigits) if math.isfinite(f) else None
     except (ValueError, TypeError):
         return None
 
@@ -69,14 +68,60 @@ def median(vals):
     return round(s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2.0, 2)
 
 
+def compute_top_correlations(fc_matrix, n_resp_arr, top_k=10, min_r=0.50, min_shared=10):
+    """Chunked pairwise-complete Pearson r across 16 drugs among responsive ORFs."""
+    n, d = fc_matrix.shape
+    resp_mask = np.array(n_resp_arr, dtype=np.int32) > 0
+    resp_idxs = np.where(resp_mask)[0]
+    sub = fc_matrix[resp_idxs]  # (R, 16)
+    valid = np.isfinite(sub).astype(np.float32)
+    sub_z = np.where(np.isfinite(sub), sub, 0.0).astype(np.float32)
+
+    corr_out = [[] for _ in range(n)]
+    r_cnt = len(resp_idxs)
+    chunk = 800
+    for start in range(0, r_cnt, chunk):
+        end = min(start + chunk, r_cnt)
+        v_a = valid[start:end]  # (B, 16)
+        x_a = sub_z[start:end]  # (B, 16)
+        shared = v_a @ valid.T  # (B, R)
+        sum_a = x_a @ valid.T
+        sum_b = v_a @ sub_z.T
+        sum_ab = x_a @ sub_z.T
+        sum_a2 = (x_a * x_a) @ valid.T
+        sum_b2 = v_a @ (sub_z * sub_z).T
+
+        denom_n = np.maximum(shared, 1.0)
+        cov = sum_ab - (sum_a * sum_b) / denom_n
+        var_a = np.maximum(sum_a2 - (sum_a * sum_a) / denom_n, 0.0)
+        var_b = np.maximum(sum_b2 - (sum_b * sum_b) / denom_n, 0.0)
+        denom = np.sqrt(var_a * var_b)
+        r_mat = np.where((shared >= min_shared) & (denom > 1e-6), cov / np.maximum(denom, 1e-6), -2.0)
+
+        for bi in range(end - start):
+            gi = start + bi
+            r_row = r_mat[bi]
+            r_row[gi] = -2.0
+            cand = np.where(r_row >= min_r)[0]
+            if cand.size == 0:
+                continue
+            if cand.size > top_k:
+                top_local = cand[np.argpartition(r_row[cand], -top_k)[-top_k:]]
+            else:
+                top_local = cand
+            top_local = top_local[np.argsort(r_row[top_local])[::-1]]
+            orig_i = int(resp_idxs[gi])
+            corr_out[orig_i] = [[int(resp_idxs[j]), round(float(r_row[j]), 2)] for j in top_local]
+    return corr_out
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     wb = openpyxl.load_workbook(XLSX_PATH, read_only=True, data_only=True)
 
-    # --- S1: 14,506 ORFs x 16 drugs ---
     ws1 = wb["S1"]
     it1 = ws1.iter_rows(values_only=True)
-    next(it1)  # group header row
+    next(it1)
     headers = list(next(it1))
     col = {str(h).strip(): i for i, h in enumerate(headers) if h is not None}
 
@@ -84,8 +129,7 @@ def main():
     fc_map = {k: [] for k, _, _ in DRUGS}
     mp_map = {k: [] for k, _, _ in DRUGS}
     mq_map = {k: [] for k, _, _ in DRUGS}
-    sym_to_idxs = {}
-    orf_to_idx = {}
+    sym_to_idxs, orf_to_idx = {}, {}
 
     for row in it1:
         oid = clean_int(row[col["ORF_ID"]])
@@ -100,61 +144,58 @@ def main():
         n_resp.append(clean_int(row[col["n_responses"]]) or 0)
         orf_to_idx[oid] = idx
         sym_to_idxs.setdefault(sym.upper(), []).append(idx)
-
         for dk, _, _ in DRUGS:
-            fc_map[dk].append(clean_num(row[col[f"FC_{dk}"]], 3))
+            fc_map[dk].append(clean_num(row[col[f"FC_{dk}"]], 2))
             mp_map[dk].append(mlog10(row[col[f"pval_{dk}"]]))
             mq_map[dk].append(mlog10(row[col[f"adj_pval_{dk}"]]))
 
     n_total = len(orf_id)
+    fc_mat = np.full((n_total, len(DRUGS)), np.nan, dtype=np.float32)
+    for di, (dk, _, _) in enumerate(DRUGS):
+        vals = fc_map[dk]
+        for i, v in enumerate(vals):
+            if v is not None:
+                fc_mat[i, di] = v
+    corr_edges = compute_top_correlations(fc_mat, n_resp, top_k=10, min_r=0.50, min_shared=10)
 
-    # --- S15: Network coordinates (Gene_Symbol, Type, X, Y, n_responses) ---
-    ws15 = wb["S15"]
-    it15 = ws15.iter_rows(values_only=True)
-    h15 = [str(h).strip() if h else "" for h in next(it15)]
-    c15 = {h: i for i, h in enumerate(h15)}
-    nx = [None] * n_total
-    ny = [None] * n_total
+    # S15 network coordinates
+    it15 = wb["S15"].iter_rows(values_only=True)
+    c15 = {str(h).strip(): i for i, h in enumerate(next(it15)) if h}
+    nx, ny = [None] * n_total, [None] * n_total
     net_mapped = 0
     for row in it15:
         sym = str(row[c15["Gene_Symbol"]]).strip() if row[c15["Gene_Symbol"]] is not None else ""
         if not sym:
             continue
-        x = clean_num(row[c15["X"]], 2)
-        y = clean_num(row[c15["Y"]], 2)
+        x, y = clean_num(row[c15["X"]], 2), clean_num(row[c15["Y"]], 2)
         if x is None or y is None:
             continue
         for idx in sym_to_idxs.get(sym.upper(), []):
             if nx[idx] is None:
-                nx[idx] = x
-                ny[idx] = y
+                nx[idx], ny[idx] = x, y
                 net_mapped += 1
                 break
 
-    # --- S16: SAFE / Functional enrichment signals ---
-    ws16 = wb["S16"]
-    it16 = ws16.iter_rows(values_only=True)
-    h16 = [str(h).strip() if h else "" for h in next(it16)]
-    c16 = {h: i for i, h in enumerate(h16)}
+    # S16 SAFE functional domains
+    it16 = wb["S16"].iter_rows(values_only=True)
+    c16 = {str(h).strip(): i for i, h in enumerate(next(it16)) if h}
     domains = []
     for row in it16:
         sig = str(row[c16["Signal"]]).strip() if row[c16["Signal"]] is not None else ""
         if not sig:
             continue
-        nes = clean_num(row[c16["NES"]], 2)
-        pval = clean_num(row[c16["pval"]], 5)
         members_raw = str(row[c16["member_ORFs"]]) if row[c16["member_ORFs"]] else ""
-        idxs = []
-        seen = set()
+        idxs, seen = [], set()
         for tok in members_raw.replace(";", ",").split(","):
             t = tok.strip()
             if not t:
                 continue
-            cand = orf_to_idx.get(clean_int(t)) if t.isdigit() else None
-            if cand is not None and cand not in seen:
-                seen.add(cand)
-                idxs.append(cand)
-            elif not t.isdigit():
+            if t.isdigit():
+                ci = orf_to_idx.get(clean_int(t))
+                if ci is not None and ci not in seen:
+                    seen.add(ci)
+                    idxs.append(ci)
+            else:
                 for ci in sym_to_idxs.get(t.upper(), []):
                     if ci not in seen:
                         seen.add(ci)
@@ -162,54 +203,35 @@ def main():
         xs = [nx[i] for i in idxs if nx[i] is not None]
         ys = [ny[i] for i in idxs if ny[i] is not None]
         domains.append({
-            "signal": sig,
-            "n": clean_int(row[c16["n"]]) or len(idxs),
-            "nes": nes,
-            "pval": pval,
+            "signal": sig, "n": clean_int(row[c16["n"]]) or len(idxs),
+            "nes": clean_num(row[c16["NES"]], 2), "pval": clean_num(row[c16["pval"]], 4),
             "best_term": str(row[c16["best_term"]]).strip() if row[c16["best_term"]] else "",
-            "cx": median(xs),
-            "cy": median(ys),
-            "indices": idxs,
+            "cx": median(xs), "cy": median(ys), "indices": idxs,
         })
     domains.sort(key=lambda d: d["nes"] if d["nes"] is not None else -999, reverse=True)
     domains = domains[:18]
 
-    # --- S17: Endolysosomal trafficking cascade ---
-    ws17 = wb["S17"]
-    it17 = ws17.iter_rows(values_only=True)
-    h17 = [str(h).strip() if h else "" for h in next(it17)]
-    c17 = {h: i for i, h in enumerate(h17)}
-    endo_genes = []
-    endo_indices = set()
+    # S17 Endolysosomal cascade
+    it17 = wb["S17"].iter_rows(values_only=True)
+    c17 = {str(h).strip(): i for i, h in enumerate(next(it17)) if h}
+    endo_genes, endo_indices = [], set()
     for row in it17:
         sub = str(row[c17["subunit"]]).strip() if row[c17["subunit"]] is not None else ""
         if not sub:
             continue
         idxs = sym_to_idxs.get(sub.upper(), [])
-        for i in idxs:
-            endo_indices.add(i)
-        tas_fc = clean_num(row[c17["log2FC_TAS102"]], 3)
-        tft_fc = clean_num(row[c17["log2FC_TFT"]], 3)
-        dox_fc = clean_num(row[c17["log2FC_Doxorubicin"]], 3)
-        vbl_fc = clean_num(row[c17["log2FC_Vinblastine"]], 3)
+        endo_indices.update(idxs)
         endo_genes.append({
             "symbol": sub,
             "block": str(row[c17["block"]]).strip() if row[c17["block"]] else "",
             "subcomplex": str(row[c17["subcomplex"]]).strip() if row[c17["subcomplex"]] else "",
-            "type": str(row[c17["Type"]]).strip() if row[c17["Type"]] else "",
-            "tas102_dir": str(row[c17["TAS102_direction"]]).strip() if row[c17["TAS102_direction"]] else "",
-            "tas102_fc": tas_fc,
-            "tft_fc": tft_fc,
-            "dox_fc": dox_fc,
-            "vbl_fc": vbl_fc,
+            "tas102_fc": clean_num(row[c17["log2FC_TAS102"]], 2),
             "indices": idxs,
         })
 
-    # --- S19: Combination synergy (TAS-102 + ABT-263) ---
-    ws19 = wb["S19"]
-    it19 = ws19.iter_rows(values_only=True)
-    h19 = [str(h).strip() if h else "" for h in next(it19)]
-    c19 = {h: i for i, h in enumerate(h19)}
+    # S19 Combination synergy
+    it19 = wb["S19"].iter_rows(values_only=True)
+    c19 = {str(h).strip(): i for i, h in enumerate(next(it19)) if h}
     synergy = []
     for row in it19:
         cl = str(row[c19["Cell_Line"]]).strip() if row[c19["Cell_Line"]] is not None else ""
@@ -217,90 +239,41 @@ def main():
             continue
         synergy.append({
             "cell_line": cl,
-            "n_grid": clean_int(row[c19["Grid_Combinations_N"]]),
             "mean_bliss": clean_num(row[c19["Mean_Bliss_Score"]], 2),
-            "sd_bliss": clean_num(row[c19["SD_Bliss_Score"]], 2),
-            "median_bliss": clean_num(row[c19["Median_Bliss_Score"]], 2),
             "max_bliss": clean_num(row[c19["Max_Bliss_Score"]], 2),
             "subic50_bliss": clean_num(row[c19["SubIC50_Mean_Bliss (0.01-1 uM)"]], 2),
-            "mean_hsa": clean_num(row[c19["Mean_HSA_Score"]], 2),
-            "mean_zip": clean_num(row[c19["Mean_ZIP_Score"]], 2),
         })
     wb.close()
 
-    # --- Per-drug stats & top hits (manuscript rule: p < 0.05 & |log2FC| >= 0.5) ---
-    drug_meta = []
-    top_hits = {}
-    mlog10_005 = -math.log10(0.05)  # ~1.301
+    drug_meta, top_hits = [], {}
+    p_thr = -math.log10(0.05)
     for dk, label, dclass in DRUGS:
-        fcs = fc_map[dk]
-        mps = mp_map[dk]
-        mqs = mq_map[dk]
-        res_hits, sen_hits = [], []
-        n_fdr = 0
+        fcs, mps = fc_map[dk], mp_map[dk]
+        res_h, sen_h = [], []
         for i in range(n_total):
-            f, p, q = fcs[i], mps[i], mqs[i]
+            f, p = fcs[i], mps[i]
             if f is None or p is None:
                 continue
-            if abs(f) >= 0.5 and q is not None and q >= mlog10_005:
-                n_fdr += 1
-            if abs(f) >= 0.5 and p >= mlog10_005:
-                if f > 0:
-                    res_hits.append((f, p, i))
-                else:
-                    sen_hits.append((f, p, i))
-        res_hits.sort(key=lambda x: x[0], reverse=True)
-        sen_hits.sort(key=lambda x: x[0])
-        drug_meta.append({
-            "key": dk,
-            "label": label,
-            "drug_class": dclass,
-            "n_resist": len(res_hits),
-            "n_sensit": len(sen_hits),
-            "n_fdr": n_fdr,
-        })
+            if abs(f) >= 0.5 and p >= p_thr:
+                (res_h if f > 0 else sen_h).append((f, p, i))
+        res_h.sort(key=lambda x: x[0], reverse=True)
+        sen_h.sort(key=lambda x: x[0])
+        drug_meta.append({"key": dk, "label": label, "drug_class": dclass, "n_resist": len(res_h), "n_sensit": len(sen_h)})
         top_hits[dk] = {
-            "resist": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mp": p} for f, p, i in res_hits[:20]],
-            "sensit": [{"i": i, "s": symbol[i], "o": orf_id[i], "fc": f, "mp": p} for f, p, i in sen_hits[:20]],
+            "resist": [{"i": i, "s": symbol[i], "fc": f, "mp": p} for f, p, i in res_h[:16]],
+            "sensit": [{"i": i, "s": symbol[i], "fc": f, "mp": p} for f, p, i in sen_h[:16]],
         }
 
-    summary = {
-        "stats": {
-            "n_orfs": n_total,
-            "n_drugs": len(DRUGS),
-            "n_network": net_mapped,
-            "n_domains": len(domains),
-            "n_endo_subunits": len(endo_genes),
-        },
-        "drugs": drug_meta,
-        "top_hits": top_hits,
-        "domains": domains,
-        "endo": {"genes": endo_genes, "indices": sorted(endo_indices)},
-        "synergy": synergy,
-    }
-    full = {
-        "orf_id": orf_id,
-        "symbol": symbol,
-        "entrez": entrez,
-        "type": resp_type,
-        "n_resp": n_resp,
-        "nx": nx,
-        "ny": ny,
-        "drugs": [k for k, _, _ in DRUGS],
-        "fc": fc_map,
-        "mp": mp_map,
-        "mq": mq_map,
-    }
+    summary = {"drugs": drug_meta, "top_hits": top_hits, "domains": domains, "endo": {"genes": endo_genes, "indices": sorted(endo_indices)}, "synergy": synergy}
+    full = {"orf_id": orf_id, "symbol": symbol, "entrez": entrez, "type": resp_type, "n_resp": n_resp, "nx": nx, "ny": ny, "drugs": [k for k, _, _ in DRUGS], "fc": fc_map, "mp": mp_map, "mq": mq_map, "corr": corr_edges}
 
     p_sum = OUT_DIR / "bogo_summary.json"
     p_full = OUT_DIR / "bogo_atlas_full.json"
     p_sum.write_text(json.dumps(summary, allow_nan=False, separators=(",", ":")), encoding="utf-8")
     p_full.write_text(json.dumps(full, allow_nan=False, separators=(",", ":")), encoding="utf-8")
-
-    print(f"ORFs: {n_total} | Network mapped: {net_mapped} | Drugs: {len(DRUGS)}")
-    print(f"Domains (S16): {len(domains)} | Endo subunits (S17): {len(endo_genes)} | Synergy rows (S19): {len(synergy)}")
-    print(f"bogo_summary.json: {p_sum.stat().st_size / 1024:.1f} KB")
-    print(f"bogo_atlas_full.json: {p_full.stat().st_size / (1024 * 1024):.2f} MB")
+    n_with_corr = sum(1 for c in corr_edges if c)
+    print(f"ORFs: {n_total} | Network: {net_mapped} | ORFs with r>=0.50 partners: {n_with_corr}")
+    print(f"bogo_summary.json: {p_sum.stat().st_size / 1024:.1f} KB | bogo_atlas_full.json: {p_full.stat().st_size / (1024 * 1024):.2f} MB")
 
 
 if __name__ == "__main__":
