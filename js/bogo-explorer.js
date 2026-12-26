@@ -230,7 +230,6 @@
     const nbr = partners.length ? `<div style="margin-top:0.6rem;padding-top:0.55rem;border-top:1px solid var(--line);font-size:0.75rem;"><span style="color:var(--muted)">Co-responsive ORFs: </span>` +
       partners.map(([ni, r]) => `<button class="sim-tab" style="padding:0.12rem 0.42rem;margin:2px;" data-nbr="${ni}">${full.symbol[ni]} <span style="opacity:0.65">${r.toFixed(2)}</span></button>`).join("") + `</div>` : "";
     const extLinks = `<div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
-      <a class="pub-link" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">HPA ↗</a>
       <a class="pub-link" href="https://string-db.org/network/homo_sapiens/${encodeURIComponent(sym)}" target="_blank" rel="noopener">STRING ↗</a>
       <a class="pub-link" href="https://depmap.org/portal/gene/${encodeURIComponent(sym)}" target="_blank" rel="noopener">DepMap ↗</a>
       <a class="pub-link" href="https://www.cbioportal.org/results/cancerTypesSummary?case_set_id=all&gene_list=${encodeURIComponent(sym)}&cancer_study_list=tcga_pan_can_atlas_2018" target="_blank" rel="noopener">TCGA ↗</a>
@@ -239,15 +238,16 @@
     const hp = hpa?.[String(oid)];
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
     const hpaTip = lang === "ko"
-      ? "HPA/TCGA 암종 중 고발현이 환자 생존에 유리한(좋은 예후) 또는 불리한(나쁜 예후) 암종 수 (논문 Table S13)"
-      : "Number of HPA/TCGA cancer types where high expression correlates with better (favorable) or worse (unfavorable) patient survival (Table S13).";
-    const hpaRow = hp ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
-      <span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko"
-        ? `HPA 생존 예후 (고발현): <strong style="color:#0f766e;">좋은 예후 ${hp[0]}암종</strong> · <strong style="color:#c81e51;">나쁜 예후 ${hp[1]}암종</strong>`
-        : `HPA Survival (high expr.): <strong style="color:#0f766e;">${hp[0]} better</strong> · <strong style="color:#c81e51;">${hp[1]} worse</strong> cancer types`}</span>
-      ${hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported Cisplatin resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
-      ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported 5-FU resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
-    </div>` : "";
+      ? "HPA/TCGA 전체 암종 중 고발현이 좋은 예후/나쁜 예후와 연관된 암종 수 (Table S13). 구체 암종명은 오른쪽 HPA ↗ 링크에서 확인하세요."
+      : "Count of HPA/TCGA cancer types where high expression correlates with better/worse survival (Table S13). Click HPA ↗ to inspect exact cancer types.";
+    const hpaRow = `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:0.55rem;font-size:0.72rem;">
+      ${hp ? `<span class="badge" style="padding:0.16rem 0.5rem;" title="${hpaTip}">${lang === "ko"
+        ? `HPA 전체 암종 예후 (고발현): <strong style="color:#0f766e;">좋은 예후 ${hp[0]}</strong> · <strong style="color:#c81e51;">나쁜 예후 ${hp[1]}</strong>`
+        : `HPA Pan-Cancer Survival: <strong style="color:#0f766e;">${hp[0]} better</strong> · <strong style="color:#c81e51;">${hp[1]} worse</strong>`}</span>` : ""}
+      <a class="pub-link" style="font-size:0.72rem;" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener" title="${lang === "ko" ? "HPA에서 암종별 생존 곡선 확인" : "View cancer-type survival curves on HPA"}">${lang === "ko" ? "암종별 HPA ↗" : "HPA by cancer ↗"}</a>
+      ${hp && hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported Cisplatin resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
+      ${hp && hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;" title="Reported 5-FU resistance association in TCGA (Table S13)">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
+    </div>`;
     el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.42rem;gap:0.4rem;flex-wrap:wrap;">
       <div><strong style="font-size:1.1rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
       ${extLinks}</div>${hpaRow}${bars}${nbr}`;

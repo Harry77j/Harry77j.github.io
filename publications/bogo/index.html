@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOGO Interactive Atlas — 3D Bxb1 Mechanism &amp; Drug-Response Interactome</title>
-  <meta name="description" content="3D molecular visualization of Bxb1 single-copy human ORFeome integration and HuRI-style interactive chemotherapy response network." />
+  <title>BOGO Interactive Atlas — Gene Overexpression Platform &amp; Drug-Response Interactome</title>
+  <meta name="description" content="Gene overexpression platform visualization of single-copy human ORFeome integration and HuRI-style interactive chemotherapy response network." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,7 +22,7 @@
         <span>← Kyeong Beom (Harry) Jo</span>
       </a>
       <nav class="nav">
-        <a href="#bxb1" data-en="3D Bxb1 Platform" data-ko="3D Bxb1 원리">3D Bxb1 Platform</a>
+        <a href="#bxb1" data-en="Gene Overexpression Platform" data-ko="유전자 과발현 플랫폼">Gene Overexpression Platform</a>
         <a href="#network-story" data-en="Chemotherapy Network" data-ko="항암제 네트워크">Chemotherapy Network</a>
         <a href="#explorer" class="nav-atlas" data-en="Interactome Explorer" data-ko="인터랙톰 탐색기">Interactome Explorer</a>
       </nav>
@@ -121,8 +121,6 @@
           <div class="chip-row">
             <button class="sim-tab active" data-view-tab="graph" type="button">Interaction Graph</button>
             <button class="sim-tab" data-view-tab="map" type="button">Global Atlas Map</button>
-            <button id="fit-net" class="btn btn-sm" type="button">Fit</button>
-            <button id="export-sif" class="btn btn-sm" type="button">Export TSV</button>
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
@@ -151,7 +149,11 @@
         <div class="panel" style="padding:0.95rem;display:flex;flex-direction:column;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;gap:0.4rem;flex-wrap:wrap;">
             <strong id="net-subtitle" style="font-size:0.86rem;">Interaction Subnetwork</strong>
-            <span style="font-size:0.72rem;color:var(--muted);">Click any gene or drug node to pivot · Drag nodes</span>
+            <div class="chip-row">
+              <span style="font-size:0.7rem;color:var(--muted);">Click node to pivot</span>
+              <button id="fit-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;">Fit</button>
+              <button id="export-sif" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;">Export TSV</button>
+            </div>
           </div>
           <div class="net-frame">
             <div id="cy-network"></div>
@@ -218,8 +220,8 @@
 
   <script src="../../assets/vendor/cytoscape.min.js"></script>
   <script src="../../js/site.js"></script>
-  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226g"></script>
-  <script src="../../js/bogo-sim-net.js?v=20261226g"></script>
-  <script src="../../js/bogo-explorer.js?v=20261226g"></script>
+  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261226h"></script>
+  <script src="../../js/bogo-sim-net.js?v=20261226h"></script>
+  <script src="../../js/bogo-explorer.js?v=20261226h"></script>
 </body>
 </html>
