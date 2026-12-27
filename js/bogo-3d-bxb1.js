@@ -1,372 +1,746 @@
-/**
- * Real-time 3D WebGL Molecular & Cellular Animation for Bxb1 Landing Pad × hORFeome Integration.
- * 5 chapters:
- *   01. Parental BFP+ Bxb1 Landing Pad (Chr19 AAVS1: hEF1α – attP – mTagBFP2)
- *   02. Promoterless hORFeome Donor Plasmid (attB – ORF – IRES – mCherry – polyA)
- *   03. Cell & Nuclear Entry (plasmid + Bxb1 integrase dock at attP)
- *   04. 3D Helix attP × attB Recombination (cassette integrates upstream of BFP)
- *   05. polyA Termination → mCherry+ Switch (transcription stops at polyA before BFP)
- */
 import * as THREE from "three";
 
-const DUR = 25.0;
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const ph = (t, a, b) => ease(clamp((t - a) / (b - a)));
-const lerp = (a, b, k) => a + (b - a) * k;
-
+const DURATION = 46.4;
+const SIM_BOUNDS = [0, 8, 17, 26, 36, 46, 53, 60];
+const PLAY_BOUNDS = [0, 4.0, 11.5, 18.1, 25.1, 32.6, 39.6, 46.4];
+const toSimTime = (pt) => {
+  if (pt <= 0) return 0;
+  if (pt >= DURATION) return 60.0;
+  for (let i = 0; i < PLAY_BOUNDS.length - 1; i++) {
+    if (pt <= PLAY_BOUNDS[i + 1]) {
+      const u = (pt - PLAY_BOUNDS[i]) / (PLAY_BOUNDS[i + 1] - PLAY_BOUNDS[i]);
+      return SIM_BOUNDS[i] + u * (SIM_BOUNDS[i + 1] - SIM_BOUNDS[i]);
+    }
+  }
+  return 60.0;
+};
 const STAGES = [
-  { start: 0, end: 5.0, en: "1. WT → BFP+ Bxb1 Landing Pad — Starting from WT HeLa, a single-copy EF1α–attP–mTagBFP2 landing pad is knocked into Chr19 AAVS1, turning the cell blue (BFP+).", ko: "1. WT → BFP+ Bxb1 Landing Pad 구축 — WT HeLa의 Chr19 AAVS1 위치에 단일 카피 EF1α–attP–mTagBFP2 landing pad를 도입해 세포가 파란색(BFP+)을 띱니다." },
-  { start: 5.0, end: 10.0, en: "2. Promoterless Proteome-wide hORFeome plasmid — En masse LR cloning builds a circular attB–ORF–IRES–mCherry–polyA plasmid (silent without a promoter).", ko: "2. 프로모터 없는 Proteome-wide hORFeome plasmid — En masse LR 반응으로 원형 attB–ORF–IRES–mCherry–polyA 플라스미드 풀을 제작합니다." },
-  { start: 10.0, end: 15.0, en: "3. Cell & Nuclear Entry — The donor plasmid and Bxb1 integrase enter the blue BFP+ HeLa cell and dock precisely onto attP at Chr19 AAVS1.", ko: "3. 세포 및 핵 진입 — 도너 플라스미드와 Bxb1 integrase가 파란색(BFP+) HeLa 세포 핵으로 들어가 Chr19 AAVS1의 attP에 결합합니다." },
-  { start: 15.0, end: 20.0, en: "4. 3D Helix attP × attB Recombination — Bxb1 splices one ORF–IRES–mCherry–polyA cassette behind EF1α (IRES co-expresses ORF and mCherry from one mRNA).", ko: "4. 3D 이중나선 attP × attB 재조합 — Bxb1이 EF1α 뒤에 단일 카피 ORF–IRES–mCherry–polyA를 삽입하며, IRES가 하나의 mRNA에서 ORF와 mCherry를 동시 발현시킵니다." },
-  { start: 20.0, end: 25.0, en: "5. polyA Stop → mCherry+ Switch — Transcription stops at the polyA terminator before reaching BFP, leaving downstream BFP untranscribed and switching cells to mCherry+.", ko: "5. polyA 전사 종결 → mCherry+ 전환 — 전사가 polyA에서 BFP 전에 멈춰 하류 파란색 DNA(BFP)는 전사되지 않고 세포가 mCherry+/BFP−로 전환됩니다." },
+  { s: 0, e: 8, title: "1/7 · WT Cell", state: "WT", cls: "",
+    en: "1. WT cell (grey) with a continuous Chr19 AAVS1 DNA strand inside the nucleus.",
+    ko: "1. 핵 안에 연속된 Chr19 AAVS1 DNA 가닥을 가진 야생형(WT) 회색 세포입니다.",
+    glossEn: "<b>WT</b>: Wild-type · <b>AAVS1</b>: Chr19 safe-harbor locus",
+    glossKo: "<b>WT</b>: 야생형 · <b>AAVS1</b>: Chr19 안전 통합 유전자좌" },
+  { s: 8, e: 17, title: "2/7 · Landing Pad (BFP+)", state: "BFP+", cls: "bfp",
+    en: "2. Bxb1 landing pad donor (EF1α – single attP – mTagBFP2) is inserted into AAVS1 via HDR. The cell turns blue (BFP+).",
+    ko: "2. Bxb1 landing pad donor(EF1α – 단일 attP – mTagBFP2)가 HDR을 통해 AAVS1에 삽입되며 세포가 파란색(BFP+)을 띱니다.",
+    glossEn: "<b>HDR</b>: Homology-directed repair · <b>EF1α</b>: Constitutive promoter · <b>attP</b>: Phage attachment site · <b>mTagBFP2</b>: Blue fluorescent reporter",
+    glossKo: "<b>HDR</b>: 상동 재조합 수선 · <b>EF1α</b>: 항시 발현 프로모터 · <b>attP</b>: 파지 결합 부위 · <b>mTagBFP2</b>: 청색 형광 리포터" },
+  { s: 17, e: 26, title: "3/7 · Bxb1 Vector", state: "BFP+", cls: "bfp",
+    en: "3. Step 1: The Bxb1 vector enters and expresses Bxb1 integrase.",
+    ko: "3. 1단계: Bxb1 벡터가 세포 안으로 진입해 Bxb1 integrase를 발현합니다.",
+    glossEn: "<b>Bxb1</b>: Site-specific serine integrase (recombines attB × attP)",
+    glossKo: "<b>Bxb1</b>: 위치 특이적 세린 재조합 효소 (attB × attP 재조합)" },
+  { s: 26, e: 36, title: "4/7 · hORFeome Plasmid", state: "BFP+", cls: "bfp",
+    en: "4. Step 2: Promoterless hORFeome plasmid (attB – ORF – IRES – mCherry – polyA) enters.",
+    ko: "4. 2단계: 프로모터 없는 hORFeome plasmid(attB – ORF – IRES – mCherry – polyA)가 진입합니다.",
+    glossEn: "<b>hORFeome</b>: Human open reading frame library · <b>attB</b>: Bacterial attachment site · <b>IRES</b>: Internal ribosome entry site · <b>mCherry</b>: Red fluorescent reporter",
+    glossKo: "<b>hORFeome</b>: 인간 유전자 과발현 라이브러리 · <b>attB</b>: 세균 결합 부위 · <b>IRES</b>: 내부 리보솜 진입 부위 · <b>mCherry</b>: 적색 형광 리포터" },
+  { s: 36, e: 46, title: "5/7 · Integration", state: "Integrating", cls: "bfp",
+    en: "5. A single attP site accepts only one ORF cassette (flanked by attR / attL) between EF1α and mTagBFP2.",
+    ko: "5. 단일 attP 부위가 EF1α와 mTagBFP2 사이에 하나의 ORF 카세트(양끝 attR / attL)만 받아들입니다.",
+    glossEn: "<b>attR / attL</b>: Hybrid recombination sites flanking the single integrated ORF",
+    glossKo: "<b>attR / attL</b>: 단일 통합 ORF 양끝의 재조합 부위" },
+  { s: 46, e: 53, title: "6/7 · polyA Stop → mCherry+", state: "mCherry+", cls: "mch",
+    en: "6. Transcription stops at polyA before BFP. BFP turns off and the cell turns red (mCherry+).",
+    ko: "6. 전사가 BFP 앞의 polyA에서 종결되어 BFP가 꺼지고 세포가 빨간색(mCherry+)으로 전환됩니다.",
+    glossEn: "<b>polyA</b>: Polyadenylation signal (terminates transcription before mTagBFP2)",
+    glossKo: "<b>polyA</b>: 폴리아데닐화 전사 종결 신호 (mTagBFP2 전사 차단)" },
+  { s: 53, e: 60, title: "7/7 · Drug Response", state: "Screen", cls: "mch",
+    en: "7. Chemotherapy response: sensitized ORF cells die, while resistant ORF cells survive.",
+    ko: "7. 항암제 반응: 감수성(Sensitive) ORF 세포는 사멸하고, 내성(Resistant) ORF 세포는 생존합니다.",
+    glossEn: "<b>Sensitive / Resistant</b>: Relative viability shift under chemotherapy vs. DMSO control",
+    glossKo: "<b>Sensitive / Resistant</b>: DMSO 대조군 대비 항암제 처리 시 생존율 변화" },
 ];
 
-function makeLinearHelix(x0, x1, radius, turns, colA, colB, rungCol) {
-  const grp = new THREE.Group();
-  const steps = Math.max(24, Math.round((x1 - x0) * 14));
-  const ptsA = [], ptsB = [];
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const x = lerp(x0, x1, u);
-    const ang = u * turns * Math.PI * 2;
-    ptsA.push(new THREE.Vector3(x, Math.cos(ang) * radius, Math.sin(ang) * radius));
-    ptsB.push(new THREE.Vector3(x, Math.cos(ang + Math.PI) * radius, Math.sin(ang + Math.PI) * radius));
-  }
-  const matA = new THREE.MeshPhysicalMaterial({ color: colA, roughness: 0.25, metalness: 0.08, clearcoat: 0.5 });
-  const matB = new THREE.MeshPhysicalMaterial({ color: colB, roughness: 0.28, metalness: 0.08, clearcoat: 0.5 });
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), steps, radius * 0.24, 10, false), matA));
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), steps, radius * 0.24, 10, false), matB));
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
 
-  const rungMat = new THREE.MeshStandardMaterial({ color: rungCol, roughness: 0.35 });
-  const nRungs = Math.max(6, Math.round((x1 - x0) * 3.6));
-  for (let k = 1; k < nRungs; k++) {
-    const u = k / nRungs;
-    const x = lerp(x0, x1, u);
-    const ang = u * turns * Math.PI * 2;
-    const p1 = new THREE.Vector3(x, Math.cos(ang) * radius * 0.9, Math.sin(ang) * radius * 0.9);
-    const p2 = new THREE.Vector3(x, Math.cos(ang + Math.PI) * radius * 0.9, Math.sin(ang + Math.PI) * radius * 0.9);
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.09, radius * 0.09, p1.distanceTo(p2), 6), rungMat);
-    cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
-    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
-    grp.add(cyl);
-  }
-  grp.userData.mats = [matA, matB, rungMat];
-  return grp;
+const box = document.getElementById("bxb1-3d-stage");
+const labelLayer = document.getElementById("bxb1-labels");
+const stageTitleEl = document.getElementById("bxb1-stage-title");
+const stateChipEl = document.getElementById("bxb1-state-chip");
+const timePillEl = null;
+const captionEl = document.getElementById("sim-bxb1-cap");
+const glossaryEl = document.getElementById("sim-bxb1-gloss");
+const progFillEl = document.getElementById("bxb1-prog-fill");
+const btnPlay = document.getElementById("sim-bxb1-play");
+const btnRestart = null;
+const scrubber = document.getElementById("sim-bxb1-scrub");
+const chaptersEl = null;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(box.clientWidth || 1120, box.clientHeight || 630);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+box.insertBefore(renderer.domElement, labelLayer);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+
+const camera = new THREE.PerspectiveCamera(34, (box.clientWidth || 1120) / (box.clientHeight || 630), 0.1, 100);
+camera.position.set(0, 2.8, 17.5);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 1.4));
+const key = new THREE.DirectionalLight(0xffffff, 1.25);
+key.position.set(7, 11, 10);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.7);
+rim.position.set(-9, 4, -6);
+scene.add(rim);
+
+const COL_WT = new THREE.Color(0x94a3b8);
+const COL_BFP = new THREE.Color(0x3b82f6);
+const COL_MCH = new THREE.Color(0xe11d48);
+const COL_DEAD = new THREE.Color(0x64748b);
+
+function makeMembraneMat(baseHex, maxOpacity) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uColor: { value: new THREE.Color(baseHex) },
+      uOpacity: { value: maxOpacity },
+      uPower: { value: 2.1 },
+    },
+    vertexShader: `
+      varying vec3 vN, vV;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity, uPower;
+      varying vec3 vN, vV;
+      void main() {
+        float f = pow(1.0 - max(dot(vN, vV), 0.0), uPower);
+        float a = uOpacity * (0.18 + 1.15 * f);
+        gl_FragColor = vec4(uColor, clamp(a, 0.0, 0.80));
+      }
+    `,
+  });
 }
 
-function makeCircularPlasmid(R, rHelix) {
+function makeCapsuleBlock(w, col, x = 0, h = 0.25) {
+  const m = new THREE.Mesh(
+    new THREE.CapsuleGeometry(h, Math.max(0.06, w - h * 2), 10, 18),
+    new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.25, clearcoat: 0.55 })
+  );
+  m.rotation.z = Math.PI / 2;
+  m.position.x = x;
+  return m;
+}
+
+// Build a clean two-tone drug capsule (pharmaceutical pill)
+function makeDrugCapsule(colA, colB) {
+  const g = new THREE.Group();
+  const r = 0.14, len = 0.22;
+  const matA = new THREE.MeshPhysicalMaterial({ color: colA, roughness: 0.2, clearcoat: 0.8 });
+  const matB = new THREE.MeshPhysicalMaterial({ color: colB, roughness: 0.22, clearcoat: 0.8 });
+  const bodyA = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), matA);
+  bodyA.position.y = len * 0.5;
+  const capA = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), matA);
+  capA.position.y = len;
+  const bodyB = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18), matB);
+  bodyB.position.y = -len * 0.5;
+  const capB = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), matB);
+  capB.position.y = -len;
+  const seam = new THREE.Mesh(new THREE.TorusGeometry(r * 1.01, 0.012, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  seam.rotation.x = Math.PI / 2;
+  g.add(bodyA, capA, bodyB, capB, seam);
+  return g;
+}
+
+// === MAIN SINGLE CELL (Stages 1–6) ===
+const world = new THREE.Group();
+scene.add(world);
+
+const cellMat = makeMembraneMat(0x94a3b8, 0.34);
+const cellMesh = new THREE.Mesh(new THREE.SphereGeometry(6.8, 48, 36), cellMat);
+cellMesh.scale.set(1.38, 0.88, 0.92);
+world.add(cellMesh);
+
+const nucMat = makeMembraneMat(0x94a3b8, 0.42);
+const nucMesh = new THREE.Mesh(new THREE.SphereGeometry(4.35, 48, 36), nucMat);
+nucMesh.scale.set(1.40, 0.82, 0.88);
+world.add(nucMesh);
+
+// Continuous DNA Spine strictly INSIDE nucleus (len 9.6 => ±4.8 vs nuc ±6.09)
+const dnaSpine = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.11, 9.6, 18),
+  new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, roughness: 0.32, clearcoat: 0.4 })
+);
+dnaSpine.rotation.z = Math.PI / 2;
+world.add(dnaSpine);
+
+function makeHelixAccent(x0, x1) {
+  const pts = [];
+  for (let i = 0; i <= 28; i++) {
+    const u = i / 28, x = lerp(x0, x1, u), a = u * Math.PI * 2.5;
+    pts.push(new THREE.Vector3(x, Math.sin(a) * 0.20, Math.cos(a) * 0.20));
+  }
+  return new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.042, 8, false),
+    new THREE.MeshPhysicalMaterial({ color: 0x64748b, roughness: 0.32, clearcoat: 0.4 })
+  );
+}
+world.add(makeHelixAccent(-4.65, -2.85), makeHelixAccent(3.10, 4.65));
+
+const wtLeft = makeCapsuleBlock(1.45, 0xcbd5e1, -0.82, 0.22);
+const wtRight = makeCapsuleBlock(1.45, 0xcbd5e1, 0.82, 0.22);
+world.add(wtLeft, wtRight);
+
+function makeDoubleHelixPlasmid(R, rHelix, segs, turns = 16) {
   const grp = new THREE.Group();
-  const segs = [
-    { a0: 0.0, a1: 0.14, col: 0xd97706 },   // attB (gold)
-    { a0: 0.14, a1: 0.50, col: 0x0f766e },  // hORFeome (teal)
-    { a0: 0.50, a1: 0.62, col: 0x64748b },  // IRES (slate)
-    { a0: 0.62, a1: 0.86, col: 0xdc2626 },  // mCherry (crimson)
-    { a0: 0.86, a1: 0.95, col: 0x0f172a },  // polyA terminator
-    { a0: 0.95, a1: 1.0, col: 0x94a3b8 },   // backbone
-  ];
+  const rungMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
   segs.forEach((sg) => {
-    const steps = 36, ptsA = [], ptsB = [];
+    const span = sg.a1 - sg.a0;
+    const steps = Math.max(18, Math.round(span * 140));
+    const ptsA = [], ptsB = [];
     for (let i = 0; i <= steps; i++) {
       const u = lerp(sg.a0, sg.a1, i / steps);
       const th = u * Math.PI * 2;
-      const twist = u * 18 * Math.PI * 2;
+      const twist = u * turns * Math.PI * 2;
       const cx = Math.cos(th) * R, cy = Math.sin(th) * R;
       const nx = Math.cos(th), ny = Math.sin(th);
       ptsA.push(new THREE.Vector3(cx + nx * Math.cos(twist) * rHelix, cy + ny * Math.cos(twist) * rHelix, Math.sin(twist) * rHelix));
       ptsB.push(new THREE.Vector3(cx - nx * Math.cos(twist) * rHelix, cy - ny * Math.cos(twist) * rHelix, -Math.sin(twist) * rHelix));
     }
-    const mat = new THREE.MeshPhysicalMaterial({ color: sg.col, roughness: 0.24, clearcoat: 0.6 });
-    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), steps, 0.055, 8, false), mat));
-    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), steps, 0.055, 8, false), mat));
+    const mat = new THREE.MeshPhysicalMaterial({ color: sg.col, roughness: 0.22, metalness: 0.06, clearcoat: 0.68 });
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), steps, 0.044, 8, false), mat));
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), steps, 0.044, 8, false), mat));
+    const nRungs = Math.max(3, Math.round(span * 36));
+    for (let k = 1; k < nRungs; k++) {
+      const u = lerp(sg.a0, sg.a1, k / nRungs);
+      const th = u * Math.PI * 2;
+      const twist = u * turns * Math.PI * 2;
+      const cx = Math.cos(th) * R, cy = Math.sin(th) * R;
+      const nx = Math.cos(th), ny = Math.sin(th);
+      const p1 = new THREE.Vector3(cx + nx * Math.cos(twist) * rHelix * 0.9, cy + ny * Math.cos(twist) * rHelix * 0.9, Math.sin(twist) * rHelix * 0.9);
+      const p2 = new THREE.Vector3(cx - nx * Math.cos(twist) * rHelix * 0.9, cy - ny * Math.cos(twist) * rHelix * 0.9, -Math.sin(twist) * rHelix * 0.9);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, p1.distanceTo(p2), 6), rungMat);
+      cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+      grp.add(cyl);
+    }
   });
   return grp;
 }
 
-function init3DBxb1() {
-  const wrap = document.getElementById("bxb1-3d-stage");
-  if (!wrap) return;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf3f6fb);
-  scene.fog = new THREE.Fog(0xf3f6fb, 20, 48);
+// Landing Pad: EF1a - attP - mTagBFP2
+const ef1aGroup = new THREE.Group();
+const ef1aMat = new THREE.MeshPhysicalMaterial({ color: 0x0d9488, roughness: 0.24, clearcoat: 0.55 });
+const ef1aBody = makeCapsuleBlock(1.42, 0x0d9488, -2.05, 0.26);
+const ef1aStem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.40, 12), ef1aMat);
+ef1aStem.position.set(-2.05, 0.40, 0);
+const ef1aElbow = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), ef1aMat);
+ef1aElbow.position.set(-2.05, 0.60, 0);
+const ef1aArm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.28, 12), ef1aMat);
+ef1aArm.rotation.z = Math.PI / 2;
+ef1aArm.position.set(-1.91, 0.60, 0);
+const ef1aArrow = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.30, 16), ef1aMat);
+ef1aArrow.rotation.z = -Math.PI / 2;
+ef1aArrow.position.set(-1.63, 0.60, 0);
+ef1aGroup.add(ef1aBody, ef1aStem, ef1aElbow, ef1aArm, ef1aArrow);
+world.add(ef1aGroup);
 
-  const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
-  wrap.prepend(renderer.domElement);
+const attP = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.32, 0),
+  new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, roughness: 0.22, clearcoat: 0.65 })
+);
+attP.scale.set(0.95, 1.15, 0.72);
+attP.position.set(-1.02, 0, 0);
+world.add(attP);
 
-  // Studio 3-point lighting
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 1.35));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-  keyLight.position.set(8, 12, 10);
-  scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.75);
-  rimLight.position.set(-10, -6, -8);
-  scene.add(rimLight);
+const bfpMat = new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, roughness: 0.22, clearcoat: 0.65, transparent: true, opacity: 1.0 });
+const bfpBlock = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.72, 10, 18), bfpMat);
+bfpBlock.rotation.z = Math.PI / 2;
+bfpBlock.position.set(-0.08, 0, 0);
+world.add(bfpBlock);
 
-  // Cell & Nucleus (centered at origin)
-  const cellMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, transparent: true, opacity: 0.17, roughness: 0.15, clearcoat: 1.0, side: THREE.DoubleSide, depthWrite: false });
-  const cellMesh = new THREE.Mesh(new THREE.SphereGeometry(5.6, 48, 36), cellMat);
-  scene.add(cellMesh);
-  const nucMat = new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.13, roughness: 0.25, clearcoat: 0.7, depthWrite: false });
-  const nucMesh = new THREE.Mesh(new THREE.SphereGeometry(3.45, 40, 28), nucMat);
-  scene.add(nucMesh);
-  const cellGlow = new THREE.PointLight(0x2563eb, 2.2, 14);
-  scene.add(cellGlow);
+// Minimal Cas9
+const casGroup = new THREE.Group();
+const casMat = new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, roughness: 0.28, clearcoat: 0.55, transparent: true, opacity: 0.9 });
+const cas1 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), casMat); cas1.scale.set(1.2, 0.85, 0.8); cas1.position.set(-0.18, 0.22, 0);
+const cas2 = new THREE.Mesh(new THREE.SphereGeometry(0.40, 24, 18), casMat); cas2.scale.set(1.1, 0.82, 0.8); cas2.position.set(0.22, -0.16, 0.08);
+casGroup.add(cas1, cas2);
+world.add(casGroup);
 
-  // Sister background cells (visible in Chapter 5 pullback)
-  const sisterCells = [[-9.2, 2.2, -5.5, true], [9.4, -1.8, -5.0, true], [-8.4, -3.2, -6.5, false], [8.8, 3.1, -6.2, false]].map(([x, y, z, isInt]) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(2.3, 28, 22), new THREE.MeshPhysicalMaterial({ color: isInt ? 0xdc2626 : 0x94a3b8, transparent: true, opacity: 0.0, roughness: 0.2, clearcoat: 0.8, depthWrite: false }));
-    m.position.set(x, y, z);
-    m.userData.isInt = isInt;
-    scene.add(m);
-    return m;
-  });
+// Stage 2: Landing Pad donor vector (3D double-helix plasmid: EF1a - attP - mTagBFP2)
+const lpVec = makeDoubleHelixPlasmid(0.82, 0.10, [
+  { a0: 0.00, a1: 0.25, col: 0x0d9488 }, // EF1a
+  { a0: 0.25, a1: 0.36, col: 0xf59e0b }, // attP
+  { a0: 0.36, a1: 0.64, col: 0x3b82f6 }, // mTagBFP2
+  { a0: 0.64, a1: 1.00, col: 0x94a3b8 }, // backbone
+], 16);
+world.add(lpVec);
 
-  // Genomic Chr19 AAVS1 Double Helix inside nucleus (kept level & steady — no wobble)
-  const genomeGroup = new THREE.Group();
-  scene.add(genomeGroup);
-  genomeGroup.add(makeLinearHelix(-3.2, -1.35, 0.25, 2.1, 0x1e293b, 0x475569, 0x94a3b8)); // hEF1a promoter
-  const attPMesh = makeLinearHelix(-1.35, -0.75, 0.25, 0.8, 0xd97706, 0xf59e0b, 0xfde68a); // attP
-  genomeGroup.add(attPMesh);
-  const bfpHelix = makeLinearHelix(-0.75, 2.25, 0.25, 3.4, 0x2563eb, 0x60a5fa, 0x93c5fd);  // mTagBFP2 (stays downstream & stationary after insertion)
-  genomeGroup.add(bfpHelix);
+// Step 1: Bxb1 Vector (3D double-helix plasmid: EF1a - Bxb1) -> Bxb1 Integrase
+const bxbVec = makeDoubleHelixPlasmid(0.78, 0.10, [
+  { a0: 0.00, a1: 0.22, col: 0x0d9488 }, // EF1a
+  { a0: 0.22, a1: 0.62, col: 0xd97706 }, // Bxb1 integrase coding sequence
+  { a0: 0.62, a1: 1.00, col: 0x94a3b8 }, // backbone
+], 15);
+world.add(bxbVec);
 
-  // Integrated ORF-IRES-mCherry-polyA linear helix (splices cleanly between attP and BFP)
-  const intCassette = new THREE.Group();
-  intCassette.add(makeLinearHelix(-0.75, 0.68, 0.26, 1.85, 0x0f766e, 0x14b8a6, 0x99f6e4)); // Human ORF
-  intCassette.add(makeLinearHelix(0.68, 1.22, 0.26, 0.75, 0x7c3aed, 0xa78bfa, 0xddd6fe));  // IRES (distinct violet)
-  const iresCollar = new THREE.Mesh(
-    new THREE.TorusGeometry(0.38, 0.06, 12, 28),
-    new THREE.MeshPhysicalMaterial({ color: 0x7c3aed, roughness: 0.22, clearcoat: 0.85, emissive: 0x7c3aed, emissiveIntensity: 0.22 })
+const bxbProt = new THREE.Group();
+[[-0.26, 0.28, 0.20], [0.26, 0.28, -0.20], [-0.26, -0.28, -0.20], [0.26, -0.28, 0.20]].forEach(([x, y, z], i) => {
+  const sp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 20, 16),
+    new THREE.MeshPhysicalMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0xd97706, roughness: 0.22, clearcoat: 0.7 })
   );
-  iresCollar.position.set(0.95, 0, 0);
-  iresCollar.rotation.y = Math.PI / 2;
-  intCassette.add(iresCollar);
-  intCassette.add(makeLinearHelix(1.22, 2.40, 0.26, 1.55, 0xdc2626, 0xf43f5e, 0xfecdd3));  // mCherry
-  // Distinct polyA transcriptional stop/terminator disc right before downstream BFP
-  const polyARing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.42, 0.085, 16, 32),
-    new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.22, clearcoat: 0.8, emissive: 0x1e293b, emissiveIntensity: 0.35 })
-  );
-  polyARing.position.set(2.58, 0, 0);
-  polyARing.rotation.y = Math.PI / 2;
-  intCassette.add(polyARing);
-  const polyABar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.32, 0.14, 24),
-    new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, roughness: 0.2, clearcoat: 0.9, transparent: true, opacity: 0.85 })
-  );
-  polyABar.position.set(2.58, 0, 0);
-  polyABar.rotation.z = Math.PI / 2;
-  intCassette.add(polyABar);
-  genomeGroup.add(intCassette);
+  sp.position.set(x, y, z);
+  bxbProt.add(sp);
+});
+world.add(bxbProt);
 
-  // Bxb1 Integrase Tetramer (4 glossy amber protein subunits)
-  const integrase = new THREE.Group();
-  const intMat = new THREE.MeshPhysicalMaterial({ color: 0xd97706, roughness: 0.22, clearcoat: 0.8 });
-  [[0.26, 0.26, 0], [-0.26, 0.26, 0], [0.26, -0.26, 0.2], [-0.26, -0.26, -0.2]].forEach(([x, y, z]) => {
-    const sub = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), intMat);
-    sub.scale.set(1.15, 0.9, 0.95);
-    sub.position.set(x, y, z);
-    integrase.add(sub);
-  });
-  scene.add(integrase);
+// Step 2: Promoterless hORFeome Plasmid — COMPLETE CLOSED 360° double-helix ring!
+const plasmid = makeDoubleHelixPlasmid(0.92, 0.11, [
+  { a0: 0.00, a1: 0.11, col: 0xf59e0b }, // attB
+  { a0: 0.11, a1: 0.40, col: 0x0f766e }, // ORF
+  { a0: 0.40, a1: 0.51, col: 0x64748b }, // IRES
+  { a0: 0.51, a1: 0.74, col: 0xe11d48 }, // mCherry
+  { a0: 0.74, a1: 0.84, col: 0x334155 }, // polyA
+  { a0: 0.84, a1: 1.00, col: 0x94a3b8 }, // backbone
+], 18);
+world.add(plasmid);
 
-  // Transcription pulse spheres (blue during Ch1 before integration; red during Ch5 stopping at polyA!)
-  const pulses = Array.from({ length: 5 }, () => {
-    const mat = new THREE.MeshBasicMaterial({ color: 0x2563eb });
-    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), mat);
-    sp.visible = false;
-    scene.add(sp);
-    return sp;
-  });
+// Integrated cassette flush on spine (with attR upstream & attL downstream!)
+const intGroup = new THREE.Group();
+intGroup.add(makeCapsuleBlock(0.46, 0xf59e0b, -1.04, 0.23)); // attR
+intGroup.add(makeCapsuleBlock(1.32, 0x0f766e, -0.08, 0.26)); // ORF
+intGroup.add(makeCapsuleBlock(0.52, 0x64748b, 0.88, 0.22));  // IRES
+intGroup.add(makeCapsuleBlock(0.98, 0xe11d48, 1.68, 0.26));  // mCherry
+intGroup.add(makeCapsuleBlock(0.38, 0x334155, 2.40, 0.25));  // polyA
+intGroup.add(makeCapsuleBlock(0.40, 0xf59e0b, 2.86, 0.22));  // attL
+world.add(intGroup);
 
-  // Circular Donor Plasmid Ring
-  const plasmid = makeCircularPlasmid(1.32, 0.15);
-  scene.add(plasmid);
-
-  // Floating crisp 2D HTML labels anchored to 3D points (staggered rows to prevent any overlap)
-  const labelsSpec = [
-    { id: "lbl-wt", txt: "WT HeLa → AAVS1 Knock-in", show: (t) => t < 2.2, pos: () => new THREE.Vector3(0, 3.8, 0) },
-    { id: "lbl-lp", txt: "BFP+ Landing Pad · EF1α–attP–mTagBFP2", show: (t) => t >= 1.8 && t < 5.0, pos: () => new THREE.Vector3(-0.3, 0.95, 0) },
-    { id: "lbl-plasmid", txt: "attB – hORFeome – IRES – mCherry – polyA", show: (t) => t >= 5.0 && t < 15.2, pos: () => plasmid.position.clone().add(new THREE.Vector3(0, -1.55 * Math.max(0.45, plasmid.scale.x), 0)) },
-    { id: "lbl-bxb", txt: "Bxb1 integrase (attP × attB)", show: (t) => t >= 10.6 && t < 19.4, pos: () => integrase.position.clone().add(new THREE.Vector3(-0.85, -0.98, 0)) },
-    { id: "lbl-orf", txt: "EF1α – Human ORF", show: (t) => t >= 16.5 && t < 23.0, pos: () => new THREE.Vector3(-0.25, 0.98, 0) },
-    { id: "lbl-ires", txt: "IRES", show: (t) => t >= 16.6, pos: () => new THREE.Vector3(0.95, -1.42, 0) },
-    { id: "lbl-mch", txt: "mCherry", show: (t) => t >= 16.8 && t < 23.2, pos: () => new THREE.Vector3(1.85, 0.98, 0) },
-    { id: "lbl-polya", txt: "polyA STOP", show: (t) => t >= 17.6, pos: () => new THREE.Vector3(2.85, -0.98, 0) },
-    { id: "lbl-bfp-off", txt: "BFP (untranscribed)", show: (t) => t >= 18.8, pos: () => new THREE.Vector3(4.55, 0.98, 0) },
-    { id: "lbl-cell", txt: "mCherry+ / BFP− (1 ORF / cell)", show: (t) => t >= 20.6, pos: () => new THREE.Vector3(0, 4.1, 0) },
-  ];
-  const labelEls = labelsSpec.map((ls) => {
-    const d = document.createElement("div");
-    d.className = "label-3d mono";
-    d.textContent = ls.txt;
-    wrap.appendChild(d);
-    return { ...ls, el: d };
-  });
-
-  // User drag orbit offset
-  let drag = null, yaw = 0, pitch = 0;
-  wrap.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, y0: yaw, p0: pitch }; });
-  window.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    yaw = clamp(drag.y0 + (e.clientX - drag.x) * 0.006, -0.75, 0.75);
-    pitch = clamp(drag.p0 + (e.clientY - drag.y) * 0.005, -0.45, 0.45);
-  });
-  window.addEventListener("pointerup", () => { drag = null; });
-
-  const capEl = document.getElementById("sim-bxb1-cap");
-  const playBtn = document.getElementById("sim-bxb1-play");
-  const scrub = document.getElementById("sim-bxb1-scrub");
-  const tabs = document.querySelectorAll("[data-bxb-stage]");
-  let t = 0, playing = false, last = performance.now();
-  const cWT = new THREE.Color(0x94a3b8), cBlue = new THREE.Color(0x2563eb), cRed = new THREE.Color(0xdc2626);
-
-  function updateScene(time) {
-    const pLP = ph(time, 0.8, 3.2);
-    const pEntry = ph(time, 10.0, 14.8);
-    const pSplice = ph(time, 15.0, 19.2);
-    const pSwitch = ph(time, 20.0, 23.8);
-
-    // Plasmid: hidden in Ch1 (focus on parental BFP+ cell), featured in Ch2, enters cell in Ch3, splices in Ch4
-    plasmid.visible = time >= 4.6 && pSplice < 0.96;
-    plasmid.position.set(lerp(-6.8, -0.5, pEntry), lerp(1.9, 0.42, pEntry), lerp(3.2, 0.15, pEntry));
-    const pScale = lerp(1.0, 0.56, pEntry) * (1 - pSplice * 0.96);
-    plasmid.scale.setScalar(Math.max(0.001, pScale));
-    plasmid.rotation.z = time * 0.5;
-    plasmid.rotation.x = lerp(0.35, 0.85, pEntry);
-
-    // Integrase docks at attP (-1.0, 0, 0) & rotates 180° during recombination
-    integrase.visible = time >= 9.6 && time <= 20.0;
-    integrase.position.set(lerp(-5.4, -1.0, pEntry), lerp(1.2, 0.0, pEntry), lerp(2.4, 0.0, pEntry));
-    integrase.rotation.x = pSplice * Math.PI;
-    integrase.rotation.y = time * 0.65;
-    integrase.scale.setScalar(time > 18.8 ? Math.max(0.01, 1 - (time - 18.8) / 1.2) : 1);
-
-    // Genomic DNA stays level and stationary (no wobbling!).
-    // When cassette splices in, mTagBFP2 shifts cleanly RIGHT along the X axis behind the polyA stop cap.
-    genomeGroup.rotation.x = 0;
-    bfpHelix.position.set(pSplice * 3.6, 0, 0);
-    // Dim downstream BFP DNA after polyA terminator blocks transcription
-    const bfpOpacity = lerp(1.0, 0.34, pSwitch);
-    bfpHelix.userData.mats.forEach((m) => {
-      m.transparent = bfpOpacity < 0.99;
-      m.opacity = bfpOpacity;
-    });
-
-    intCassette.visible = pSplice > 0.06;
-    intCassette.scale.set(Math.max(0.01, pSplice), 1, 1);
-    intCassette.position.y = (1 - pSplice) * 0.65;
-
-    // Transcription pulses:
-    // - Ch1 after LP knock-in (2.2 <= t < 14.8): blue pulses run from EF1α (-2.4) into mTagBFP2 (+2.0)
-    // - Ch5 (t >= 19.0): red pulses run from EF1α (-2.4) across ORF & IRES to mCherry (+2.42) and STOP at polyA (+2.58)!
-    pulses.forEach((sp, i) => {
-      const preMode = time >= 2.2 && time < 14.8;
-      const postMode = time >= 19.0;
-      sp.visible = preMode || postMode;
-      if (preMode) {
-        sp.material.color.setHex(0x2563eb);
-        const u = ((time * 0.55 + i * 0.2) % 1);
-        sp.position.set(lerp(-2.4, 2.0, u), 0.36, 0.08);
-      } else if (postMode) {
-        sp.material.color.setHex(0xf43f5e);
-        const u = ((time * 0.62 + i * 0.2) % 1);
-        // Stops cleanly at polyA terminator (x = 2.42), never entering downstream BFP (x > 2.85)!
-        sp.position.set(lerp(-2.4, 2.42, u), 0.36, 0.08);
-      }
-    });
-
-    // Cell fluorescence switch: Grey WT -> Blue BFP+ (LP knock-in) -> Crimson mCherry+ (Bxb1 integration)
-    const baseCol = cWT.clone().lerp(cBlue, pLP);
-    const curCol = baseCol.lerp(cRed, pSwitch);
-    cellMat.color.copy(curCol);
-    nucMat.color.copy(curCol);
-    cellGlow.color.copy(curCol);
-    sisterCells.forEach((sc) => { sc.material.opacity = pSwitch * (sc.userData.isInt ? 0.22 : 0.11); });
-
-    // Smooth continuous 3D camera dolly across the 5 chapters
-    let camPos, lookAt;
-    if (time < 5.0) {
-      const k = ph(time, 0, 5.0);
-      camPos = new THREE.Vector3(lerp(-0.4, 0.2, k), lerp(0.95, 0.65, k), lerp(11.8, 7.6, k));
-      lookAt = new THREE.Vector3(lerp(0, -0.2, k), 0, 0);
-    } else if (time < 10.0) {
-      const k = ph(time, 5.0, 10.0);
-      camPos = new THREE.Vector3(lerp(-3.2, -6.4, k), lerp(1.6, 2.1, k), lerp(9.2, 7.8, k));
-      lookAt = plasmid.position.clone();
-    } else if (time < 15.0) {
-      const k = ph(time, 10.0, 15.0);
-      camPos = new THREE.Vector3(lerp(-6.0, -0.3, k), lerp(2.2, 1.0, k), lerp(12.2, 6.8, k));
-      lookAt = new THREE.Vector3(lerp(-3.0, -0.1, k), lerp(0.8, 0.0, k), 0);
-    } else if (time < 20.0) {
-      const k = ph(time, 15.0, 20.0);
-      camPos = new THREE.Vector3(lerp(-0.3, 1.35, k), lerp(0.9, 0.55, k), lerp(6.8, 6.6, k));
-      lookAt = new THREE.Vector3(lerp(-0.1, 1.1, k), 0, 0);
-    } else {
-      const k = ph(time, 20.0, 24.4);
-      camPos = new THREE.Vector3(lerp(1.35, 0.6, k), lerp(0.55, 1.4, k), lerp(6.6, 16.5, k));
-      lookAt = new THREE.Vector3(lerp(1.1, 0.4, k), 0, 0);
-    }
-    const offset = camPos.clone().sub(lookAt);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-    offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch);
-    camera.position.copy(lookAt).add(offset);
-    camera.lookAt(lookAt);
-
-    // Update projected 2D labels
-    const w = wrap.clientWidth, h = wrap.clientHeight;
-    labelEls.forEach((lb) => {
-      const on = lb.show(time);
-      lb.el.style.opacity = on ? "1" : "0";
-      if (!on) return;
-      const v = lb.pos().project(camera);
-      const lx = clamp((v.x * 0.5 + 0.5) * w, 120, w - 120);
-      const ly = clamp((-v.y * 0.5 + 0.5) * h, 26, h - 30);
-      lb.el.style.left = `${lx.toFixed(1)}px`;
-      lb.el.style.top = `${ly.toFixed(1)}px`;
-    });
-
-    const stIdx = STAGES.findIndex((s) => time >= s.start && time <= s.end);
-    const st = stIdx === -1 ? 4 : stIdx;
-    const lang = window.getSiteLang ? window.getSiteLang() : "en";
-    if (capEl) capEl.textContent = STAGES[st][lang];
-    if (scrub) scrub.value = time.toFixed(2);
-    tabs.forEach((b, i) => b.classList.toggle("active", i === st));
-    if (playBtn) playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play";
-  }
-
-  playBtn?.addEventListener("click", () => { playing = !playing; updateScene(t); });
-  scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; updateScene(t); });
-  tabs.forEach((b) => b.addEventListener("click", () => {
-    const i = parseInt(b.getAttribute("data-bxb-stage"), 10);
-    t = [2.4, 7.5, 12.6, 17.6, 22.8][i] ?? 2.4;
-    playing = false; updateScene(t);
-  }));
-  window.addEventListener("bogo:langchange", () => updateScene(t));
-  new ResizeObserver(() => {
-    if (!wrap.clientWidth) return;
-    camera.aspect = wrap.clientWidth / wrap.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  }).observe(wrap);
-
-  function animate(now) {
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    if (playing) t = (t + dt) % DUR;
-    updateScene(t);
-    renderer.render(scene, camera);
-    requestAnimationFrame(animate);
-  }
-  updateScene(t);
-  renderer.render(scene, camera);
-  requestAnimationFrame(animate);
+// Transcription pulses
+const pulses = [];
+for (let i = 0; i < 6; i++) {
+  const pm = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+  world.add(pm);
+  pulses.push(pm);
 }
 
-document.addEventListener("DOMContentLoaded", init3DBxb1);
+const stopBar = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.03, 0.03, 1.35, 10),
+  new THREE.MeshBasicMaterial({ color: 0xbe123c, transparent: true, opacity: 0.9 })
+);
+stopBar.position.set(2.58, 0.35, 0);
+world.add(stopBar);
+
+// === STAGE 7: SIDE-BY-SIDE SENSITIVE vs RESISTANT CELLS + DRUG CAPSULES ===
+const screenGroup = new THREE.Group();
+screenGroup.visible = false;
+scene.add(screenGroup);
+
+// Left: Sensitized cell (pronounced apoptotic shrinkage + fragmented nucleus + blebbing!)
+const sensMat = makeMembraneMat(0xe11d48, 0.42);
+const sensCell = new THREE.Mesh(new THREE.IcosahedronGeometry(2.02, 2), sensMat);
+sensCell.position.set(-3.4, 0.0, 0);
+const sensNucMat = makeMembraneMat(0xe11d48, 0.50);
+const sensNuc = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 16), sensNucMat);
+sensCell.add(sensNuc);
+screenGroup.add(sensCell);
+
+// Fragmented karyorrhexis chunks inside dead nucleus
+const nucFrags = [];
+[[-0.35, 0.22, 0.15], [0.32, -0.18, 0.2], [0.05, 0.34, -0.18], [-0.18, -0.32, -0.12]].forEach(([x, y, z]) => {
+  const fm = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.24, 0),
+    new THREE.MeshPhysicalMaterial({ color: 0x475569, roughness: 0.45, transparent: true, opacity: 0 })
+  );
+  fm.userData = { ox: x, oy: y, oz: z };
+  screenGroup.add(fm);
+  nucFrags.push(fm);
+});
+
+const blebs = [];
+for (let i = 0; i < 11; i++) {
+  const bm = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18 + (i % 4) * 0.09, 16, 12),
+    new THREE.MeshPhysicalMaterial({ color: i % 3 === 0 ? 0x64748b : 0x94a3b8, roughness: 0.42, transparent: true, opacity: 0.0 })
+  );
+  const a = (i / 11) * Math.PI * 2 + (i % 2) * 0.18;
+  const dist = i % 2 === 0 ? 1.35 : 1.75;
+  bm.userData = { dir: new THREE.Vector3(Math.cos(a) * dist, Math.sin(a) * dist * 0.88, (i % 3 - 1) * 0.38) };
+  screenGroup.add(bm);
+  blebs.push(bm);
+}
+
+// Right: Resistant cell (vibrant mCherry+, thrives & deflects capsules)
+const resMat = makeMembraneMat(0xe11d48, 0.48);
+const resCell = new THREE.Mesh(new THREE.SphereGeometry(2.05, 36, 28), resMat);
+resCell.position.set(3.4, 0.0, 0);
+const resNucMat = makeMembraneMat(0xe11d48, 0.58);
+const resNuc = new THREE.Mesh(new THREE.SphereGeometry(1.08, 28, 22), resNucMat);
+resCell.add(resNuc);
+screenGroup.add(resCell);
+
+// Drug library parked quietly in top-left corner (other drugs) + 1 active drug acting on both cells!
+const otherDrugColors = [[0x2563eb, 0xf8fafc], [0xd97706, 0xf8fafc], [0xe11d48, 0xf8fafc], [0x64748b, 0xf8fafc]];
+otherDrugColors.forEach(([c1, c2], idx) => {
+  const mini = makeDrugCapsule(c1, c2);
+  mini.scale.setScalar(0.58);
+  mini.position.set(-5.65 + (idx % 2) * 0.68, 2.55 - Math.floor(idx / 2) * 0.58, 0);
+  mini.rotation.set(0.25, 0.15, Math.PI * 0.35);
+  screenGroup.add(mini);
+});
+
+const capsules = [];
+for (let i = 0; i < 2; i++) {
+  const side = i === 0 ? -1 : 1; // Single active drug (teal/white) acting on left & right cell
+  const cap = makeDrugCapsule(0x0f766e, 0xf8fafc);
+  cap.scale.setScalar(1.25);
+  cap.userData = { side };
+  screenGroup.add(cap);
+  capsules.push(cap);
+}
+
+  // Minimal, non-overlapping pill labels
+const labelSpecs = [
+  { t: "Chr19 · AAVS1", c: "slate", p: new THREE.Vector3(0, -0.82, 0), show: (t) => t < 8.4 || (t >= 11.4 && t < 13.0) },
+  { t: "LP donor vector", c: "blue", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 8.2 && t < 13.4, dyn: () => lpVec.position.clone().add(new THREE.Vector3(0, 1.18, 0)) },
+  { t: "CRISPR/TALEN", c: "blue", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 8.2 && t < 15.0, dyn: () => casGroup.position.clone().add(new THREE.Vector3(0, 0.96, 0)), anchor: () => casGroup.position.clone() },
+  { t: "EF1α", c: "teal", p: new THREE.Vector3(-2.18, 1.05, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 53.0)) },
+  { t: "attP (1 site)", c: "amber", p: new THREE.Vector3(-1.12, -0.82, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
+  { t: "mTagBFP2 (BFP+)", c: "blue", p: new THREE.Vector3(0.32, -0.82, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
+  { t: "Bxb1 vector", c: "amber", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 17.2 && t < 23.8, dyn: () => bxbVec.position.clone().add(new THREE.Vector3(0, 1.12, 0)) },
+  { t: "Bxb1 integrase", c: "amber", p: new THREE.Vector3(-0.98, 1.48, 0), show: (t) => t >= 22.8 && (t < 26.2 || (t >= 33.4 && t < 44.0)) },
+  { t: "hORFeome plasmid (attB)", c: "red", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 26.2 && t < 38.5, dyn: () => plasmid.position.clone().add(new THREE.Vector3(0, 1.24, 0)) },
+  { t: "attR", c: "amber", row: 1, p: new THREE.Vector3(-1.04, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "ORF", c: "teal", row: 2, p: new THREE.Vector3(-0.08, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "IRES", c: "slate", row: 1, p: new THREE.Vector3(0.88, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "mCherry", c: "red", row: 2, p: new THREE.Vector3(1.68, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "polyA", c: "slate", row: 1, p: new THREE.Vector3(2.40, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "polyA Stop", c: "red", p: new THREE.Vector3(2.58, 1.24, 0), show: (t) => t >= 45.2 && t < 53.0 },
+  { t: "attL", c: "amber", row: 2, p: new THREE.Vector3(2.96, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
+  { t: "BFP−", c: "slate", row: 1, p: new THREE.Vector3(3.72, -0.78, 0), show: (t) => t >= 46.2 && t < 53.0 },
+  // Stage 7 world-space labels (no "Other drugs" text pill!)
+  { t: "Sensitive · Cell death", c: "slate", p: new THREE.Vector3(-3.1, 2.35, 0), show: (t) => t >= 53.4, raw: true },
+  { t: "Resistant · Survives", c: "red", p: new THREE.Vector3(3.1, 2.35, 0), show: (t) => t >= 53.4, raw: true },
+  { t: "Active drug (1 of 16)", c: "teal", p: new THREE.Vector3(0, -2.05, 0), show: (t) => t >= 53.6, raw: true },
+];
+const labelEls = labelSpecs.map((sp) => {
+  const el = document.createElement("div");
+  el.className = `bxb-lbl ${sp.c}`;
+  el.textContent = sp.t;
+  labelLayer.appendChild(el);
+  return { sp, el };
+});
+
+const tabs = [...document.querySelectorAll(".sim-tab[data-bxb-stage]")];
+tabs.forEach((b) => {
+  b.addEventListener("click", () => {
+    const i = parseInt(b.getAttribute("data-bxb-stage"), 10);
+    time = (PLAY_BOUNDS[i] ?? 0) + 0.05;
+    updateScene(time);
+  });
+});
+window.addEventListener("bogo:langchange", () => updateScene(time));
+new ResizeObserver(() => {
+  if (!box.clientWidth) return;
+  camera.aspect = box.clientWidth / (box.clientHeight || 480);
+  camera.updateProjectionMatrix();
+  renderer.setSize(box.clientWidth, box.clientHeight || 480);
+}).observe(box);
+
+let time = 0, playing = false, lastTs = 0, rotY = 0, rotX = 0, zoom = 1, drag = false, lx = 0, ly = 0;
+renderer.domElement.addEventListener("pointerdown", (e) => { drag = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("pointerup", () => { drag = false; });
+window.addEventListener("pointermove", (e) => { if (!drag) return; rotY += (e.clientX - lx) * 0.008; rotX = Math.max(-0.5, Math.min(0.5, rotX + (e.clientY - ly) * 0.006)); lx = e.clientX; ly = e.clientY; });
+renderer.domElement.addEventListener("wheel", (e) => { e.preventDefault(); zoom = Math.max(0.7, Math.min(1.5, zoom + e.deltaY * 0.001)); }, { passive: false });
+btnPlay.addEventListener("click", () => { playing = !playing; btnPlay.textContent = playing ? "❚❚ Pause" : "▶ Play"; btnPlay.classList.toggle("active", playing); });
+btnRestart?.addEventListener("click", () => { time = 0; playing = false; btnPlay.textContent = "▶ Play"; btnPlay.classList.remove("active"); updateScene(0); });
+scrubber.addEventListener("input", () => { time = parseFloat(scrubber.value); updateScene(time); });
+
+function updateScene(playT) {
+  const t = toSimTime(playT);
+  const idx = Math.max(0, STAGES.findIndex((s) => t >= s.s && t <= s.e));
+  const st = STAGES[idx];
+  stageTitleEl.textContent = st.title;
+  const effState = (idx === 1 && t < 14.0) ? "WT" : st.state;
+  const effCls = (idx === 1 && t < 14.0) ? "" : st.cls;
+  stateChipEl.textContent = effState;
+  stateChipEl.className = `bxb-status-chip ${effCls}`;
+  const lang = window.getSiteLang ? window.getSiteLang() : "en";
+  if (captionEl) captionEl.textContent = lang === "ko" ? st.ko : st.en;
+  if (glossaryEl) glossaryEl.innerHTML = lang === "ko" ? st.glossKo : st.glossEn;
+  if (timePillEl) timePillEl.textContent = `${playT.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
+  scrubber.value = playT.toFixed(2);
+  progFillEl.style.width = `${(playT / DURATION) * 100}%`;
+  tabs.forEach((c, i) => c.classList.toggle("active", i === idx));
+
+  const inScreen = t >= 53.0;
+  world.visible = !inScreen;
+  screenGroup.visible = inScreen;
+
+  // Cell color switch — stays WT grey until LP donor actually integrates into AAVS1!
+  const pBfp = ease(seg(t, 13.8, 16.4));
+  const pRed = ease(seg(t, 45.8, 49.8));
+  const cellCol = COL_WT.clone().lerp(COL_BFP, pBfp).lerp(COL_MCH, pRed);
+  cellMat.uniforms.uColor.value.copy(cellCol);
+  nucMat.uniforms.uColor.value.copy(cellCol);
+  cellMat.uniforms.uOpacity.value = lerp(0.32, 0.44, Math.max(pBfp, pRed));
+  nucMat.uniforms.uOpacity.value = lerp(0.36, 0.48, Math.max(pBfp, pRed));
+  dnaSpine.material.color.copy(COL_WT.clone().lerp(new THREE.Color(0x64748b), pBfp));
+  progFillEl.style.backgroundColor = pRed > 0.4 ? "#e11d48" : (pBfp > 0.3 ? "#3b82f6" : "#64748b");
+
+  // Stage 2 caption check: adjust camera slightly during 2a close-up so both LP donor & CRISPR/TALEN are framed cleanly!
+  // LP donor: outside LEFT (-7.2, 1.9, 2.8) -> sweeps diagonally across membrane into AAVS1
+  const lvEnter = ease(seg(t, 11.2, 14.0));
+  lpVec.visible = t >= 8.0 && t < 14.8;
+  lpVec.position.set(lerp(-7.2, -1.65, lvEnter), lerp(1.9, 0.25, lvEnter), lerp(2.8, 0.35, lvEnter));
+  lpVec.rotation.set(lerp(0.28, 0.12, lvEnter), lerp(0.45, 0.0, lvEnter), t * 0.42);
+  lpVec.scale.setScalar(t > 13.6 ? Math.max(0.01, lerp(1.0, 0.05, seg(t, 13.6, 14.8))) : 1.0);
+
+  // Bxb1 vector: lower-LEFT front (-5.6, -1.1, 3.6) -> ascends into nucleus
+  const bvEnter = ease(seg(t, 21.0, 23.6));
+  bxbVec.visible = t >= 17.0 && t < 25.0;
+  bxbVec.position.set(lerp(-5.6, -1.8, bvEnter), lerp(-1.1, 0.85, bvEnter), lerp(3.6, 0.35, bvEnter));
+  bxbVec.rotation.set(lerp(-0.22, 0.15, bvEnter), lerp(0.35, 0.1, bvEnter), t * 0.62);
+  bxbVec.scale.setScalar(t > 23.4 ? Math.max(0.01, lerp(1.0, 0.05, seg(t, 23.4, 25.0))) : 1.0);
+
+  // hORFeome plasmid: outside RIGHT (+7.0, 1.6, 2.6) -> sweeps left across membrane toward attP
+  const hpEnter = ease(seg(t, 32.0, 36.2));
+  const hpMerge = ease(seg(t, 36.2, 39.8));
+  plasmid.visible = t >= 26.0 && t < 40.2;
+  plasmid.position.set(lerp(7.0, 0.9, hpEnter) - hpMerge * 1.15, lerp(1.6, 0.45, hpEnter) - hpMerge * 0.45, lerp(2.6, 0.35, hpEnter));
+  plasmid.rotation.set(lerp(0.22, 0.12, hpEnter), lerp(-0.42, 0.15, hpEnter) + 0.12 * Math.sin(t * 0.5), t * 0.34);
+  plasmid.scale.setScalar(Math.max(0.01, 1.0 - hpMerge * 0.88));
+
+  // === Dynamic 3D spatial camera journey (Left-Outside -> Diagonal In -> Low-Left -> Right-Outside -> Horizontal Macro -> Pullback) ===
+  let camPos, lookAt;
+  if (t < 8) {
+    // 1. Wide orbit around WT cell
+    const k = ease(seg(t, 0, 8));
+    camPos = new THREE.Vector3(lerp(3.2, -1.2, k), lerp(2.4, 1.1, k), lerp(18.0, 11.2, k));
+    lookAt = new THREE.Vector3(0, 0, 0);
+  } else if (t < 11.2) {
+    // 2a. Fly LEFT OUTSIDE the cell for LP donor close-up (CRISPR/TALEN descends from top in view)
+    const k = ease(seg(t, 8, 11.2));
+    lookAt = lpVec.position.clone().lerp(new THREE.Vector3(-2.6, 2.2, 1.8), 0.28);
+    camPos = lookAt.clone().add(new THREE.Vector3(lerp(-0.4, 0.25, k), lerp(0.85, 0.65, k), lerp(7.8, 7.2, k)));
+  } else if (t < 17) {
+    // 2b. Ride diagonally into AAVS1 as LP donor (left) & CRISPR/TALEN (top) converge
+    const k = ease(seg(t, 11.2, 15.0));
+    camPos = new THREE.Vector3(lerp(-5.6, -0.35, k), lerp(2.85, 0.72, k), lerp(9.6, 6.8, k));
+    lookAt = new THREE.Vector3(lerp(-4.8, -0.55, k), lerp(2.15, 0.0, k), lerp(2.2, 0, k));
+  } else if (t < 21.0) {
+    // 3a. Sweep down to lower-LEFT outside for Bxb1 vector close-up
+    const k = ease(seg(t, 17, 21.0));
+    lookAt = bxbVec.position.clone();
+    camPos = lookAt.clone().add(new THREE.Vector3(lerp(-0.5, 0.25, k), lerp(-0.35, 0.2, k), lerp(5.2, 4.5, k)));
+  } else if (t < 26) {
+    // 3b. Ascend with Bxb1 vector & follow Bxb1 integrase docking at attP
+    const k = ease(seg(t, 21.0, 26));
+    camPos = new THREE.Vector3(lerp(-5.35, -0.9, k), lerp(-0.9, 1.0, k), lerp(8.1, 6.5, k));
+    lookAt = new THREE.Vector3(lerp(-5.6, -1.0, k), lerp(-1.1, 0.1, k), lerp(3.6, 0, k));
+  } else if (t < 32.0) {
+    // 4a. Dramatic cross-cell flyout RIGHT OUTSIDE for hORFeome plasmid close-up!
+    const k = ease(seg(t, 26, 32.0));
+    lookAt = plasmid.position.clone();
+    camPos = lookAt.clone().add(new THREE.Vector3(lerp(0.8, -0.25, k), lerp(0.55, 0.28, k), lerp(6.0, 5.1, k)));
+  } else if (t < 36.2) {
+    // 4b. Ride hORFeome plasmid RIGHT-TO-LEFT across membrane toward attP
+    const k = ease(seg(t, 32.0, 36.2));
+    camPos = new THREE.Vector3(lerp(6.75, 0.5, k), lerp(1.88, 0.95, k), lerp(7.7, 6.6, k));
+    lookAt = new THREE.Vector3(lerp(7.0, 0.1, k), lerp(1.6, 0.0, k), lerp(2.6, 0, k));
+  } else if (t < 46) {
+    // 5. Horizontal LEFT-TO-RIGHT macro tracking shot across integrated cassette
+    const k = ease(seg(t, 36.2, 46));
+    camPos = new THREE.Vector3(lerp(-1.2, 2.2, k), lerp(0.85, 0.55, k), lerp(6.4, 6.5, k));
+    lookAt = new THREE.Vector3(lerp(-0.9, 1.6, k), 0, 0);
+  } else if (t < 53) {
+    // 6. Wide diagonal radial pullback revealing full switched red mCherry+ cell
+    const k = ease(seg(t, 46, 53));
+    camPos = new THREE.Vector3(lerp(2.2, -1.1, k), lerp(0.55, 1.85, k), lerp(6.5, 16.8, k));
+    lookAt = new THREE.Vector3(lerp(1.6, 0.0, k), 0, 0);
+  } else {
+    // 7. Gentle top-down wipe settling on Sensitive vs Resistant cells
+    const k = ease(seg(t, 53, 60));
+    camPos = new THREE.Vector3(0, lerp(3.4, 0.45, k), lerp(15.6, 13.6, k));
+    lookAt = new THREE.Vector3(0, 0.1, 0);
+  }
+  const offset = camPos.clone().sub(lookAt);
+  offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+  offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), rotX);
+  camera.position.copy(lookAt).add(offset.multiplyScalar(zoom));
+  camera.lookAt(lookAt);
+  world.rotation.set(0, 0, 0);
+
+  // Stage 2: CRISPR/TALEN splits WT AAVS1 -> LP cassette glides HORIZONTALLY (y=0!) into the gap (NO sky drop!)
+  const split = ease(seg(t, 11.8, 13.4));
+  const wtGone = t >= 14.2;
+  wtLeft.visible = !wtGone;
+  wtRight.visible = !wtGone;
+  wtLeft.position.x = lerp(-0.82, -2.95, split);
+  wtRight.position.x = lerp(0.82, 2.25, split);
+  const wtScale = Math.max(0.01, 1.0 - ease(seg(t, 13.2, 14.2)));
+  wtLeft.scale.set(wtScale, wtScale, wtScale);
+  wtRight.scale.set(wtScale, wtScale, wtScale);
+
+  // CRISPR/TALEN enters from TOP above the cell and descends at a steady pace from t=8.0 -> 13.6 (no waiting!)
+  casGroup.visible = t >= 8.0 && t < 15.6;
+  const casIn = ease(seg(t, 8.0, 13.6));
+  const casOut = ease(seg(t, 14.2, 15.6));
+  casGroup.position.set(
+    -0.15 + casOut * 0.6,
+    lerp(4.6, 0.28, casIn) + casOut * 2.1,
+    lerp(1.4, 0.25, casIn)
+  );
+
+  const hdrIn = ease(seg(t, 12.8, 15.0));
+  const shiftR = ease(seg(t, 38.8, 42.2));
+  ef1aGroup.visible = t >= 12.8;
+  ef1aGroup.position.set(lerp(-1.85, 0, hdrIn), 0, 0);
+  ef1aGroup.scale.setScalar(lerp(0.25, 1.0, hdrIn));
+
+  attP.visible = t >= 12.8 && t < 39.2;
+  attP.position.set(lerp(-2.5, -1.02, hdrIn), 0, 0);
+  attP.scale.set(0.95 * lerp(0.25, 1.0, hdrIn), 1.15 * lerp(0.25, 1.0, hdrIn), 0.72 * lerp(0.25, 1.0, hdrIn));
+
+  bfpBlock.visible = t >= 12.8;
+  bfpBlock.position.set(lerp(-1.95, -0.08, hdrIn) + lerp(0, 3.76, shiftR), 0, 0);
+  bfpMat.opacity = hdrIn * lerp(1.0, 0.26, pRed);
+
+  bxbProt.visible = t >= 22.8 && t < 44.6;
+  const bpIn = ease(seg(t, 22.8, 25.0)), bpOut = ease(seg(t, 42.2, 44.6));
+  bxbProt.position.set(lerp(-1.75, -1.02, bpIn), lerp(0.75, 0, bpIn) + bpOut * 1.6, 0.15);
+  bxbProt.scale.setScalar(Math.max(0.01, lerp(0.15, 1, bpIn) * (1 - bpOut)));
+
+  // Stage 5: Integrated cassette
+  intGroup.visible = t >= 39.0;
+  intGroup.scale.set(ease(seg(t, 39.0, 42.2)), 1, 1);
+
+  // Stage 6: Transcription pulses (hidden during Stage 4 plasmid zoom so it's spotless!)
+  stopBar.visible = t >= 45.2;
+  pulses.forEach((p, i) => {
+    const showBlue = t >= 13.5 && t < 25.8;
+    const showRed = t >= 45.5 && t < 53.0;
+    p.visible = showBlue || showRed;
+    if (!p.visible) return;
+    const u = (t * 0.65 + i / pulses.length) % 1;
+    if (showBlue) {
+      p.material.color.setHex(0x3b82f6);
+      p.position.set(lerp(-1.9, 0.3, u), 0.56 + Math.sin(u * Math.PI) * 0.12, 0.15);
+    } else {
+      p.material.color.setHex(0xe11d48);
+      p.position.set(lerp(-1.9, 2.75, u), 0.58 + Math.sin(u * Math.PI) * 0.16, 0.15);
+    }
+  });
+
+  // Stage 7: Drug capsules + Sensitive (death) vs Resistant (survives)
+  if (inScreen) {
+    const pKill = ease(seg(t, 54.6, 59.2));
+    // Left cell shrinks & breaks apart into apoptotic membrane blebs + fragmented nucleus chunks
+    const sScale = lerp(1.0, 0.50, pKill);
+    sensCell.scale.set(sScale * 1.08, sScale * 0.84, sScale * 0.92);
+    sensCell.rotation.set(0.25 * pKill, 0.4 * pKill, -0.2 * pKill);
+    const sc = COL_MCH.clone().lerp(COL_DEAD, pKill);
+    sensMat.uniforms.uColor.value.copy(sc);
+    sensNucMat.uniforms.uColor.value.copy(sc);
+    sensMat.uniforms.uOpacity.value = lerp(0.45, 0.18, pKill);
+    sensNucMat.uniforms.uOpacity.value = lerp(0.50, 0.08, pKill);
+    nucFrags.forEach((fm) => {
+      fm.position.set(-3.4 + fm.userData.ox * lerp(0.6, 2.2, pKill), fm.userData.oy * lerp(0.6, 2.1, pKill), fm.userData.oz);
+      fm.rotation.set(pKill * 1.2, pKill * 0.9, 0.3);
+      fm.material.opacity = lerp(0.0, 0.82, seg(t, 55.2, 58.2));
+    });
+    blebs.forEach((bm) => {
+      const d = bm.userData.dir;
+      bm.position.set(-3.4 + d.x * lerp(0.55, 1.05, pKill), d.y * lerp(0.55, 1.05, pKill), d.z * lerp(0.4, 1.1, pKill));
+      bm.material.opacity = lerp(0.0, 0.88, seg(t, 55.0, 58.4));
+      bm.scale.setScalar(lerp(0.45, 1.0, pKill));
+    });
+
+    // Right cell thrives & pulses vibrant mCherry+ red
+    const rPulse = 1.0 + Math.sin((t - 53.0) * 3.0) * 0.025;
+    resCell.scale.setScalar(lerp(1.0, 1.12, pKill) * rPulse);
+    resMat.uniforms.uColor.value.copy(COL_MCH);
+    resNucMat.uniforms.uColor.value.copy(COL_MCH);
+
+    // Animate ONE active drug capsule acting on left (enters & kills) & right (deflected)
+    capsules.forEach((cap) => {
+      const { side } = cap.userData;
+      const u = clamp01(seg(t, 53.2, 57.2));
+      if (side < 0) {
+        cap.position.set(lerp(-0.5, -2.55, ease(u)), lerp(-1.85, 0.05, ease(u)), 0.35);
+      } else {
+        cap.position.set(lerp(0.5, 1.25, ease(u)), lerp(-1.85, 0.15 + Math.sin(u * Math.PI) * 0.35, ease(u)), 0.35);
+      }
+      cap.rotation.set(t * 1.1, t * 0.6, side * 0.45);
+    });
+  }
+
+  renderer.render(scene, camera);
+
+  // Labels (with gentle per-row anti-overlap spacing during Stage 6 pullback)
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  world.updateMatrixWorld();
+  const rows = { 1: [], 2: [] };
+  labelEls.forEach(({ sp, el }) => {
+    if (!sp.show(t)) { el.style.opacity = "0"; return; }
+    const pt = sp.dyn ? sp.dyn() : sp.p.clone();
+    const v = sp.raw ? pt.project(camera) : pt.applyMatrix4(world.matrixWorld).project(camera);
+    const rawX = (v.x * 0.5 + 0.5) * w;
+    const rawY = (-v.y * 0.5 + 0.5) * h;
+    // Hide dynamic label if its 3D anchor object is still outside the camera viewport!
+    let anchorVisible = v.z <= 1;
+    if (sp.anchor) {
+      const av = sp.anchor().applyMatrix4(world.matrixWorld).project(camera);
+      const ax = (av.x * 0.5 + 0.5) * w;
+      const ay = (-av.y * 0.5 + 0.5) * h;
+      anchorVisible = av.z <= 1 && ax > 20 && ax < w - 20 && ay > 40 && ay < h - 20;
+    }
+    el.style.opacity = anchorVisible ? "1" : "0";
+    const x = Math.max(96, Math.min(w - 96, rawX));
+    const y = Math.max(66, Math.min(h - 38, rawY));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    if (sp.row && v.z <= 1) rows[sp.row].push({ el, x, y, w: el.offsetWidth || 68 });
+  });
+  let row1Y = null;
+  [1, 2].forEach((rKey) => {
+    const items = rows[rKey];
+    if (!items.length) return;
+    items.sort((a, b) => a.x - b.x);
+    const gap = 10;
+    let targetY = items[0].y;
+    if (rKey === 1) row1Y = targetY;
+    if (rKey === 2 && row1Y !== null && targetY < row1Y + 40) targetY = row1Y + 40;
+    const origCenter = items.reduce((s, it) => s + it.x, 0) / items.length;
+    for (let i = 1; i < items.length; i++) {
+      const minX = items[i - 1].x + (items[i - 1].w + items[i].w) / 2 + gap;
+      if (items[i].x < minX) items[i].x = minX;
+    }
+    const newCenter = items.reduce((s, it) => s + it.x, 0) / items.length;
+    const shift = origCenter - newCenter;
+    items.forEach((it) => {
+      it.el.style.left = `${Math.max(46, Math.min(w - 46, it.x + shift))}px`;
+      it.el.style.top = `${targetY}px`;
+    });
+  });
+}
+
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (playing) {
+    time += dt;
+    if (time >= DURATION) { time = DURATION; playing = false; btnPlay.textContent = "▶ Play"; btnPlay.classList.remove("active"); }
+  }
+  updateScene(time);
+  requestAnimationFrame(tick);
+}
+window.__setAnimTime = (t) => { playing = false; time = Math.max(0, Math.min(DURATION, t)); updateScene(time); };
+updateScene(0);
+requestAnimationFrame(tick);
