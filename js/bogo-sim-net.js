@@ -107,27 +107,36 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const svgEl = document.getElementById("sim-net-svg"), capEl = document.getElementById("sim-net-cap");
+    const wrapEl = svgEl?.closest(".sim-stage-wrap");
     const playBtn = document.getElementById("sim-net-play"), scrub = document.getElementById("sim-net-scrub");
     const tabs = document.querySelectorAll("[data-net-stage]");
     if (!svgEl || !capEl) return;
-    let t = 0, playing = false, last = performance.now();
-    function render() {
+    let t = 0, playing = false, last = performance.now(), lastStage = -1;
+    function focusStage(stage) {
+      if (!wrapEl || wrapEl.scrollWidth <= wrapEl.clientWidth + 4) return;
+      const maxScroll = wrapEl.scrollWidth - wrapEl.clientWidth;
+      const target = stage === 0 ? 0 : stage === 3 ? maxScroll : Math.max(0, Math.min(maxScroll, (460 / W) * wrapEl.scrollWidth - wrapEl.clientWidth / 2));
+      wrapEl.scrollTo({ left: target, behavior: "smooth" });
+    }
+    function render(allowScroll = false) {
       const { svg, stage } = draw(t);
       svgEl.innerHTML = svg;
       capEl.textContent = STAGES[stage][window.getSiteLang ? window.getSiteLang() : "en"];
       if (scrub) scrub.value = t.toFixed(2);
       tabs.forEach((b, i) => b.classList.toggle("active", i === stage));
       if (playBtn) playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play";
+      if (allowScroll && stage !== lastStage) focusStage(stage);
+      lastStage = stage;
     }
     function tick(now) {
       const dt = Math.min((now - last) / 1000, 0.1); last = now;
-      if (playing) { t = (t + dt) % DUR; render(); }
+      if (playing) { t = (t + dt) % DUR; render(true); }
       requestAnimationFrame(tick);
     }
-    playBtn?.addEventListener("click", () => { playing = !playing; render(); });
-    scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; render(); });
-    tabs.forEach((b) => b.addEventListener("click", () => { t = STAGES[parseInt(b.getAttribute("data-net-stage"), 10)].end - 0.5; playing = false; render(); }));
-    window.addEventListener("bogo:langchange", render);
-    render(); requestAnimationFrame(tick);
+    playBtn?.addEventListener("click", () => { playing = !playing; render(true); });
+    scrub?.addEventListener("input", (e) => { t = parseFloat(e.target.value) || 0; playing = false; render(true); });
+    tabs.forEach((b) => b.addEventListener("click", () => { t = STAGES[parseInt(b.getAttribute("data-net-stage"), 10)].end - 0.5; playing = false; render(true); }));
+    window.addEventListener("bogo:langchange", () => render(false));
+    render(false); requestAnimationFrame(tick);
   });
 })();
