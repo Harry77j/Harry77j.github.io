@@ -118,26 +118,69 @@
         <article class="project-row">
           <a href="./publications/bogo/" class="project-thumb" aria-label="Open GOF Atlas">
             <svg viewBox="0 0 240 134" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <style>
+                  @keyframes netDash { to { stroke-dashoffset: -16; } }
+                  .net-edge { stroke-dasharray: 4 4; animation: netDash 1.4s linear infinite; }
+                  @media (prefers-reduced-motion: reduce) { .net-edge { animation: none; } }
+                </style>
+                <filter id="netGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="1.4" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
               <rect width="240" height="134" fill="#f8fafc"/>
-              <line x1="68" y1="64" x2="108" y2="44" stroke="#cbd5e1" stroke-width="1.2"/>
-              <line x1="68" y1="64" x2="102" y2="88" stroke="#cbd5e1" stroke-width="1.2"/>
-              <line x1="108" y1="44" x2="150" y2="38" stroke="#c81e51" stroke-width="1.4"/>
-              <line x1="108" y1="44" x2="146" y2="72" stroke="#cbd5e1" stroke-width="1.2"/>
-              <line x1="102" y1="88" x2="146" y2="72" stroke="#1d6fb8" stroke-width="1.4"/>
-              <line x1="146" y1="72" x2="188" y2="50" stroke="#1d6fb8" stroke-width="1.3"/>
-              <line x1="146" y1="72" x2="182" y2="96" stroke="#c81e51" stroke-width="1.3"/>
-              <circle cx="52" cy="50" r="19" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-opacity="0.35"/>
+              <!-- Base & animated edges -->
+              <line x1="52" y1="50" x2="108" y2="44" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="52" y1="50" x2="102" y2="86" stroke="#cbd5e1" stroke-width="1.2"/>
+              <line x1="108" y1="44" x2="146" y2="70" stroke="#cbd5e1" stroke-width="1.2" class="net-edge"/>
+              <line x1="108" y1="44" x2="152" y2="34" stroke="#c81e51" stroke-width="1.4"/>
+              <line x1="102" y1="86" x2="146" y2="70" stroke="#1d6fb8" stroke-width="1.4"/>
+              <line x1="146" y1="70" x2="190" y2="46" stroke="#1d6fb8" stroke-width="1.35"/>
+              <line x1="146" y1="70" x2="184" y2="92" stroke="#c81e51" stroke-width="1.35"/>
+              <!-- Traveling signal packets -->
+              <circle r="2.2" fill="#c81e51" filter="url(#netGlow)">
+                <animateMotion dur="2.1s" repeatCount="indefinite" path="M 108 44 L 152 34"/>
+              </circle>
+              <circle r="2.2" fill="#1d6fb8" filter="url(#netGlow)">
+                <animateMotion dur="2.4s" begin="0.5s" repeatCount="indefinite" path="M 102 86 L 146 70 L 190 46"/>
+              </circle>
+              <circle r="2.0" fill="#c81e51" filter="url(#netGlow)">
+                <animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 146 70 L 184 92"/>
+              </circle>
+              <circle r="2.0" fill="#64748b" opacity="0.85">
+                <animateMotion dur="2.8s" begin="0.2s" repeatCount="indefinite" path="M 52 50 L 108 44"/>
+              </circle>
+              <!-- Ripple rings -->
+              <circle cx="52" cy="50" r="12" fill="none" stroke="#2563eb" stroke-width="1.2">
+                <animate attributeName="r" values="8;24" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.65;0" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="108" cy="44" r="12" fill="none" stroke="#c81e51" stroke-width="1.2">
+                <animate attributeName="r" values="8;23" dur="3.2s" begin="0.8s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.65;0" dur="3.2s" begin="0.8s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="102" cy="86" r="12" fill="none" stroke="#0f766e" stroke-width="1.2">
+                <animate attributeName="r" values="7;21" dur="3.2s" begin="1.6s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.6;0" dur="3.2s" begin="1.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="146" cy="70" r="12" fill="none" stroke="#7c3aed" stroke-width="1.2">
+                <animate attributeName="r" values="8;24" dur="3.2s" begin="2.4s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.65;0" dur="3.2s" begin="2.4s" repeatCount="indefinite"/>
+              </circle>
+              <!-- Hub nodes -->
+              <circle cx="52" cy="50" r="17" fill="#2563eb" fill-opacity="0.09" stroke="#2563eb" stroke-opacity="0.32"/>
               <circle cx="52" cy="50" r="5.5" fill="#2563eb"/>
-              <circle cx="108" cy="44" r="18" fill="#c81e51" fill-opacity="0.10" stroke="#c81e51" stroke-opacity="0.35"/>
+              <circle cx="108" cy="44" r="16" fill="#c81e51" fill-opacity="0.09" stroke="#c81e51" stroke-opacity="0.32"/>
               <circle cx="108" cy="44" r="6" fill="#c81e51"/>
-              <circle cx="102" cy="88" r="16" fill="#0f766e" fill-opacity="0.10" stroke="#0f766e" stroke-opacity="0.35"/>
-              <circle cx="102" cy="88" r="5" fill="#0f766e"/>
-              <circle cx="150" cy="38" r="4.5" fill="#c81e51"/>
-              <circle cx="146" cy="72" r="19" fill="#7c3aed" fill-opacity="0.09" stroke="#7c3aed" stroke-opacity="0.3"/>
-              <circle cx="146" cy="72" r="5.5" fill="#7c3aed"/>
-              <circle cx="188" cy="50" r="4.8" fill="#1d6fb8"/>
-              <circle cx="182" cy="96" r="4.8" fill="#c81e51"/>
-              <text x="16" y="121" fill="#64748b" font-size="8.4" font-family="JetBrains Mono,monospace" font-weight="600">Gene OE Platform · Network</text>
+              <circle cx="102" cy="86" r="15" fill="#0f766e" fill-opacity="0.09" stroke="#0f766e" stroke-opacity="0.32"/>
+              <circle cx="102" cy="86" r="5" fill="#0f766e"/>
+              <circle cx="152" cy="34" r="4.6" fill="#c81e51"/>
+              <circle cx="146" cy="70" r="17" fill="#7c3aed" fill-opacity="0.08" stroke="#7c3aed" stroke-opacity="0.28"/>
+              <circle cx="146" cy="70" r="5.5" fill="#7c3aed"/>
+              <circle cx="190" cy="46" r="4.8" fill="#1d6fb8"/>
+              <circle cx="184" cy="92" r="4.8" fill="#c81e51"/>
+              <text x="14" y="121" fill="#475569" font-size="10.4" font-family="JetBrains Mono,monospace" font-weight="600">Gene OE Platform · Network</text>
             </svg>
           </a>
           <div>
@@ -158,20 +201,72 @@
         <article class="project-row">
           <a href="https://github.com/Harry77j/GOF_embedding" target="_blank" class="project-thumb" aria-label="GOF_embedding repository">
             <svg viewBox="0 0 240 134" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <style>
+                  @keyframes vcFlow { to { stroke-dashoffset: -12; } }
+                  @keyframes vcCell { 0%, 100% { fill-opacity: 0.25; } 50% { fill-opacity: 0.95; } }
+                  .vc-link { stroke-dasharray: 3 3; animation: vcFlow 0.9s linear infinite; }
+                  .vc-c1 { animation: vcCell 2.8s ease-in-out infinite 0s; }
+                  .vc-c2 { animation: vcCell 2.8s ease-in-out infinite 0.35s; }
+                  .vc-c3 { animation: vcCell 2.8s ease-in-out infinite 0.7s; }
+                  .vc-c4 { animation: vcCell 2.8s ease-in-out infinite 1.05s; }
+                  .vc-c5 { animation: vcCell 2.8s ease-in-out infinite 1.4s; }
+                  .vc-c6 { animation: vcCell 2.8s ease-in-out infinite 1.75s; }
+                  @media (prefers-reduced-motion: reduce) {
+                    .vc-link, .vc-c1, .vc-c2, .vc-c3, .vc-c4, .vc-c5, .vc-c6 { animation: none; }
+                  }
+                </style>
+                <linearGradient id="vcSweep" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="clipB1"><rect x="142" y="34" width="70" height="12" rx="4"/></clipPath>
+                <clipPath id="clipB2"><rect x="142" y="52" width="54" height="12" rx="4"/></clipPath>
+                <clipPath id="clipB3"><rect x="142" y="70" width="62" height="12" rx="4"/></clipPath>
+              </defs>
               <rect width="240" height="134" fill="#f8fafc"/>
-              <g fill="#0f766e" opacity="0.82">
-                <rect x="28" y="32" width="14" height="14" rx="3"/><rect x="46" y="32" width="14" height="14" rx="3" opacity="0.5"/>
-                <rect x="64" y="32" width="14" height="14" rx="3" opacity="0.28"/><rect x="82" y="32" width="14" height="14" rx="3" opacity="0.7"/>
-                <rect x="28" y="50" width="14" height="14" rx="3" opacity="0.4"/><rect x="46" y="50" width="14" height="14" rx="3" opacity="0.9"/>
-                <rect x="64" y="50" width="14" height="14" rx="3" opacity="0.6"/><rect x="82" y="50" width="14" height="14" rx="3" opacity="0.3"/>
-                <rect x="28" y="68" width="14" height="14" rx="3" opacity="0.2"/><rect x="46" y="68" width="14" height="14" rx="3" opacity="0.45"/>
-                <rect x="64" y="68" width="14" height="14" rx="3" opacity="0.95"/><rect x="82" y="68" width="14" height="14" rx="3" opacity="0.55"/>
+              <!-- Animated embedding matrix -->
+              <g fill="#0f766e">
+                <rect x="26" y="32" width="14" height="14" rx="3" class="vc-c1"/>
+                <rect x="44" y="32" width="14" height="14" rx="3" class="vc-c2"/>
+                <rect x="62" y="32" width="14" height="14" rx="3" class="vc-c3"/>
+                <rect x="80" y="32" width="14" height="14" rx="3" class="vc-c4"/>
+                <rect x="26" y="50" width="14" height="14" rx="3" class="vc-c2"/>
+                <rect x="44" y="50" width="14" height="14" rx="3" class="vc-c3"/>
+                <rect x="62" y="50" width="14" height="14" rx="3" class="vc-c4"/>
+                <rect x="80" y="50" width="14" height="14" rx="3" class="vc-c5"/>
+                <rect x="26" y="68" width="14" height="14" rx="3" class="vc-c3"/>
+                <rect x="44" y="68" width="14" height="14" rx="3" class="vc-c4"/>
+                <rect x="62" y="68" width="14" height="14" rx="3" class="vc-c5"/>
+                <rect x="80" y="68" width="14" height="14" rx="3" class="vc-c6"/>
               </g>
-              <path d="M108,57 L134,57" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2"/>
-              <rect x="142" y="34" width="70" height="12" rx="4" fill="#1d6fb8" fill-opacity="0.8"/>
-              <rect x="142" y="52" width="54" height="12" rx="4" fill="#0f766e" fill-opacity="0.75"/>
-              <rect x="142" y="70" width="62" height="12" rx="4" fill="#6d28d9" fill-opacity="0.7"/>
-              <text x="16" y="121" fill="#64748b" font-size="8.8" font-family="JetBrains Mono,monospace" font-weight="600">BOGO-Std-v1 · Virtual Cell Eval</text>
+              <!-- Flowing connector + traveling packet -->
+              <path d="M104,57 L134,57" stroke="#0f766e" stroke-opacity="0.7" stroke-width="1.6" class="vc-link"/>
+              <circle r="2.6" fill="#0f766e">
+                <animateMotion dur="1.3s" repeatCount="indefinite" path="M 103 57 L 135 57"/>
+                <animate attributeName="opacity" values="0.2;1;0.2" dur="1.3s" repeatCount="indefinite"/>
+              </circle>
+              <!-- Benchmark bars with shimmer sweep -->
+              <rect x="142" y="34" width="70" height="12" rx="4" fill="#1d6fb8" fill-opacity="0.82"/>
+              <g clip-path="url(#clipB1)">
+                <rect x="116" y="34" width="26" height="12" fill="url(#vcSweep)">
+                  <animate attributeName="x" values="116;220;220" dur="3.4s" begin="0s" repeatCount="indefinite" keyTimes="0;0.55;1"/>
+                </rect>
+              </g>
+              <rect x="142" y="52" width="54" height="12" rx="4" fill="#0f766e" fill-opacity="0.78"/>
+              <g clip-path="url(#clipB2)">
+                <rect x="116" y="52" width="26" height="12" fill="url(#vcSweep)">
+                  <animate attributeName="x" values="116;210;210" dur="3.4s" begin="0.45s" repeatCount="indefinite" keyTimes="0;0.55;1"/>
+                </rect>
+              </g>
+              <rect x="142" y="70" width="62" height="12" rx="4" fill="#6d28d9" fill-opacity="0.74"/>
+              <g clip-path="url(#clipB3)">
+                <rect x="116" y="70" width="26" height="12" fill="url(#vcSweep)">
+                  <animate attributeName="x" values="116;216;216" dur="3.4s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.55;1"/>
+                </rect>
+              </g>
+              <text x="14" y="121" fill="#475569" font-size="10.2" font-family="JetBrains Mono,monospace" font-weight="600">BOGO-Std-v1 · Virtual Cell Eval</text>
             </svg>
           </a>
           <div>
