@@ -28,10 +28,10 @@
     Array.from({ length: 10 }, (__, c) => clamp((r < 3 && c < 4 ? 0.78 : r >= 9 && c >= 6 ? -0.78 : (rand() - 0.5) * 1.1) + (rand() - 0.5) * 0.4, -1, 1))
   );
   const DOMS = [
-    { cx: 384, cy: 104, r: 44, col: "#e11d48", lbl: "BH3 / Apoptosis" },
-    { cx: 514, cy: 120, r: 48, col: "#0f766e", lbl: "MVB / Endosome" },
-    { cx: 426, cy: 208, r: 44, col: "#7c3aed", lbl: "TGF-β / SMAD" },
-    { cx: 558, cy: 216, r: 40, col: "#1d6fb8", lbl: "Cell Adhesion" },
+    { cx: 382, cy: 100, r: 42, col: "#e11d48", lbl: "BH3 / Apoptosis" },
+    { cx: 522, cy: 100, r: 44, col: "#0f766e", lbl: "MVB / Endosome" },
+    { cx: 416, cy: 214, r: 42, col: "#7c3aed", lbl: "TGF-β / SMAD" },
+    { cx: 562, cy: 222, r: 38, col: "#1d6fb8", lbl: "Cell Adhesion" },
   ];
   const GN = [];
   DOMS.forEach((d, di) => {
@@ -46,12 +46,12 @@
     const st = STAGES.findIndex((s) => t >= s.start && t <= s.end);
     const stage = st === -1 ? 3 : st;
     const s = [`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`];
-    s.push(`<text x="28" y="26" fill="${stage === 0 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">01  CHEMOTHERAPY PROFILE</text>`);
-    s.push(`<text x="296" y="26" fill="${stage >= 1 && stage <= 2 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">02  CO-RESPONSE NETWORK &amp; SAFE</text>`);
-    s.push(`<text x="688" y="26" fill="${stage === 3 ? "#0f172a" : "#64748b"}" font-size="10.5" font-family="JetBrains Mono,monospace" font-weight="600">03  SYNERGY</text>`);
-    s.push(`<line x1="274" y1="36" x2="274" y2="274" stroke="#e5e7eb"/><line x1="668" y1="36" x2="668" y2="274" stroke="#e5e7eb"/>`);
+    s.push(`<text x="24" y="27" fill="${stage === 0 ? "#0f172a" : "#64748b"}" font-size="12.5" font-family="JetBrains Mono,monospace" font-weight="700">01  CHEMOTHERAPY PROFILE</text>`);
+    s.push(`<text x="288" y="27" fill="${stage >= 1 && stage <= 2 ? "#0f172a" : "#64748b"}" font-size="12.5" font-family="JetBrains Mono,monospace" font-weight="700">02  CO-RESPONSE NETWORK &amp; SAFE</text>`);
+    s.push(`<text x="668" y="27" fill="${stage === 3 ? "#0f172a" : "#64748b"}" font-size="12.5" font-family="JetBrains Mono,monospace" font-weight="700">03  SYNERGY</text>`);
+    s.push(`<line x1="270" y1="38" x2="270" y2="286" stroke="#e5e7eb"/><line x1="650" y1="38" x2="650" y2="286" stroke="#e5e7eb"/>`);
 
-    const mx = 34, my = 54, cw = 21, ch = 15;
+    const mx = 28, my = 48, cw = 21.5, ch = 14;
     for (let r = 0; r < 12; r++) {
       for (let c = 0; c < 10; c++) {
         const rev = clamp((p1 * 12 - c * 0.65) / 1.6), v = MAT[r][c] * rev;
@@ -59,9 +59,9 @@
         s.push(`<rect x="${mx + c * cw}" y="${my + r * ch}" width="${cw - 2}" height="${ch - 2}" rx="2.5" fill="${fill}"/>`);
       }
     }
-    s.push(`<text x="34" y="246" fill="#64748b" font-size="7.6" font-family="JetBrains Mono,monospace">gDNA ORF fitness (Drug / DMSO)</text>`);
-    s.push(`<text x="34" y="260" fill="#c81e51" font-size="8.6" font-family="JetBrains Mono,monospace">■ Resistance (log2FC ≥ +0.5)</text>`);
-    s.push(`<text x="34" y="274" fill="#1d6fb8" font-size="8.6" font-family="JetBrains Mono,monospace">■ Sensitization (log2FC ≤ −0.5)</text>`);
+    s.push(`<text x="28" y="242" fill="#475569" font-size="10.4" font-family="JetBrains Mono,monospace" font-weight="600">gDNA ORF fitness (Drug / DMSO)</text>`);
+    s.push(`<text x="28" y="261" fill="#c81e51" font-size="11.0" font-family="JetBrains Mono,monospace" font-weight="600">■ Resistance (log2FC ≥ +0.5)</text>`);
+    s.push(`<text x="28" y="280" fill="#1d6fb8" font-size="11.0" font-family="JetBrains Mono,monospace" font-weight="600">■ Sensitization (log2FC ≤ −0.5)</text>`);
 
     const lerpFocus = (a, b, k) => a + (b - a) * k;
     if (p3 > 0.1) {
@@ -69,7 +69,7 @@
         const hi = p4 > 0.1 && di === 0;
         const fOp = p3 * (di === 0 ? 1.0 : lerpFocus(1.0, 0.14, p4));
         s.push(`<circle cx="${d.cx}" cy="${d.cy}" r="${d.r}" fill="${d.col}" fill-opacity="${(fOp * (hi ? 0.16 : 0.06)).toFixed(2)}" stroke="${d.col}" stroke-opacity="${(fOp * (hi ? 0.92 : 0.35)).toFixed(2)}" stroke-width="${hi ? 2.0 : 1}"/>`);
-        s.push(`<text x="${d.cx}" y="${d.cy + d.r + 13}" text-anchor="middle" fill="${hi ? "#0f172a" : "#475569"}" font-size="8.6" font-family="JetBrains Mono,monospace" font-weight="${hi ? 700 : 600}" opacity="${fOp.toFixed(2)}">${d.lbl}</text>`);
+        s.push(`<text x="${d.cx}" y="${d.cy + d.r + 16}" text-anchor="middle" fill="${hi ? "#0f172a" : "#334155"}" font-size="11.4" font-family="JetBrains Mono,monospace" font-weight="${hi ? 700 : 600}" opacity="${fOp.toFixed(2)}">${d.lbl}</text>`);
       });
     }
     if (p2 > 0.15) {
@@ -91,16 +91,16 @@
       { lbl: "HCT 116 KO", val: 18.2, max: 48.4, col: "#c81e51" },
       { lbl: "hTERT-HPNE", val: 5.1, max: 12.1, col: "#94a3b8" },
     ];
-    s.push(`<text x="688" y="62" fill="#0f172a" font-size="9.2" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${p4.toFixed(2)}">TAS-102 + ABT-263</text>`);
+    s.push(`<text x="668" y="60" fill="#0f172a" font-size="12.6" font-family="JetBrains Mono,monospace" font-weight="700" opacity="${p4.toFixed(2)}">TAS-102 + ABT-263</text>`);
     bars.forEach((b, i) => {
-      const by = 84 + i * 44;
-      s.push(`<text x="688" y="${by}" fill="#334155" font-size="8.8" font-family="Plus Jakarta Sans,sans-serif" font-weight="600" opacity="${p4.toFixed(2)}">${b.lbl}</text>`);
-      if (p4 > 0.05) s.push(`<text x="832" y="${by}" text-anchor="end" fill="${b.col}" font-size="8.5" font-family="JetBrains Mono,monospace" opacity="${p4.toFixed(2)}">${n1(b.val * p4)}</text>`);
-      s.push(`<rect x="688" y="${by + 6}" width="144" height="10" rx="5" fill="#f1f5f9" opacity="${(0.35 + 0.65 * p4).toFixed(2)}"/>`);
-      s.push(`<rect x="688" y="${by + 6}" width="${n1((b.max / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}" opacity="0.22"/>`);
-      s.push(`<rect x="688" y="${by + 6}" width="${n1((b.val / 65) * 144 * p4)}" height="10" rx="5" fill="${b.col}"/>`);
+      const by = 86 + i * 44;
+      s.push(`<text x="668" y="${by}" fill="#1e293b" font-size="11.8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" opacity="${p4.toFixed(2)}">${b.lbl}</text>`);
+      if (p4 > 0.05) s.push(`<text x="836" y="${by}" text-anchor="end" fill="${b.col}" font-size="11.5" font-family="JetBrains Mono,monospace" font-weight="700" opacity="${p4.toFixed(2)}">${n1(b.val * p4)}</text>`);
+      s.push(`<rect x="668" y="${by + 7}" width="168" height="11" rx="5.5" fill="#f1f5f9" opacity="${(0.35 + 0.65 * p4).toFixed(2)}"/>`);
+      s.push(`<rect x="668" y="${by + 7}" width="${n1((b.max / 65) * 168 * p4)}" height="11" rx="5.5" fill="${b.col}" opacity="0.22"/>`);
+      s.push(`<rect x="668" y="${by + 7}" width="${n1((b.val / 65) * 168 * p4)}" height="11" rx="5.5" fill="${b.col}"/>`);
     });
-    s.push(`<text x="688" y="266" fill="#64748b" font-size="8.2" font-family="JetBrains Mono,monospace" opacity="${p4.toFixed(2)}">Mean (solid) · Max Bliss (tint)</text>`);
+    s.push(`<text x="668" y="274" fill="#475569" font-size="10.2" font-family="JetBrains Mono,monospace" font-weight="600" opacity="${p4.toFixed(2)}">Mean (solid) · Max Bliss (tint)</text>`);
     s.push(`<rect x="0" y="${H - 3}" width="${n1((t / DUR) * W)}" height="3" fill="#0f766e"/>`);
     return { svg: s.join(""), stage };
   }
