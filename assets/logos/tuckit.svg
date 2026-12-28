@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="TuckIt animated logo">
+  <defs>
+    <clipPath id="slotClip">
+      <rect x="20" y="14" width="88" height="58" rx="6"/>
+    </clipPath>
+    <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark squircle badge (matching TwoMinLeft style) -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0b0f17" stroke="#475569" stroke-width="4"/>
+
+  <!-- Folder back panel + tab -->
+  <path d="M 24 46 Q 24 36 34 36 L 51 36 Q 56 36 59 40.5 L 63 46 L 94 46 Q 104 46 104 56 L 104 94 Q 104 104 94 104 L 34 104 Q 24 104 24 94 Z"
+        fill="url(#backGrad)" stroke="#334155" stroke-width="2.5"/>
+
+  <!-- Animated files tucking neatly into the folder -->
+  <g clip-path="url(#slotClip)">
+    <!-- Sheet 1: Sky blue (left) -->
+    <g>
+      <rect x="31" y="34" width="23" height="30" rx="4" fill="#38bdf8" stroke="#0b0f17" stroke-width="2"/>
+      <rect x="35" y="40" width="13" height="3" rx="1.5" fill="#e0f2fe" opacity="0.9"/>
+      <rect x="35" y="46" width="9" height="3" rx="1.5" fill="#e0f2fe" opacity="0.7"/>
+      <animateTransform attributeName="transform" type="translate"
+                        values="0,-14; 0,14; 0,14; 0,-14"
+                        keyTimes="0; 0.24; 0.78; 1"
+                        calcMode="spline" keySplines="0.2 0.8 0.2 1; 0 0 1 1; 0.4 0 0.2 1"
+                        dur="2.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity"
+               values="0; 1; 1; 0"
+               keyTimes="0; 0.12; 0.78; 1"
+               dur="2.8s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- Sheet 2: Indigo (center) -->
+    <g>
+      <rect x="52.5" y="28" width="23" height="32" rx="4" fill="#818cf8" stroke="#0b0f17" stroke-width="2"/>
+      <rect x="56.5" y="34" width="13" height="3" rx="1.5" fill="#e0e7ff" opacity="0.9"/>
+      <rect x="56.5" y="40" width="10" height="3" rx="1.5" fill="#e0e7ff" opacity="0.7"/>
+      <animateTransform attributeName="transform" type="translate"
+                        values="0,-16; 0,18; 0,18; 0,-16"
+                        keyTimes="0; 0.28; 0.76; 1"
+                        begin="0.22s"
+                        calcMode="spline" keySplines="0.2 0.8 0.2 1; 0 0 1 1; 0.4 0 0.2 1"
+                        dur="2.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity"
+               values="0; 1; 1; 0"
+               keyTimes="0; 0.12; 0.76; 1"
+               begin="0.22s"
+               dur="2.8s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- Sheet 3: Emerald (right) -->
+    <g>
+      <rect x="74" y="34" width="23" height="30" rx="4" fill="#34d399" stroke="#0b0f17" stroke-width="2"/>
+      <rect x="78" y="40" width="13" height="3" rx="1.5" fill="#d1fae5" opacity="0.9"/>
+      <rect x="78" y="46" width="9" height="3" rx="1.5" fill="#d1fae5" opacity="0.7"/>
+      <animateTransform attributeName="transform" type="translate"
+                        values="0,-14; 0,14; 0,14; 0,-14"
+                        keyTimes="0; 0.24; 0.78; 1"
+                        begin="0.44s"
+                        calcMode="spline" keySplines="0.2 0.8 0.2 1; 0 0 1 1; 0.4 0 0.2 1"
+                        dur="2.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity"
+               values="0; 1; 1; 0"
+               keyTimes="0; 0.12; 0.78; 1"
+               begin="0.44s"
+               dur="2.8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- Folder front flap with gentle tuck-in bounce -->
+  <g>
+    <rect x="22" y="56" width="84" height="48" rx="10" fill="url(#flapGrad)" stroke="#0b0f17" stroke-width="2.5"/>
+    <!-- Subtle inner highlight line -->
+    <rect x="30" y="63" width="68" height="3" rx="1.5" fill="#e0f2fe" opacity="0.35"/>
+    <!-- Crisp tucked check mark -->
+    <path d="M 52 81 L 61 90 L 77 72" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <animateTransform attributeName="transform" type="translate"
+                      values="0,0; 0,0; 0,2.5; 0,-1; 0,0; 0,0"
+                      keyTimes="0; 0.42; 0.50; 0.58; 0.68; 1"
+                      dur="2.8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Clear corner status sparkle dot (emerald, non-overlapping) -->
+  <circle cx="101" cy="25" r="5" fill="#34d399" stroke="#0b0f17" stroke-width="2">
+    <animate attributeName="r" values="3.8; 6; 3.8" keyTimes="0; 0.5; 1" dur="2.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.6; 1; 0.6" keyTimes="0; 0.5; 1" dur="2.8s" repeatCount="indefinite"/>
+  </circle>
+</svg>
