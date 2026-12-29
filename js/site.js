@@ -31,11 +31,31 @@
     });
   }
 
+  function initReleaseVersions() {
+    document.querySelectorAll("[data-gh-release]").forEach(async (el) => {
+      const repo = el.getAttribute("data-gh-release");
+      if (!repo) return;
+      const cacheKey = `gh_rel_${repo}`;
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) { el.textContent = cached; return; }
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.tag_name) {
+          el.textContent = data.tag_name;
+          sessionStorage.setItem(cacheKey, data.tag_name);
+        }
+      } catch {}
+    });
+  }
+
   window.getSiteLang = () => document.documentElement.getAttribute("data-lang") || "en";
 
   document.addEventListener("DOMContentLoaded", () => {
     applyLang(localStorage.getItem(LANG_KEY) || "en");
     initFilters();
+    initReleaseVersions();
     document.getElementById("lang-toggle")?.addEventListener("click", () => {
       applyLang(window.getSiteLang() === "en" ? "ko" : "en");
     });
