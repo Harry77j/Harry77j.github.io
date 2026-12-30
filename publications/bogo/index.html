@@ -149,11 +149,17 @@
     <!-- Animation 1: Real-Time 3D WebGL Bxb1 Molecular & Cellular Cinema (Track B v6, 46.4s) -->
     <section id="bxb1" class="fig-box">
       <div class="fig-label" data-en="Gene Overexpression Platform" data-ko="유전자 과발현 플랫폼 원리" data-fr="Plateforme de surexpression génique">Gene Overexpression Platform</div>
-      <h2 class="fig-title" data-en="Site-Specific, Single-Copy Proteome-Wide hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad" data-ko="Bxb1 Landing Pad를 통한 Chr19 AAVS1 위치 특이적 단일 카피 Proteome-wide hORFeome 세포 통합" data-fr="Intégration hORFeome à copie unique et site-spécifique dans Chr19 AAVS1 via Bxb1 Landing Pad">Site-Specific, Single-Copy Proteome-Wide hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad</h2>
+      <h2 class="fig-title" data-en="Site-Specific, Single-Copy Proteome-Wide hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad" data-ko="Bxb1 Landing Pad를 통한 Chr19 AAVS1 위치 특이적 단일 카피 단백체 규모의 hORFeome 세포 통합" data-fr="Intégration hORFeome à l'échelle du protéome, à copie unique et site-spécifique dans Chr19 AAVS1 via Bxb1 Landing Pad">Site-Specific, Single-Copy Proteome-Wide hORFeome Integration into Chr19 AAVS1 via Bxb1 Landing Pad</h2>
       <div id="bxb1-3d-stage" class="stage-3d-wrap bxb-stage-wrap">
         <div id="bxb1-labels" class="bxb-label-layer"></div>
-        <div class="bxb-hud-top">
-          <div class="bxb-stage-pill" id="bxb1-stage-title">1/7 · WT Cell</div>
+        <div class="bxb-hud-top" style="align-items:flex-start;">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.35rem;">
+            <div class="bxb-stage-pill" id="bxb1-stage-title">1/7 · WT Cell</div>
+            <details id="bxb1-hud-notes" style="pointer-events:auto;max-width:310px;background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:0.28rem 0.62rem;font-size:0.71rem;color:var(--ink);box-shadow:0 4px 14px rgba(15,23,42,0.08);">
+              <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);list-style:none;display:inline-flex;align-items:center;gap:0.28rem;user-select:none;" data-en="ⓘ Explanation · Goal · Relevance" data-ko="ⓘ 설명 · 목표 · 의의" data-fr="ⓘ Explication · Objectif · Pertinence">ⓘ Explanation · Goal · Relevance</summary>
+              <div id="bxb1-hud-notes-body" style="margin-top:0.34rem;padding-top:0.32rem;border-top:1px solid var(--line);line-height:1.45;display:grid;gap:0.26rem;"></div>
+            </details>
+          </div>
           <div class="bxb-status-chip" id="bxb1-state-chip">WT</div>
         </div>
         <span class="stage-hint mono">Drag to rotate · Scroll to zoom</span>
@@ -167,16 +173,16 @@
           <button class="sim-tab" data-bxb-stage="2" type="button">03 Bxb1 Vector</button>
           <button class="sim-tab" data-bxb-stage="3" type="button">04 hORFeome</button>
           <button class="sim-tab" data-bxb-stage="4" type="button">05 Integration</button>
-          <button class="sim-tab" data-bxb-stage="5" type="button">06 polyA Stop</button>
+          <button class="sim-tab" data-bxb-stage="5" type="button">06 Expression Switch</button>
           <button class="sim-tab" data-bxb-stage="6" type="button">07 Drug Response</button>
         </div>
-        <input id="sim-bxb1-scrub" class="sim-scrub" type="range" min="0" max="46.4" step="0.05" value="0" aria-label="3D animation timeline" />
+        <input id="sim-bxb1-scrub" class="sim-scrub" type="range" min="0" max="48.0" step="0.05" value="0" aria-label="3D animation timeline" />
       </div>
       <p id="sim-bxb1-cap" class="sim-caption"></p>
       <details class="bxb-goals-toggle">
         <summary data-en="Show / Hide Explanation, Goals &amp; Relevance" data-ko="설명 · 목표 · 연구 의의 펼치기 / 접기" data-fr="Afficher / masquer explications, objectifs et pertinence">Show / Hide Explanation, Goals &amp; Relevance</summary>
         <p id="sim-bxb1-gloss" class="sim-glossary" style="margin-top:0.45rem;"></p>
-        <p style="margin:0.35rem 0 0;font-size:0.78rem;color:var(--ink-soft);line-height:1.55;" data-en="<strong>Goal &amp; Relevance:</strong> Unlike random lentiviral overexpression, single-copy Bxb1 integration at AAVS1 ensures comparable expression levels across 14,500+ human ORFs, eliminating copy-number bias when mapping chemotherapy resistance and sensitization." data-ko="<strong>목표 및 의의:</strong> 무작위 렌티바이러스 과발현과 달리 AAVS1 단일 카피 Bxb1 통합으로 14,500개 이상 인간 ORF의 발현 수준을 균일하게 맞춰, 복제수 편향 없이 항암제 내성·감수성 유전자를 정밀하게 규명합니다." data-fr="<strong>Objectif et pertinence :</strong> Contrairement à la surexpression lentivirale aléatoire, l'intégration Bxb1 à copie unique dans AAVS1 uniformise l'expression de plus de 14 500 ORF humains, éliminant le biais de nombre de copies pour cartographier la résistance et la sensibilisation."><strong>Goal &amp; Relevance:</strong> Unlike random lentiviral overexpression, single-copy Bxb1 integration at AAVS1 ensures comparable expression levels across 14,500+ human ORFs, eliminating copy-number bias when mapping chemotherapy resistance and sensitization.</p>
+        <p style="margin:0.35rem 0 0;font-size:0.78rem;color:var(--ink-soft);line-height:1.55;" data-en="<strong>Goal &amp; Relevance:</strong> Unlike random lentiviral overexpression, single-copy Bxb1 integration at AAVS1 ensures comparable expression levels across proteome-wide human ORFs, eliminating copy-number bias when mapping chemotherapy resistance and sensitization." data-ko="<strong>목표 및 의의:</strong> 무작위 렌티바이러스 과발현과 달리 AAVS1 단일 카피 Bxb1 통합으로 단백체 규모의 인간 ORF 발현량을 균일하게 맞춰, 복제수 편향 없이 항암제 내성·감수성 유전자를 정밀하게 규명합니다." data-fr="<strong>Objectif et pertinence :</strong> Contrairement à la surexpression lentivirale aléatoire, l'intégration Bxb1 à copie unique dans AAVS1 uniformise l'expression des ORF humains à l'échelle du protéome, éliminant le biais de nombre de copies pour cartographier la résistance et la sensibilisation."><strong>Goal &amp; Relevance:</strong> Unlike random lentiviral overexpression, single-copy Bxb1 integration at AAVS1 ensures comparable expression levels across proteome-wide human ORFs, eliminating copy-number bias when mapping chemotherapy resistance and sensitization.</p>
       </details>
     </section>
 
@@ -432,7 +438,7 @@
 
   <script src="../../assets/vendor/cytoscape.min.js"></script>
   <script src="../../js/site.js?v=20261230f2"></script>
-  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261230f2"></script>
+  <script type="module" src="../../js/bogo-3d-bxb1.js?v=20261230v3q"></script>
   <script src="../../js/bogo-sim-net.js?v=20261230f2"></script>
   <script src="../../js/bogo-explorer.js?v=20261230f17"></script>
 </body>

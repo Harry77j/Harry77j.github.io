@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
-const DURATION = 46.4;
+const DURATION = 48.0;
 const SIM_BOUNDS = [0, 8, 17, 26, 36, 46, 53, 60];
-const PLAY_BOUNDS = [0, 4.0, 11.5, 18.1, 25.1, 32.6, 39.6, 46.4];
+const PLAY_BOUNDS = [0, 4.0, 13.1, 19.7, 26.7, 34.2, 41.2, 48.0];
 const toSimTime = (pt) => {
   if (pt <= 0) return 0;
   if (pt >= DURATION) return 60.0;
@@ -50,7 +50,7 @@ const STAGES = [
     glossEn: "<b>attR / attL</b>: Hybrid recombination sites flanking the single integrated ORF",
     glossKo: "<b>attR / attL</b>: 단일 통합 ORF 양끝의 재조합 부위",
     glossFr: "<b>attR / attL</b> : Sites hybrides de recombinaison bordant l'ORF unique intégré" },
-  { s: 46, e: 53, title: "6/7 · polyA Stop → mCherry+", state: "mCherry+", cls: "mch",
+  { s: 46, e: 53, title: "6/7 · Expression Switch", state: "mCherry+", cls: "mch",
     en: "6. Transcription stops at polyA before BFP. BFP turns off and the cell turns red (mCherry+).",
     ko: "6. 전사가 BFP 앞의 polyA에서 종결되어 BFP가 꺼지고 세포가 빨간색(mCherry+)으로 전환됩니다.",
     fr: "6. La transcription s'arrête au signal polyA avant BFP : BFP s'éteint et la cellule devient rouge (mCherry+).",
@@ -71,10 +71,49 @@ const seg = (t, a, b) => clamp01((t - a) / (b - a));
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 
+const STAGE_NOTES = [
+  {
+    en: { g: "Start from an unmodified diploid human cell line.", e: "Intact Chr19 AAVS1 safe-harbor locus prior to editing.", r: "Provides a transcriptionally active, predictable landing site." },
+    ko: { g: "편집 전 정상 이배체 인간 세포주에서 출발합니다.", e: "Chr19 AAVS1 안전 통합 유전자좌가 온전한 상태입니다.", r: "발현이 안정적이고 부작용이 적은 예측 가능한 통합 위치입니다." },
+    fr: { g: "Partir d'une lignée humaine non modifiée.", e: "Locus sûr Chr19 AAVS1 intact avant édition.", r: "Offre un site actif et prévisible sans effet hors cible." },
+  },
+  {
+    en: { g: "Install a single Bxb1 attP landing pad at AAVS1.", e: "CRISPR/TALEN creates a DSB; HDR inserts EF1α–attP–mTagBFP2.", r: "Turns the cell BFP+ and guarantees one attP docking site per cell." },
+    ko: { g: "AAVS1에 단일 Bxb1 attP Landing Pad를 설치합니다.", e: "CRISPR/TALEN으로 DSB 절단 후 HDR로 EF1α–attP–mTagBFP2를 삽입합니다.", r: "세포가 BFP+로 변하며 세포당 하나의 attP 도킹 부위를 확보합니다." },
+    fr: { g: "Installer un site attP unique dans AAVS1.", e: "CRISPR/TALEN crée une cassure DSB ; HDR insère EF1α–attP–mTagBFP2.", r: "La cellule devient BFP+ avec un seul site d'amarrage attP." },
+  },
+  {
+    en: { g: "Supply the Bxb1 serine integrase enzyme.", e: "Bxb1 expression vector enters and produces active Bxb1 tetramer.", r: "Enables high-efficiency, directional attB × attP recombination." },
+    ko: { g: "Bxb1 세린 재조합효소를 세포 내에 공급합니다.", e: "Bxb1 발현 벡터가 진입해 활성 Bxb1 사량체를 생성합니다.", r: "고효율·단방향 attB × attP 부위 특이적 재조합을 가능하게 합니다." },
+    fr: { g: "Fournir l'intégrase à sérine Bxb1.", e: "Le vecteur Bxb1 produit le tétramère actif Bxb1.", r: "Permet une recombinaison attB × attP directionnelle et efficace." },
+  },
+  {
+    en: { g: "Deliver one promoterless ORF plasmid per cell.", e: "hORFeome donor carries attB–ORF–IRES–mCherry–polyA without a promoter.", r: "Unintegrated plasmids remain silent—no background expression." },
+    ko: { g: "세포당 프로모터 없는 ORF 플라스미드를 전달합니다.", e: "hORFeome 도너는 프로모터 없이 attB–ORF–IRES–mCherry–polyA를 가집니다.", r: "통합되지 않은 플라스미드는 발현되지 않아 배경 신호를 차단합니다." },
+    fr: { g: "Livrer un plasmide ORF sans promoteur.", e: "Le donneur porte attB–ORF–IRES–mCherry–polyA sans promoteur.", r: "Les plasmides non intégrés restent silencieux." },
+  },
+  {
+    en: { g: "Achieve single-copy, site-specific ORF integration.", e: "Bxb1 recombines attB × attP into attR/attL, placing the ORF under EF1α.", r: "Eliminates copy-number bias across proteome-wide human ORFs." },
+    ko: { g: "단일 카피·위치 특이적 ORF 통합을 달성합니다.", e: "Bxb1이 attB × attP를 attR/attL로 재조합해 EF1α 아래에 ORF를 배치합니다.", r: "단백체 규모의 인간 ORF 간 복제수 편향을 제거합니다." },
+    fr: { g: "Obtenir une intégration unique site-spécifique.", e: "Bxb1 recombine attB × attP en attR/attL sous le promoteur EF1α.", r: "Élimine le biais de nombre de copies sur des ORF humains à l'échelle du protéome." },
+  },
+  {
+    en: { g: "Visually separate correctly integrated clones.", e: "polyA halts transcription before mTagBFP2; cell switches BFP+ → mCherry+.", r: "Enables clean FACS sorting of true single-copy ORF-expressing cells." },
+    ko: { g: "정확히 통합된 세포 클론을 형광으로 선별합니다.", e: "polyA가 mTagBFP2 앞 전사를 차단해 세포가 BFP+ → mCherry+로 전환됩니다.", r: "단일 카피 ORF 발현 세포를 FACS로 정밀 분리할 수 있습니다." },
+    fr: { g: "Identifier les clones correctement intégrés.", e: "polyA arrête la transcription avant BFP : la cellule passe à mCherry+.", r: "Permet un tri FACS propre des cellules à copie unique." },
+  },
+  {
+    en: { g: "Map chemotherapy resistance and sensitization.", e: "Pooled ORF cells are challenged with 16 drugs vs. DMSO control.", r: "Directly quantifies which overexpressed genes confer survival or vulnerability." },
+    ko: { g: "항암제 내성·감수성 유전자를 정량 매핑합니다.", e: "16종 항암제 처리군과 DMSO 대조군의 세포 생존율을 비교합니다.", r: "어떤 과발현 유전자가 생존(내성) 또는 사멸(감수성)을 유도하는지 규명합니다." },
+    fr: { g: "Cartographier résistance et sensibilisation.", e: "Les cellules ORF sont exposées à 16 médicaments vs DMSO.", r: "Quantifie quels gènes confèrent survie ou vulnérabilité." },
+  },
+];
+
 const box = document.getElementById("bxb1-3d-stage");
 const labelLayer = document.getElementById("bxb1-labels");
 const stageTitleEl = document.getElementById("bxb1-stage-title");
 const stateChipEl = document.getElementById("bxb1-state-chip");
+const hudNotesBodyEl = document.getElementById("bxb1-hud-notes-body");
 const timePillEl = null;
 const captionEl = document.getElementById("sim-bxb1-cap");
 const glossaryEl = document.getElementById("sim-bxb1-gloss");
@@ -325,6 +364,140 @@ const plasmid = makeDoubleHelixPlasmid(0.92, 0.11, [
 ], 18);
 world.add(plasmid);
 
+// Minimalist 3D molecular scissors (two pivoting blades + handle rings)
+function makeScissors3D(bladeHex = 0x334155, handleHex = 0xe11d48) {
+  const g = new THREE.Group();
+  const bMat = new THREE.MeshPhysicalMaterial({ color: bladeHex, metalness: 0.65, roughness: 0.25, clearcoat: 0.4, transparent: true, opacity: 1 });
+  const hMat = new THREE.MeshPhysicalMaterial({ color: handleHex, roughness: 0.3, clearcoat: 0.5, transparent: true, opacity: 1 });
+  const blade1 = new THREE.Group();
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.065, 0.045), bMat); b1.position.set(0.28, 0.02, 0);
+  const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 10, 20), hMat); r1.position.set(-0.18, 0.08, 0);
+  const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.04), bMat); s1.position.set(-0.07, 0.04, 0);
+  blade1.add(b1, r1, s1);
+  const blade2 = new THREE.Group();
+  const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.065, 0.045), bMat); b2.position.set(0.28, -0.02, 0.02);
+  const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 10, 20), hMat); r2.position.set(-0.18, -0.08, 0.02);
+  const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.04), bMat); s2.position.set(-0.07, -0.04, 0.02);
+  blade2.add(b2, r2, s2);
+  const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.09, 12), hMat);
+  pivot.rotation.x = Math.PI / 2;
+  g.add(blade1, blade2, pivot);
+  g.userData = { blade1, blade2, setOpen: (a) => { blade1.rotation.z = a; blade2.rotation.z = -a; } };
+  return g;
+}
+
+// Reusable Ω-unfold cassette: arranges colored gene blocks along a true Ω-arch that flattens into horizontal DNA
+function makeOmegaCassette(blocks, xL, xR, radius = 0.82) {
+  const g = new THREE.Group();
+  const items = blocks.map(({ w, col, xFlat, h }) => {
+    const m = makeCapsuleBlock(w, col, 0, h);
+    const u = Math.max(0, Math.min(1, (xFlat - xL) / (xR - xL)));
+    g.add(m);
+    return { m, xFlat, u };
+  });
+  // Thin continuous backbone tube connecting the two Ω feet (rebuilt lazily only via scale? We use a thin curve-aligned spline of dots/cylinders OR simply update a single TubeGeometry? Keep it ultra-light with 11 backbone segments!)
+  const spineSegs = [];
+  const segMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+  const segGeo = new THREE.CylinderGeometry(0.045, 0.045, 1, 8);
+  segGeo.rotateZ(Math.PI / 2);
+  for (let i = 0; i < 14; i++) {
+    const sm = new THREE.Mesh(segGeo, segMat);
+    g.add(sm);
+    spineSegs.push(sm);
+  }
+  const evalPt = (u, k) => {
+    const xf = lerp(xL, xR, u);
+    // Ω arch: left foot (-xL) curves up into circular loop centered at (0, radius*0.92), back down to (+xR)
+    const ang = lerp(Math.PI * 1.24, -Math.PI * 0.24, u);
+    const xLoop = Math.cos(ang) * radius * 1.05;
+    const yLoop = Math.max(0, Math.sin(ang) * radius + radius * 0.88);
+    // Pin exact feet at u=0 and u=1 straight down to (xL,0) and (xR,0)
+    const footBlend = Math.sin(u * Math.PI);
+    const xo = lerp(xf, xLoop, footBlend);
+    const yo = yLoop * Math.pow(footBlend, 0.45);
+    return { x: lerp(xo, xf, k), y: lerp(yo, 0, k) };
+  };
+  g.userData.setUnfold = (k) => {
+    const eps = 0.03;
+    for (const it of items) {
+      const p = evalPt(it.u, k);
+      const p1 = evalPt(Math.max(0, it.u - eps), k);
+      const p2 = evalPt(Math.min(1, it.u + eps), k);
+      it.m.position.set(p.x, p.y, 0);
+      it.m.rotation.z = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    }
+    const n = spineSegs.length;
+    for (let i = 0; i < n; i++) {
+      const a = evalPt(i / n, k);
+      const b = evalPt((i + 1) / n, k);
+      const sm = spineSegs[i];
+      sm.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, -0.02);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      sm.scale.set(Math.hypot(dx, dy) * 1.08, 1, 1);
+      sm.rotation.z = Math.atan2(dy, dx);
+    }
+  };
+  g.userData.setUnfold(0);
+  return g;
+}
+
+// Flanking spine segments shown ONLY during the DSB break so the cut gap is completely EMPTY white space!
+const spineMatBreak = new THREE.MeshPhysicalMaterial({ color: 0x64748b, roughness: 0.35, clearcoat: 0.25 });
+const spineLGeo = new THREE.CylinderGeometry(0.11, 0.11, 4.2, 16); spineLGeo.rotateZ(Math.PI / 2);
+const spineL = new THREE.Mesh(spineLGeo, spineMatBreak); spineL.visible = false;
+const spineR = new THREE.Mesh(spineLGeo, spineMatBreak); spineR.visible = false;
+world.add(spineL, spineR);
+
+// Stage 2: DSB scissors (enters BELOW AAVS1 pointing UP — never hidden behind CRISPR/TALEN!)
+const dsbScissors = makeScissors3D(0x334155, 0xe11d48);
+dsbScissors.scale.setScalar(1.26);
+dsbScissors.visible = false;
+world.add(dsbScissors);
+const dsbEndGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16);
+dsbEndGeo.rotateZ(Math.PI / 2);
+const dsbEndMat = new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0 });
+const dsbEndL = new THREE.Mesh(dsbEndGeo, dsbEndMat);
+const dsbEndR = new THREE.Mesh(dsbEndGeo, dsbEndMat);
+world.add(dsbEndL, dsbEndR);
+
+// Stage 2: Faint released LP plasmid backbone arc that peels away after HDR excision
+const lpBackbone = new THREE.Mesh(
+  new THREE.TorusGeometry(0.82, 0.055, 10, 48, Math.PI * 0.72),
+  new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0 })
+);
+world.add(lpBackbone);
+
+// Stage 2: True Ω-loop LP donor cassette that unfolds straight into the AAVS1 gap!
+const lpLinCassette = makeOmegaCassette([
+  { w: 0.98, col: 0x0d9488, xFlat: -1.62, h: 0.25 }, // EF1a
+  { w: 0.36, col: 0xf59e0b, xFlat: -1.02, h: 0.22 }, // attP
+  { w: 0.98, col: 0x3b82f6, xFlat: -0.08, h: 0.25 }, // mTagBFP2
+], -2.30, 0.88, 0.85);
+lpLinCassette.visible = false;
+world.add(lpLinCassette);
+
+// Stage 4-5: True Ω-loop hORFeome cassette that unfolds straight into the attP gap!
+const linCassette = makeOmegaCassette([
+  { w: 0.44, col: 0xf59e0b, xFlat: -1.04, h: 0.23 }, // attB
+  { w: 1.32, col: 0x0f766e, xFlat: -0.08, h: 0.26 }, // ORF
+  { w: 0.52, col: 0x64748b, xFlat: 0.88, h: 0.22 },  // IRES
+  { w: 0.98, col: 0xe11d48, xFlat: 1.68, h: 0.26 },  // mCherry
+  { w: 0.38, col: 0x334155, xFlat: 2.40, h: 0.25 },  // polyA
+], -1.42, 2.86, 0.98);
+linCassette.visible = false;
+world.add(linCassette);
+
+// Stage 4-5: Recombination scissors + released plasmid backbone arc
+const bxbScissors = makeScissors3D(0x334155, 0xf59e0b);
+bxbScissors.scale.setScalar(1.12);
+bxbScissors.visible = false;
+world.add(bxbScissors);
+const plasmidArc = new THREE.Mesh(
+  new THREE.TorusGeometry(0.92, 0.055, 10, 56, Math.PI * 0.65),
+  new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0 })
+);
+world.add(plasmidArc);
+
 // Integrated cassette flush on spine (with attR upstream & attL downstream!)
 const intGroup = new THREE.Group();
 intGroup.add(makeCapsuleBlock(0.46, 0xf59e0b, -1.04, 0.23)); // attR
@@ -420,21 +593,24 @@ for (let i = 0; i < 2; i++) {
 
   // Minimal, non-overlapping pill labels
 const labelSpecs = [
-  { t: "Chr19 · AAVS1", c: "slate", p: new THREE.Vector3(0, -0.82, 0), show: (t) => t < 8.4 || (t >= 11.4 && t < 13.0) },
+  { t: "Chr19 · AAVS1", c: "slate", p: new THREE.Vector3(0, -0.82, 0), show: (t) => t < 8.4 || (t >= 11.4 && t < 11.7) },
+  { t: "DSB cut", c: "red", p: new THREE.Vector3(0, -0.68, 0.3), show: (t) => t >= 11.7 && t < 13.0 },
+  { t: "HDR arms", c: "slate", p: new THREE.Vector3(-2.42, -0.82, 0.2), show: (t) => t >= 13.0 && t < 14.6 },
   { t: "LP donor vector", c: "blue", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 8.2 && t < 13.4, dyn: () => lpVec.position.clone().add(new THREE.Vector3(0, 1.18, 0)) },
-  { t: "CRISPR/TALEN", c: "blue", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 8.2 && t < 15.0, dyn: () => casGroup.position.clone().add(new THREE.Vector3(0, 0.96, 0)), anchor: () => casGroup.position.clone() },
-  { t: "EF1α", c: "teal", p: new THREE.Vector3(-2.18, 1.05, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 53.0)) },
-  { t: "attP (1 site)", c: "amber", p: new THREE.Vector3(-1.12, -0.82, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
-  { t: "mTagBFP2 (BFP+)", c: "blue", p: new THREE.Vector3(0.32, -0.82, 0), show: (t) => t >= 13.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
+  { t: "CRISPR/TALEN", c: "blue", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 11.2 && t < 14.8, dyn: () => casGroup.position.clone().add(new THREE.Vector3(0, 0.96, 0)), anchor: () => casGroup.position.clone() },
+  { t: "EF1α", c: "teal", p: new THREE.Vector3(-2.18, 1.05, 0), show: (t) => t >= 14.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 53.0)) },
+  { t: "attP (1 site)", c: "amber", p: new THREE.Vector3(-1.12, -0.82, 0), show: (t) => t >= 14.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
+  { t: "mTagBFP2 (BFP+)", c: "blue", p: new THREE.Vector3(0.32, -0.82, 0), show: (t) => t >= 14.6 && (t < 17.4 || (t >= 22.4 && t < 26.2) || (t >= 33.4 && t < 38.5)) },
   { t: "Bxb1 vector", c: "amber", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 17.2 && t < 23.8, dyn: () => bxbVec.position.clone().add(new THREE.Vector3(0, 1.12, 0)) },
-  { t: "Bxb1 integrase", c: "amber", p: new THREE.Vector3(-0.98, 1.48, 0), show: (t) => t >= 22.8 && (t < 26.2 || (t >= 33.4 && t < 44.0)) },
-  { t: "hORFeome plasmid (attB)", c: "red", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 26.2 && t < 38.5, dyn: () => plasmid.position.clone().add(new THREE.Vector3(0, 1.24, 0)) },
+  { t: "Bxb1 integrase", c: "amber", p: new THREE.Vector3(-0.98, 1.48, 0), show: (t) => t >= 22.8 && (t < 26.2 || (t >= 33.4 && t < 36.2) || (t >= 40.3 && t < 44.0)) },
+  { t: "hORFeome plasmid (attB)", c: "red", p: new THREE.Vector3(0, 0, 0), show: (t) => t >= 26.2 && t < 36.2, dyn: () => plasmid.position.clone().add(new THREE.Vector3(0, 1.24, 0)) },
+  { t: "attB × attP · Bxb1", c: "amber", p: new THREE.Vector3(-0.98, 1.48, 0.2), show: (t) => t >= 36.2 && t < 40.3 },
   { t: "attR", c: "amber", row: 1, p: new THREE.Vector3(-1.04, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
   { t: "ORF", c: "teal", row: 2, p: new THREE.Vector3(-0.08, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
   { t: "IRES", c: "slate", row: 1, p: new THREE.Vector3(0.88, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
   { t: "mCherry", c: "red", row: 2, p: new THREE.Vector3(1.68, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
   { t: "polyA", c: "slate", row: 1, p: new THREE.Vector3(2.40, -0.78, 0), show: (t) => t >= 40.5 && t < 53.0 },
-  { t: "polyA Stop", c: "red", p: new THREE.Vector3(2.58, 1.24, 0), show: (t) => t >= 45.2 && t < 53.0 },
+  { t: "Transcription stop", c: "red", p: new THREE.Vector3(2.58, 1.24, 0), show: (t) => t >= 45.2 && t < 53.0 },
   { t: "attL", c: "amber", row: 2, p: new THREE.Vector3(2.96, -1.36, 0), show: (t) => t >= 40.5 && t < 53.0 },
   { t: "BFP−", c: "slate", row: 1, p: new THREE.Vector3(3.72, -0.78, 0), show: (t) => t >= 46.2 && t < 53.0 },
   // Stage 7 world-space labels (no "Other drugs" text pill!)
@@ -487,6 +663,13 @@ function updateScene(playT) {
   const lang = window.getSiteLang ? window.getSiteLang() : "en";
   if (captionEl) captionEl.textContent = lang === "ko" ? st.ko : lang === "fr" ? st.fr : st.en;
   if (glossaryEl) glossaryEl.innerHTML = lang === "ko" ? st.glossKo : lang === "fr" ? st.glossFr : st.glossEn;
+  if (hudNotesBodyEl && STAGE_NOTES[idx]) {
+    const n = STAGE_NOTES[idx][lang] || STAGE_NOTES[idx].en;
+    const lblG = lang === "ko" ? "목표" : lang === "fr" ? "Objectif" : "Goal";
+    const lblE = lang === "ko" ? "설명" : lang === "fr" ? "Explication" : "Explanation";
+    const lblR = lang === "ko" ? "의의" : lang === "fr" ? "Pertinence" : "Relevance";
+    hudNotesBodyEl.innerHTML = `<div><strong>${lblG}:</strong> ${n.g}</div><div><strong>${lblE}:</strong> ${n.e}</div><div><strong>${lblR}:</strong> ${n.r}</div>`;
+  }
   if (timePillEl) timePillEl.textContent = `${playT.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
   scrubber.value = playT.toFixed(2);
   progFillEl.style.width = `${(playT / DURATION) * 100}%`;
@@ -496,8 +679,8 @@ function updateScene(playT) {
   world.visible = !inScreen;
   screenGroup.visible = inScreen;
 
-  // Cell color switch — stays WT grey until LP donor actually integrates into AAVS1!
-  const pBfp = ease(seg(t, 13.8, 16.4));
+  // Cell color switch — holds ~0.5s beat after LP seals (t=14.6) before turning BFP+ blue!
+  const pBfp = ease(seg(t, 15.1, 16.9));
   const pRed = ease(seg(t, 45.8, 49.8));
   const cellCol = COL_WT.clone().lerp(COL_BFP, pBfp).lerp(COL_MCH, pRed);
   cellMat.uniforms.uColor.value.copy(cellCol);
@@ -508,12 +691,20 @@ function updateScene(playT) {
   progFillEl.style.backgroundColor = pRed > 0.4 ? "#e11d48" : (pBfp > 0.3 ? "#3b82f6" : "#64748b");
 
   // Stage 2 caption check: adjust camera slightly during 2a close-up so both LP donor & CRISPR/TALEN are framed cleanly!
-  // LP donor: outside LEFT (-7.2, 1.9, 2.8) -> sweeps diagonally across membrane into AAVS1
-  const lvEnter = ease(seg(t, 11.2, 14.0));
-  lpVec.visible = t >= 8.0 && t < 14.8;
-  lpVec.position.set(lerp(-7.2, -1.65, lvEnter), lerp(1.9, 0.25, lvEnter), lerp(2.8, 0.35, lvEnter));
-  lpVec.rotation.set(lerp(0.28, 0.12, lvEnter), lerp(0.45, 0.0, lvEnter), t * 0.42);
-  lpVec.scale.setScalar(t > 13.6 ? Math.max(0.01, lerp(1.0, 0.05, seg(t, 13.6, 14.8))) : 1.0);
+  // LP donor: outside LEFT (-7.2, 1.9, 2.8) -> calm, steady arrival, hands off cleanly to Ω-loop
+  const lvEnter = ease(seg(t, 10.6, 13.4));
+  lpVec.visible = t >= 8.0 && t < 13.4;
+  lpVec.position.set(lerp(-7.2, -0.92, lvEnter), lerp(1.9, 0.92, lvEnter), lerp(2.8, 0.25, lvEnter));
+  lpVec.rotation.set(lerp(0.28, 0.0, lvEnter), lerp(0.45, 0.0, lvEnter), t * 0.40);
+  lpVec.scale.setScalar(1.0);
+
+  // Ω-loop LP cassette unfolds smoothly straight down into the AAVS1 gap (k: 0 = Ω arch -> 1 = flat DNA)
+  const lplUnfold = ease(seg(t, 13.4, 14.6));
+  lpLinCassette.visible = t >= 13.3 && t < 14.6;
+  lpLinCassette.userData.setUnfold(lplUnfold);
+
+  // Stray grey plasmid backbone arcs hidden for clean visual focus
+  lpBackbone.visible = false;
 
   // Bxb1 vector: lower-LEFT front (-5.6, -1.1, 3.6) -> ascends into nucleus
   const bvEnter = ease(seg(t, 21.0, 23.6));
@@ -522,13 +713,19 @@ function updateScene(playT) {
   bxbVec.rotation.set(lerp(-0.22, 0.15, bvEnter), lerp(0.35, 0.1, bvEnter), t * 0.62);
   bxbVec.scale.setScalar(t > 23.4 ? Math.max(0.01, lerp(1.0, 0.05, seg(t, 23.4, 25.0))) : 1.0);
 
-  // hORFeome plasmid: outside RIGHT (+7.0, 1.6, 2.6) -> sweeps left across membrane toward attP
-  const hpEnter = ease(seg(t, 32.0, 36.2));
-  const hpMerge = ease(seg(t, 36.2, 39.8));
-  plasmid.visible = t >= 26.0 && t < 40.2;
-  plasmid.position.set(lerp(7.0, 0.9, hpEnter) - hpMerge * 1.15, lerp(1.6, 0.45, hpEnter) - hpMerge * 0.45, lerp(2.6, 0.35, hpEnter));
-  plasmid.rotation.set(lerp(0.22, 0.12, hpEnter), lerp(-0.42, 0.15, hpEnter) + 0.12 * Math.sin(t * 0.5), t * 0.34);
-  plasmid.scale.setScalar(Math.max(0.01, 1.0 - hpMerge * 0.88));
+  // hORFeome plasmid: outside RIGHT -> sweeps left, then cleanly hands off to the Ω-loop cassette (no squashed spinning ring!)
+  const hpEnter = ease(seg(t, 32.0, 35.8));
+  plasmid.visible = t >= 26.0 && t < 36.0;
+  plasmid.position.set(lerp(7.0, 0.25, hpEnter), lerp(1.6, 0.85, hpEnter), lerp(2.6, 0.28, hpEnter));
+  plasmid.rotation.set(lerp(0.22, 0.06, hpEnter), lerp(-0.42, 0.0, hpEnter), t * 0.34);
+  plasmid.scale.setScalar(1.0);
+
+  plasmidArc.visible = false;
+
+  // Ω-loop hORFeome cassette unfolds smoothly straight down into the attP gap inside Bxb1 (k: 0 = Ω arch -> 1 = flat DNA)
+  const lcUnfold = ease(seg(t, 36.2, 39.4));
+  linCassette.visible = t >= 36.0 && t < 39.5;
+  linCassette.userData.setUnfold(lcUnfold);
 
   // === Dynamic 3D spatial camera journey (Left-Outside -> Diagonal In -> Low-Left -> Right-Outside -> Horizontal Macro -> Pullback) ===
   let camPos, lookAt;
@@ -543,10 +740,10 @@ function updateScene(playT) {
     lookAt = lpVec.position.clone().lerp(new THREE.Vector3(-2.6, 2.2, 1.8), 0.28);
     camPos = lookAt.clone().add(new THREE.Vector3(lerp(-0.4, 0.25, k), lerp(0.85, 0.65, k), lerp(7.8, 7.2, k)));
   } else if (t < 17) {
-    // 2b. Ride diagonally into AAVS1 as LP donor (left) & CRISPR/TALEN (top) converge
-    const k = ease(seg(t, 11.2, 15.0));
-    camPos = new THREE.Vector3(lerp(-5.6, -0.35, k), lerp(2.85, 0.72, k), lerp(9.6, 6.8, k));
-    lookAt = new THREE.Vector3(lerp(-4.8, -0.55, k), lerp(2.15, 0.0, k), lerp(2.2, 0, k));
+    // 2b. Centered framing on AAVS1 cut, LP donor & bottom-up scissors (no bottom-right drift!)
+    const k = ease(seg(t, 11.2, 14.6));
+    camPos = new THREE.Vector3(lerp(-3.0, -0.55, k), lerp(1.35, 0.42, k), lerp(8.6, 6.6, k));
+    lookAt = new THREE.Vector3(lerp(-3.0, -0.65, k), lerp(0.85, 0.0, k), lerp(1.4, 0, k));
   } else if (t < 21.0) {
     // 3a. Sweep down to lower-LEFT outside for Bxb1 vector close-up
     const k = ease(seg(t, 17, 21.0));
@@ -590,61 +787,104 @@ function updateScene(playT) {
   camera.lookAt(lookAt);
   world.rotation.set(0, 0, 0);
 
-  // Stage 2: CRISPR/TALEN splits WT AAVS1 -> LP cassette glides HORIZONTALLY (y=0!) into the gap (NO sky drop!)
-  const split = ease(seg(t, 11.8, 13.4));
-  const wtGone = t >= 14.2;
+  // Stage 2: CRISPR/TALEN creates explicit DSB cut -> calm Ω-loop HDR insertion!
+  const split = ease(seg(t, 12.6, 14.0));
+  const wtGone = t >= 14.6;
   wtLeft.visible = !wtGone;
   wtRight.visible = !wtGone;
   wtLeft.position.x = lerp(-0.82, -2.95, split);
-  wtRight.position.x = lerp(0.82, 2.25, split);
-  const wtScale = Math.max(0.01, 1.0 - ease(seg(t, 13.2, 14.2)));
+  wtRight.position.x = lerp(0.82, 1.53, split);
+  const wtScale = Math.max(0.01, 1.0 - ease(seg(t, 13.8, 14.6)));
   wtLeft.scale.set(wtScale, wtScale, wtScale);
   wtRight.scale.set(wtScale, wtScale, wtScale);
 
-  // CRISPR/TALEN enters from TOP above the cell and descends at a steady pace from t=8.0 -> 13.6 (no waiting!)
-  casGroup.visible = t >= 8.0 && t < 15.6;
-  const casIn = ease(seg(t, 8.0, 13.6));
-  const casOut = ease(seg(t, 14.2, 15.6));
-  casGroup.position.set(
-    -0.15 + casOut * 0.6,
-    lerp(4.6, 0.28, casIn) + casOut * 2.1,
-    lerp(1.4, 0.25, casIn)
-  );
+  // DSB scissors enter from BELOW AAVS1 pointing UP — crystal clear, never hidden behind CRISPR/TALEN!
+  const scK = seg(t, 12.2, 13.8);
+  dsbScissors.visible = scK > 0.01 && scK < 0.99;
+  if (dsbScissors.visible) {
+    const snip = scK < 0.35 ? lerp(0.45, 0.04, scK / 0.35) : (scK < 0.65 ? lerp(0.04, 0.40, (scK - 0.35) / 0.3) : 0.24);
+    dsbScissors.userData.setOpen(snip);
+    dsbScissors.position.set(-0.08, lerp(-0.98, -0.22, Math.min(1, scK / 0.28)) - (scK > 0.68 ? (scK - 0.68) * 2.4 : 0), 0.44);
+    dsbScissors.rotation.set(0, 0, Math.PI * 0.5);
+  }
+  // Red blunt DSB cut-end caps + TRUE empty gap in DNA spine during BOTH Stage 2 DSB break AND Stage 5 Bxb1 integration!
+  const inBreak = t >= 12.5 && t < 14.6;
+  const inIntGap = t >= 35.2 && t < 39.5;
+  dnaSpine.visible = !inBreak && !inIntGap;
+  spineL.visible = inBreak || inIntGap;
+  spineR.visible = inBreak || inIntGap;
+  const endOp = (t >= 12.5 && t < 14.8) ? Math.min(1, seg(t, 12.5, 12.9)) * (1 - seg(t, 14.1, 14.8)) : 0;
+  dsbEndL.visible = endOp > 0.02;
+  dsbEndR.visible = endOp > 0.02;
+  dsbEndMat.opacity = endOp;
+  if (inIntGap) {
+    const intShift = ease(seg(t, 35.0, 36.2));
+    spineL.position.set(-1.42 - 2.1, 0, 0);
+    spineR.position.set(lerp(-0.55, 2.86, intShift) + 2.1, 0, 0);
+  } else {
+    const cutXL = lerp(-0.12, -2.30, split);
+    const cutXR = lerp(0.12, 0.88, split);
+    dsbEndL.position.set(cutXL, 0, 0);
+    dsbEndR.position.set(cutXR, 0, 0);
+    spineL.position.set(cutXL - 2.1, 0, 0);
+    spineR.position.set(cutXR + 2.1, 0, 0);
+  }
 
-  const hdrIn = ease(seg(t, 12.8, 15.0));
-  const shiftR = ease(seg(t, 38.8, 42.2));
-  ef1aGroup.visible = t >= 12.8;
-  ef1aGroup.position.set(lerp(-1.85, 0, hdrIn), 0, 0);
-  ef1aGroup.scale.setScalar(lerp(0.25, 1.0, hdrIn));
+  // Clean HDR arms integrated seamlessly via the Ω-arch feet (no stray grey cubes!)
+  const hdrIn = ease(seg(t, 13.4, 14.6));
+
+  // CRISPR/TALEN enters ONLY in 2b (t=11.2 -> 12.8) calmly straight from TOP — zero peeking in 2a!
+  casGroup.visible = t >= 11.2 && t < 14.8;
+  const casIn = ease(seg(t, 11.2, 12.8));
+  const casOut = ease(seg(t, 13.4, 14.8));
+  casGroup.position.set(
+    -0.15 + casOut * 0.75,
+    lerp(3.2, 0.28, casIn) + casOut * 2.4,
+    lerp(0.6, 0.25, casIn)
+  );
+  // Subtle snip wobble right at DSB cut
+  cas1.rotation.z = t >= 12.2 && t < 13.4 ? Math.sin((t - 12.2) * 14) * 0.14 : 0;
+  cas2.rotation.z = -cas1.rotation.z;
+
+  // mTagBFP2 shifts RIGHT EARLY (t=35.0 -> 36.2) so it's ALREADY out of the way when the Ω-loop appears!
+  const shiftR = ease(seg(t, 35.0, 36.2));
+  ef1aGroup.visible = t >= 14.6;
+  ef1aGroup.position.set(0, 0, 0);
+  ef1aGroup.scale.setScalar(1.0);
 
   const attPFade = 1.0 - ease(seg(t, 38.8, 40.4));
-  attP.visible = t >= 12.8 && t < 40.5;
-  attP.position.set(lerp(-2.5, -1.02, hdrIn), 0, 0);
+  attP.visible = t >= 14.6 && t < 40.5;
+  attP.position.set(-1.02, 0, 0);
   attP.scale.set(
-    0.95 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade),
-    1.15 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade),
-    0.72 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade)
+    0.95 * Math.max(0.01, attPFade),
+    1.15 * Math.max(0.01, attPFade),
+    0.72 * Math.max(0.01, attPFade)
   );
 
-  bfpBlock.visible = t >= 12.8;
-  bfpBlock.position.set(lerp(-1.95, -0.08, hdrIn) + lerp(0, 3.76, shiftR), 0, 0);
-  bfpMat.opacity = hdrIn * lerp(1.0, 0.26, pRed);
+  bfpBlock.visible = t >= 14.6;
+  bfpBlock.position.set(-0.08 + lerp(0, 3.76, shiftR), 0, 0);
+  bfpMat.opacity = lerp(1.0, 0.26, pRed);
 
   bxbProt.visible = t >= 22.8 && t < 44.6;
   const bpIn = ease(seg(t, 22.8, 25.0)), bpOut = ease(seg(t, 42.2, 44.6));
   bxbProt.position.set(lerp(-1.75, -1.02, bpIn), lerp(0.75, 0, bpIn) + bpOut * 1.6, 0.15);
   bxbProt.scale.setScalar(Math.max(0.01, lerp(0.15, 1, bpIn) * (1 - bpOut)));
+  // Active Bxb1 tetramer rotates slowly during attB × attP recombination catalysis!
+  bxbProt.rotation.z = (t >= 35.8 && t < 41.2) ? (t - 35.8) * 1.85 : 0;
 
-  // Stage 5: Integrated cassette smoothly glides into the attP gap as mTagBFP2 shifts right
-  const intIn = ease(seg(t, 38.8, 42.2));
-  intGroup.visible = t >= 38.8;
-  intGroup.position.set(lerp(-0.55, 0, intIn), 0, lerp(0.35, 0, intIn));
-  intGroup.scale.set(Math.max(0.01, intIn), Math.max(0.01, lerp(0.55, 1, intIn)), Math.max(0.01, lerp(0.55, 1, intIn)));
+  // No scissors for Bxb1 serine integrase — conservative attB × attP recombination!
+  bxbScissors.visible = false;
+
+  // Stage 5: Linearized cassette snaps seamlessly into intGroup (attR - ORF - IRES - mCherry - polyA - attL)
+  const intIn = ease(seg(t, 39.4, 41.8));
+  intGroup.visible = t >= 39.4;
+  intGroup.position.set(0, 0, 0);
+  intGroup.scale.set(1, lerp(0.88, 1.0, intIn), 1);
 
   // Stage 6: Transcription pulses (hidden during Stage 4 plasmid zoom so it's spotless!)
   stopBar.visible = t >= 45.2;
   pulses.forEach((p, i) => {
-    const showBlue = t >= 13.5 && t < 25.8;
+    const showBlue = t >= 15.1 && t < 25.8;
     const showRed = t >= 45.5 && t < 53.0;
     p.visible = showBlue || showRed;
     if (!p.visible) return;
