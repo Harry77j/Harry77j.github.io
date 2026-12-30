@@ -18,38 +18,52 @@ const STAGES = [
   { s: 0, e: 8, title: "1/7 · WT Cell", state: "WT", cls: "",
     en: "1. WT cell (grey) with a continuous Chr19 AAVS1 DNA strand inside the nucleus.",
     ko: "1. 핵 안에 연속된 Chr19 AAVS1 DNA 가닥을 가진 야생형(WT) 회색 세포입니다.",
+    fr: "1. Cellule WT (grise) présentant un brin d'ADN Chr19 AAVS1 continu dans le noyau.",
     glossEn: "<b>WT</b>: Wild-type · <b>AAVS1</b>: Chr19 safe-harbor locus",
-    glossKo: "<b>WT</b>: 야생형 · <b>AAVS1</b>: Chr19 안전 통합 유전자좌" },
+    glossKo: "<b>WT</b>: 야생형 · <b>AAVS1</b>: Chr19 안전 통합 유전자좌",
+    glossFr: "<b>WT</b> : Sauvage · <b>AAVS1</b> : Locus sûr du chromosome 19" },
   { s: 8, e: 17, title: "2/7 · Landing Pad (BFP+)", state: "BFP+", cls: "bfp",
     en: "2. Bxb1 landing pad donor (EF1α – single attP – mTagBFP2) is inserted into AAVS1 via HDR. The cell turns blue (BFP+).",
     ko: "2. Bxb1 landing pad donor(EF1α – 단일 attP – mTagBFP2)가 HDR을 통해 AAVS1에 삽입되며 세포가 파란색(BFP+)을 띱니다.",
+    fr: "2. Le donneur Bxb1 landing pad (EF1α – attP unique – mTagBFP2) est inséré dans AAVS1 via HDR. La cellule devient bleue (BFP+).",
     glossEn: "<b>HDR</b>: Homology-directed repair · <b>EF1α</b>: Constitutive promoter · <b>attP</b>: Phage attachment site · <b>mTagBFP2</b>: Blue fluorescent reporter",
-    glossKo: "<b>HDR</b>: 상동 재조합 수선 · <b>EF1α</b>: 항시 발현 프로모터 · <b>attP</b>: 파지 결합 부위 · <b>mTagBFP2</b>: 청색 형광 리포터" },
+    glossKo: "<b>HDR</b>: 상동 재조합 수선 · <b>EF1α</b>: 항시 발현 프로모터 · <b>attP</b>: 파지 결합 부위 · <b>mTagBFP2</b>: 청색 형광 리포터",
+    glossFr: "<b>HDR</b> : Réparation par recombinaison homologue · <b>EF1α</b> : Promoteur constitutif · <b>attP</b> : Site de recombinaison phage · <b>mTagBFP2</b> : Reporteur bleu" },
   { s: 17, e: 26, title: "3/7 · Bxb1 Vector", state: "BFP+", cls: "bfp",
     en: "3. Step 1: The Bxb1 vector enters and expresses Bxb1 integrase.",
     ko: "3. 1단계: Bxb1 벡터가 세포 안으로 진입해 Bxb1 integrase를 발현합니다.",
+    fr: "3. Étape 1 : Le vecteur Bxb1 pénètre dans la cellule et exprime l'intégrase Bxb1.",
     glossEn: "<b>Bxb1</b>: Site-specific serine integrase (recombines attB × attP)",
-    glossKo: "<b>Bxb1</b>: 위치 특이적 세린 재조합 효소 (attB × attP 재조합)" },
+    glossKo: "<b>Bxb1</b>: 위치 특이적 세린 재조합 효소 (attB × attP 재조합)",
+    glossFr: "<b>Bxb1</b> : Intégrase à sérine site-spécifique (recombine attB × attP)" },
   { s: 26, e: 36, title: "4/7 · hORFeome Plasmid", state: "BFP+", cls: "bfp",
     en: "4. Step 2: Promoterless hORFeome plasmid (attB – ORF – IRES – mCherry – polyA) enters.",
     ko: "4. 2단계: 프로모터 없는 hORFeome plasmid(attB – ORF – IRES – mCherry – polyA)가 진입합니다.",
+    fr: "4. Étape 2 : Le plasmide hORFeome sans promoteur (attB – ORF – IRES – mCherry – polyA) entre.",
     glossEn: "<b>hORFeome</b>: Human open reading frame library · <b>attB</b>: Bacterial attachment site · <b>IRES</b>: Internal ribosome entry site · <b>mCherry</b>: Red fluorescent reporter",
-    glossKo: "<b>hORFeome</b>: 인간 유전자 과발현 라이브러리 · <b>attB</b>: 세균 결합 부위 · <b>IRES</b>: 내부 리보솜 진입 부위 · <b>mCherry</b>: 적색 형광 리포터" },
+    glossKo: "<b>hORFeome</b>: 인간 유전자 과발현 라이브러리 · <b>attB</b>: 세균 결합 부위 · <b>IRES</b>: 내부 리보솜 진입 부위 · <b>mCherry</b>: 적색 형광 리포터",
+    glossFr: "<b>hORFeome</b> : Banque d'ORF humains · <b>attB</b> : Site bactérien · <b>IRES</b> : Site d'entrée interne du ribosome · <b>mCherry</b> : Reporteur rouge" },
   { s: 36, e: 46, title: "5/7 · Integration", state: "Integrating", cls: "bfp",
     en: "5. A single attP site accepts only one ORF cassette (flanked by attR / attL) between EF1α and mTagBFP2.",
     ko: "5. 단일 attP 부위가 EF1α와 mTagBFP2 사이에 하나의 ORF 카세트(양끝 attR / attL)만 받아들입니다.",
+    fr: "5. Un unique site attP n'accepte qu'une seule cassette ORF (encadrée par attR / attL) entre EF1α et mTagBFP2.",
     glossEn: "<b>attR / attL</b>: Hybrid recombination sites flanking the single integrated ORF",
-    glossKo: "<b>attR / attL</b>: 단일 통합 ORF 양끝의 재조합 부위" },
+    glossKo: "<b>attR / attL</b>: 단일 통합 ORF 양끝의 재조합 부위",
+    glossFr: "<b>attR / attL</b> : Sites hybrides de recombinaison bordant l'ORF unique intégré" },
   { s: 46, e: 53, title: "6/7 · polyA Stop → mCherry+", state: "mCherry+", cls: "mch",
     en: "6. Transcription stops at polyA before BFP. BFP turns off and the cell turns red (mCherry+).",
     ko: "6. 전사가 BFP 앞의 polyA에서 종결되어 BFP가 꺼지고 세포가 빨간색(mCherry+)으로 전환됩니다.",
+    fr: "6. La transcription s'arrête au signal polyA avant BFP : BFP s'éteint et la cellule devient rouge (mCherry+).",
     glossEn: "<b>polyA</b>: Polyadenylation signal (terminates transcription before mTagBFP2)",
-    glossKo: "<b>polyA</b>: 폴리아데닐화 전사 종결 신호 (mTagBFP2 전사 차단)" },
+    glossKo: "<b>polyA</b>: 폴리아데닐화 전사 종결 신호 (mTagBFP2 전사 차단)",
+    glossFr: "<b>polyA</b> : Signal de polyadénylation (arrête la transcription avant mTagBFP2)" },
   { s: 53, e: 60, title: "7/7 · Drug Response", state: "Screen", cls: "mch",
     en: "7. Chemotherapy response: sensitized ORF cells die, while resistant ORF cells survive.",
     ko: "7. 항암제 반응: 감수성(Sensitive) ORF 세포는 사멸하고, 내성(Resistant) ORF 세포는 생존합니다.",
+    fr: "7. Réponse à la chimiothérapie : les cellules ORF sensibilisées meurent, tandis que les cellules résistantes survivent.",
     glossEn: "<b>Sensitive / Resistant</b>: Relative viability shift under chemotherapy vs. DMSO control",
-    glossKo: "<b>Sensitive / Resistant</b>: DMSO 대조군 대비 항암제 처리 시 생존율 변화" },
+    glossKo: "<b>Sensitive / Resistant</b>: DMSO 대조군 대비 항암제 처리 시 생존율 변화",
+    glossFr: "<b>Sensitive / Resistant</b> : Variation de viabilité relative sous chimiothérapie vs contrôle DMSO" },
 ];
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -471,8 +485,8 @@ function updateScene(playT) {
   stateChipEl.textContent = effState;
   stateChipEl.className = `bxb-status-chip ${effCls}`;
   const lang = window.getSiteLang ? window.getSiteLang() : "en";
-  if (captionEl) captionEl.textContent = lang === "ko" ? st.ko : st.en;
-  if (glossaryEl) glossaryEl.innerHTML = lang === "ko" ? st.glossKo : st.glossEn;
+  if (captionEl) captionEl.textContent = lang === "ko" ? st.ko : lang === "fr" ? st.fr : st.en;
+  if (glossaryEl) glossaryEl.innerHTML = lang === "ko" ? st.glossKo : lang === "fr" ? st.glossFr : st.glossEn;
   if (timePillEl) timePillEl.textContent = `${playT.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
   scrubber.value = playT.toFixed(2);
   progFillEl.style.width = `${(playT / DURATION) * 100}%`;
@@ -603,9 +617,14 @@ function updateScene(playT) {
   ef1aGroup.position.set(lerp(-1.85, 0, hdrIn), 0, 0);
   ef1aGroup.scale.setScalar(lerp(0.25, 1.0, hdrIn));
 
-  attP.visible = t >= 12.8 && t < 39.2;
+  const attPFade = 1.0 - ease(seg(t, 38.8, 40.4));
+  attP.visible = t >= 12.8 && t < 40.5;
   attP.position.set(lerp(-2.5, -1.02, hdrIn), 0, 0);
-  attP.scale.set(0.95 * lerp(0.25, 1.0, hdrIn), 1.15 * lerp(0.25, 1.0, hdrIn), 0.72 * lerp(0.25, 1.0, hdrIn));
+  attP.scale.set(
+    0.95 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade),
+    1.15 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade),
+    0.72 * lerp(0.25, 1.0, hdrIn) * Math.max(0.01, attPFade)
+  );
 
   bfpBlock.visible = t >= 12.8;
   bfpBlock.position.set(lerp(-1.95, -0.08, hdrIn) + lerp(0, 3.76, shiftR), 0, 0);
@@ -616,9 +635,11 @@ function updateScene(playT) {
   bxbProt.position.set(lerp(-1.75, -1.02, bpIn), lerp(0.75, 0, bpIn) + bpOut * 1.6, 0.15);
   bxbProt.scale.setScalar(Math.max(0.01, lerp(0.15, 1, bpIn) * (1 - bpOut)));
 
-  // Stage 5: Integrated cassette
-  intGroup.visible = t >= 39.0;
-  intGroup.scale.set(ease(seg(t, 39.0, 42.2)), 1, 1);
+  // Stage 5: Integrated cassette smoothly glides into the attP gap as mTagBFP2 shifts right
+  const intIn = ease(seg(t, 38.8, 42.2));
+  intGroup.visible = t >= 38.8;
+  intGroup.position.set(lerp(-0.55, 0, intIn), 0, lerp(0.35, 0, intIn));
+  intGroup.scale.set(Math.max(0.01, intIn), Math.max(0.01, lerp(0.55, 1, intIn)), Math.max(0.01, lerp(0.55, 1, intIn)));
 
   // Stage 6: Transcription pulses (hidden during Stage 4 plasmid zoom so it's spotless!)
   stopBar.visible = t >= 45.2;

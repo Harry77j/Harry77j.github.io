@@ -5,11 +5,13 @@
 (() => {
   const P_SIG = -Math.log10(0.05), FC_THR = 0.5;
   const DOM_COLS = ["#e11d48", "#0f766e", "#7c3aed", "#1d6fb8"];
-  const TIER_COLS = { Core: "#c81e51", Multidrug: "#d97706", Categorical: "#0f766e", Peripheral: "#1d6fb8", "Non-respondent": "#94a3b8" };
+  const TIER_COLS = { Core: "#e11d48", Multidrug: "#f59e0b", Categorical: "#10b981", Peripheral: "#2563eb", "Non-respondent": "#94a3b8" };
+  const STR_CH_COLS = { overall: "#0f172a", exp: "#db2777", db: "#7c3aed", coexpr: "#0891b2", text: "#64748b" };
+  const STR_CH_LBL = { overall: "Overall", exp: "Experimental", db: "Database", coexpr: "Co-expression", text: "Text mining" };
   const QUICK = ["BCL2", "BCL2L2", "MTCH2", "HEBP2", "SNF8", "DEDD2", "TYMS", "PARP1"];
-  let summary = null, full = null, hpa = null, tx = null, depmap = null, cy = null;
+  let summary = null, full = null, hpa = null, tx = null, depmap = null, slData = null, ttdData = null, dcData = null, cy = null;
   let activeDrug = "TAS102", activeIdx = -1, multiIdxs = [], hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc", layoutMode = "concentric";
-  let showStringPpi = false, stringCache = new Map();
+  let showStringPpi = false, expandHops = false, stringChannels = { overall: true, exp: true, db: true, coexpr: true, text: true }, stringCache = new Map(), dgidbCache = new Map(), otCache = new Map();
   let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0;
   let view = { scale: 1, tx: 0, ty: 0 }, bounds = null, dragging = null;
   let domMap = new Map(), endoSet = new Set(), netHits = [];
@@ -30,10 +32,10 @@
       style: [
         { selector: "node", style: { label: "data(label)", "font-family": "JetBrains Mono, monospace", "font-size": 10.5, "font-weight": 600, color: "#0f172a", "text-valign": "bottom", "text-margin-y": 5, "background-color": "data(color)", width: "data(size)", height: "data(size)", "border-width": "data(bw)", "border-color": "data(bc)", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": 2, "text-background-shape": "roundrectangle" } },
         { selector: "node[kind='drug']", style: { shape: "round-rectangle", width: "label", height: 22, padding: "8px", "text-valign": "center", "text-margin-y": 0, color: "#ffffff", "text-background-opacity": 0, "font-size": 9.2 } },
-        { selector: "node[kind='hub']", style: { "font-size": 12, "font-weight": 700, "z-index": 20 } },
-        { selector: "edge", style: { width: "data(w)", "line-color": "data(color)", "curve-style": "bezier", opacity: 0.86 } },
-        { selector: "edge[etype='corr']", style: { "line-style": "dashed", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 8.5, color: "#475569", "text-background-color": "#ffffff", "text-background-opacity": 0.88, "text-background-padding": 1.5, opacity: 0.72 } },
-        { selector: "edge[etype='string']", style: { "line-style": "dotted", "line-color": "#7c3aed", width: "data(w)", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 8, color: "#6d28d9", "text-background-color": "#ffffff", "text-background-opacity": 0.9, "text-background-padding": 1.5, opacity: 0.85 } },
+        { selector: "node[kind='hub']", style: { "background-color": "#0f172a", "font-size": 13, "font-weight": 800, color: "#ffffff", "text-background-color": "#0f172a", "text-background-opacity": 0.96, "text-background-padding": 3.5, "border-width": 0, "outline-width": 0, "z-index": 30 } },
+        { selector: "edge", style: { width: "data(w)", "line-color": "data(color)", "curve-style": "bezier", opacity: 0.88 } },
+        { selector: "edge[etype='corr']", style: { "line-style": "dashed", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 11, "font-weight": 700, color: "#0f766e", "text-background-color": "#ffffff", "text-background-opacity": 0.94, "text-background-padding": 2.5, opacity: 0.85 } },
+        { selector: "edge[etype='string']", style: { "line-style": "dotted", "line-color": "data(color)", width: "data(w)", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 9.5, "font-weight": 600, color: "data(color)", "text-background-color": "#ffffff", "text-background-opacity": 0.94, "text-background-padding": 2, opacity: 0.92 } },
         { selector: "node[kind='string']", style: { "border-style": "dashed", "border-color": "#7c3aed", "border-width": 2, "background-color": "#ede9fe", color: "#5b21b6" } },
       ],
     });
@@ -46,7 +48,7 @@
 
   function buildGeneSubnetwork(idx) {
     const els = [], sym = full.symbol[idx], tier = full.type[idx] || "Peripheral";
-    els.push({ data: { id: `g_${idx}`, label: sym, kind: "hub", orfIdx: idx, color: TIER_COLS[tier] || "#0f766e", size: 38, bw: 3, bc: "#0f172a" } });
+    els.push({ data: { id: `g_${idx}`, label: sym, kind: "hub", orfIdx: idx, color: TIER_COLS[tier] || "#0f766e", size: 52, bw: 4, bc: "#0f172a" } });
     const partners = edgeFilter === "drug" ? [] : (full.corr[idx] || []).slice(0, 8);
     const partnerSet = new Map(partners);
     partners.forEach(([pi, r], k) => {
@@ -167,7 +169,50 @@
           ? `${activeDrug} Top Driver Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`
           : `${full.symbol[activeIdx]} Interaction Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
     }
+    if (expandHops && hubMode === "gene" && activeIdx >= 0 && edgeFilter !== "drug") expandOneHop();
     if (showStringPpi && hubMode === "gene" && activeIdx >= 0) overlayStringPpi(activeIdx);
+  }
+
+  function expandOneHop() {
+    if (!cy || !full || activeIdx < 0) return;
+    const seeds = cy.nodes("[kind='orf']").map((n) => n.data("orfIdx")).filter((i) => i !== undefined);
+    let added = 0;
+    const maxAdd = 10;
+    for (const si of seeds) {
+      if (added >= maxAdd) break;
+      const nb = (full.corr[si] || []).slice(0, 3);
+      for (const [ni, r] of nb) {
+        if (added >= maxAdd) break;
+        const nid = `g_${ni}`;
+        if (cy.getElementById(nid).empty()) {
+          const nt = full.type[ni] || "Peripheral";
+          cy.add({ data: { id: nid, label: full.symbol[ni], kind: "orf", orfIdx: ni, color: TIER_COLS[nt] || "#2563eb", size: 20, bw: 1.5, bc: "#ffffff" } });
+          added++;
+        }
+        const eid = `ec2_${Math.min(si, ni)}_${Math.max(si, ni)}`;
+        if (cy.getElementById(eid).empty()) {
+          cy.add({ data: { id: eid, source: `g_${si}`, target: nid, etype: "corr", rlabel: "", w: 1.0, color: "#94a3b8" } });
+        }
+      }
+    }
+    if (added > 0) {
+      cy.layout({ name: "cose", animate: false, padding: 38, nodeRepulsion: 7500, idealEdgeLength: 88 }).run();
+      cy.fit(undefined, 36);
+      const sub = $("net-subtitle");
+      if (sub) sub.textContent = `${full.symbol[activeIdx]} Expanded (+1-Hop BisoGenet · ${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+    }
+  }
+
+  function runCurrentLayout() {
+    if (!cy) return;
+    const centerId = hubMode === "drug" ? `d_${activeDrug}` : `g_${activeIdx}`;
+    const opts = layoutMode === "cose"
+      ? { name: "cose", animate: true, animationDuration: 350, padding: 38, nodeRepulsion: 7500, idealEdgeLength: 92 }
+      : layoutMode === "circle"
+        ? { name: "circle", animate: true, animationDuration: 350, padding: 40 }
+        : { name: "concentric", animate: true, animationDuration: 350, padding: 44, minNodeSpacing: 28, concentric: (n) => (n.id() === centerId || n.data("kind") === "hub" ? 3 : n.data("kind") === "drug" ? 2 : 1), levelWidth: () => 1 };
+    cy.layout(opts).run();
+    cy.fit(undefined, 36);
   }
 
   async function overlayStringPpi(idx) {
@@ -215,8 +260,22 @@
       }
       const eid = `estr_${idx}_${otherSym}`;
       if (cy.getElementById(eid).empty()) {
+        const es = typeof p.escore === "number" ? p.escore : 0;
+        const ds = typeof p.dscore === "number" ? p.dscore : 0;
+        const cs = typeof p.ascore === "number" ? p.ascore : 0;
+        const ch = es >= 0.35 ? "exp" : ds >= 0.35 ? "db" : cs >= 0.25 ? "coexpr" : (typeof p.tscore === "number" && p.tscore >= 0.35 ? "text" : "overall");
+        if (!stringChannels[ch] && !(stringChannels.overall && ch === "text" && false)) {
+          if (ch !== "overall" && !stringChannels.overall) {
+            if (bogoIdx === undefined && cy.getElementById(nid).data("kind") === "string") cy.getElementById(nid).remove();
+            return;
+          }
+          if (!stringChannels[ch]) {
+            if (bogoIdx === undefined && cy.getElementById(nid).data("kind") === "string") cy.getElementById(nid).remove();
+            return;
+          }
+        }
         const sc = typeof p.score === "number" ? p.score : 0.7;
-        cy.add({ data: { id: eid, source: `g_${idx}`, target: nid, etype: "string", rlabel: k < 4 ? `S=${sc.toFixed(2)}` : "", w: 1.5 + (sc - 0.65) * 3.5, color: "#7c3aed" } });
+        cy.add({ data: { id: eid, source: `g_${idx}`, target: nid, etype: "string", schannel: ch, rlabel: k < 5 ? `${STR_CH_LBL[ch]} ${sc.toFixed(2)}` : "", w: 1.6 + (sc - 0.65) * 3.5, color: STR_CH_COLS[ch] } });
         added++;
       }
     });
@@ -283,20 +342,8 @@
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
     const hp = hpa?.[String(oid)];
     const ensg = hp && typeof hp[7] === "string" ? hp[7] : "";
-    const extLinks = `<div style="display:flex;flex-direction:column;gap:0.34rem;margin:0.32rem 0 0.58rem;">
-      <div style="display:flex;align-items:flex-start;gap:0.4rem;">
-        <span style="font-size:0.66rem;color:var(--muted);min-width:58px;padding-top:3px;">${lang === "ko" ? "비교 데이터" : "Compare"}</span>
-        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-          <a class="pub-link" href="https://string-db.org/network/homo_sapiens/${encodeURIComponent(sym)}" target="_blank" rel="noopener">STRING PPI ↗</a>
-          <a class="pub-link" href="https://interactome-atlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">HuRI ↗</a>
-          <a class="pub-link" href="https://www.cbioportal.org/results/cancerTypesSummary?case_set_id=all&gene_list=${encodeURIComponent(sym)}&cancer_study_list=tcga_pan_can_atlas_2018" target="_blank" rel="noopener">TCGA ↗</a>
-          <a class="pub-link" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">Human Protein Atlas ↗</a>
-          <a class="pub-link" href="https://depmap.org/portal/gene/${encodeURIComponent(sym)}" target="_blank" rel="noopener">DepMap ↗</a>
-          <a class="pub-link" href="https://depmap.org/repurposing" target="_blank" rel="noopener">PRISM ↗</a>
-        </div>
-      </div>
-      <div style="display:flex;align-items:flex-start;gap:0.4rem;">
-        <span style="font-size:0.66rem;color:var(--muted);min-width:58px;padding-top:3px;">${lang === "ko" ? "유전자 정보" : "Gene Info"}</span>
+    const geneInfoRow = `<div style="display:flex;align-items:flex-start;gap:0.4rem;">
+        <span style="font-size:0.66rem;color:var(--muted);min-width:58px;padding-top:3px;">${lang === "ko" ? "유전자 정보" : lang === "fr" ? "Infos gène" : "Gene Info"}</span>
         <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
           ${eid ? `<a class="pub-link" href="https://www.ncbi.nlm.nih.gov/gene/${eid}" target="_blank" rel="noopener">NCBI Gene ↗</a>` : ""}
           ${ensg ? `<a class="pub-link" href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensg}" target="_blank" rel="noopener">Ensembl ↗</a>` : ""}
@@ -305,8 +352,31 @@
           <a class="pub-link" href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${encodeURIComponent(sym)}" target="_blank" rel="noopener">GeneCards ↗</a>
           <a class="pub-link" href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${encodeURIComponent(sym)}" target="_blank" rel="noopener">UCSC ↗</a>
         </div>
-      </div>
-    </div>`;
+      </div>`;
+    const compareRow = `<div style="display:flex;align-items:flex-start;gap:0.4rem;">
+        <span style="font-size:0.66rem;color:var(--muted);min-width:58px;padding-top:3px;">${lang === "ko" ? "비교 데이터" : lang === "fr" ? "Comparer" : "Compare"}</span>
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+          <a class="pub-link" href="https://string-db.org/network/homo_sapiens/${encodeURIComponent(sym)}" target="_blank" rel="noopener">STRING PPI ↗</a>
+          <a class="pub-link" href="https://interactome-atlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">HuRI ↗</a>
+          <a class="pub-link" href="https://thebiogrid.org/search.php?search=${encodeURIComponent(sym)}&organism=9606" target="_blank" rel="noopener">BioGRID ↗</a>
+          <a class="pub-link" href="https://www.cbioportal.org/results/cancerTypesSummary?case_set_id=all&gene_list=${encodeURIComponent(sym)}&cancer_study_list=tcga_pan_can_atlas_2018" target="_blank" rel="noopener">TCGA ↗</a>
+          <a class="pub-link" href="https://www.proteinatlas.org/search/${encodeURIComponent(sym)}" target="_blank" rel="noopener">Human Protein Atlas ↗</a>
+          <a class="pub-link" href="https://depmap.org/portal/gene/${encodeURIComponent(sym)}" target="_blank" rel="noopener">DepMap ↗</a>
+          <a class="pub-link" href="https://depmap.org/repurposing" target="_blank" rel="noopener">PRISM ↗</a>
+          <a class="pub-link" href="https://coxpresdb.jp/search/?query=${encodeURIComponent(sym)}" target="_blank" rel="noopener">COXPRESdb ↗</a>
+        </div>
+      </div>`;
+    const drugDbLinksRow = `<div style="display:flex;align-items:flex-start;gap:0.4rem;margin:0.42rem 0 0.25rem;">
+        <span style="font-size:0.66rem;color:var(--muted);min-width:58px;padding-top:3px;">${lang === "ko" ? "약물 DB" : lang === "fr" ? "BD Drogues" : "Drug / DB"}</span>
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+          <a class="pub-link" href="https://www.dgidb.org/results?searchType=gene&searchTerms=${encodeURIComponent(sym)}" target="_blank" rel="noopener">DGIdb ↗</a>
+          <a class="pub-link" href="https://db.idrblab.net/ttd/" target="_blank" rel="noopener">TTD ↗</a>
+          <a class="pub-link" href="http://drugcombdb.denglab.org/" target="_blank" rel="noopener">DrugCombDB ↗</a>
+          <a class="pub-link" href="https://icc.ise.bgu.ac.il/medical_ai/CDCDB/" target="_blank" rel="noopener">CDCDB ↗</a>
+          <a class="pub-link" href="https://platform.opentargets.org/search?q=${encodeURIComponent(sym)}" target="_blank" rel="noopener">Open Targets ↗</a>
+        </div>
+      </div>`;
+    const extLinks = `<div style="display:flex;flex-direction:column;gap:0.34rem;margin:0.32rem 0 0.45rem;">${geneInfoRow}${compareRow}</div>`;
     const favList = hp && Array.isArray(hp[4]) ? hp[4] : [];
     const unfavList = hp && Array.isArray(hp[5]) ? hp[5] : [];
     const detailRows = hp && Array.isArray(hp[6]) ? hp[6] : [];
@@ -386,7 +456,6 @@
       return `<details style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
         <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "HPA 기본 mRNA (nTPM)" : "HPA Baseline mRNA (nTPM)"}${cSpec ? ` <span style="font-weight:400;font-size:0.68rem;color:var(--muted);white-space:nowrap;">· ${cSpec}</span>` : ""}</summary>
         <div style="margin-top:0.38rem;">${barsHtml}</div>
-        <div style="font-size:0.64rem;color:var(--muted);margin-top:0.25rem;">${lang === "ko" ? "출처: Human Protein Atlas 공개 RNA-seq (비처리 세포주, 본 연구 데이터 아님)" : "Source: Human Protein Atlas public RNA-seq (unperturbed cell lines)"}</div>
       </details>`;
     })();
     const depmapRow = (() => {
@@ -416,19 +485,289 @@
           <span>${lang === "ko" ? "약물" : "Drug"}</span><span>${lang === "ko" ? "Pearson r (−민감 / +내성)" : "Pearson r (−sens / +res)"}</span><span style="text-align:right;">r</span><span style="text-align:right;">GOF FC</span>
         </div>
         ${rowsHtml}
-        <div style="font-size:0.63rem;color:var(--muted);margin-top:0.25rem;">${lang === "ko" ? "출처: DepMap 24Q2 mRNA log2(TPM+1) × PRISM Repurposing 24Q2 생존도 log2FC (+값 = 고발현 시 내성 경향)" : "Source: DepMap 24Q2 mRNA log2(TPM+1) × PRISM Repurposing 24Q2 viability log2FC (+ = higher mRNA, more resistant)"}</div>
       </details>`;
     })();
-    const hpaRow = `${hpaParts.length || (hp && (hp[2] || hp[3])) ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-bottom:${detailRows.length ? "0.2rem" : "0.45rem"};font-size:0.72rem;">
-      ${hpaParts.length ? `<span class="badge" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "HPA/TCGA mRNA 생존 예후 (고발현)" : "TCGA mRNA Survival (high expr.)"} · ${hpaParts.join(" · ")}</span>` : ""}
-      ${hp && hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
-      ${hp && hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
-    </div>` : ""}${detailTable}${txRow}${depmapRow}`;
+    const slEntries = slData?.genes?.[sym.toUpperCase()] || [];
+    const slTypeLabels = slData?.types || { SL: "Synthetic Lethality", SDL: "Synthetic Dosage Lethality", DL: "Dosage Lethality", SGD: "Synthetic Growth Defect", SR: "Synthetic Rescue", SDR: "Synthetic Dosage Rescue" };
+    const slSrcLabels = slData?.sources || { BG: "BioGRID 5.0.264", SL3: "SynLethDB 3.0", "BG+SL3": "BioGRID + SynLethDB" };
+    const slChipsHtml = slEntries.length ? `<div style="margin-top:0.42rem;padding-top:0.38rem;border-top:1px solid var(--line);">
+      <div style="font-size:0.68rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? `합성 치사 / 유전 상호작용 (${slEntries.length})` : lang === "fr" ? `Létalité synthétique (${slEntries.length})` : `Synthetic Lethality / Genetic (${slEntries.length})`}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.26rem;">${slEntries.map(([partner, code, pmid, src]) => {
+        const isSl = code === "SL" || code === "SDL" || code === "DL";
+        const isBoth = src === "BG+SL3";
+        const title = `${partner} · ${slTypeLabels[code] || code}${src ? " · " + (slSrcLabels[src] || src) : ""}${pmid ? " · PMID " + pmid : ""}`;
+        const href = pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : "";
+        const style = `padding:0.12rem 0.44rem;font-size:0.68rem;text-decoration:none;${isSl ? "border-color:#c81e51;color:#c81e51;" : ""}${isBoth ? "font-weight:700;border-width:1.5px;" : ""}`;
+        return href
+          ? `<a href="${href}" target="_blank" rel="noopener" class="badge mono" title="${title}" style="${style}">${partner}</a>`
+          : `<span class="badge mono" title="${title}" style="${style}">${partner}</span>`;
+      }).join("")}</div>
+      <div style="font-size:0.64rem;color:var(--muted);margin-top:0.26rem;">${lang === "ko" ? "빨강 = SL/SDL/DL · 굵게 = BioGRID + SynLethDB 교차확인 · 마우스 오버 시 상세 출처/PMID" : lang === "fr" ? "Rouge = SL/SDL/DL · Gras = BioGRID + SynLethDB · Survoler pour détails/PMID" : "Crimson = SL/SDL/DL · Bold = BioGRID + SynLethDB · Hover for type, source & PMID"}</div>
+    </div>` : "";
+    const partnersPanel = `<details id="partners-panel" style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "Co-expression & 합성 치사" : lang === "fr" ? "Co-expression & Létalité synthétique" : "Co-expression & Synthetic Lethality"}</summary>
+      <div style="margin-top:0.36rem;">
+        <div style="font-size:0.68rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.24rem;">${lang === "ko" ? "mRNA Co-expression (STRING)" : lang === "fr" ? "Co-expression ARNm (STRING)" : "mRNA Co-expression (STRING)"}</div>
+        <div id="coexpr-body" style="color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "조회 중…" : "Loading…"}</div>
+      </div>
+      ${slChipsHtml}
+    </details>`;
+    const ttdEntries = ttdData?.genes?.[sym.toUpperCase()] || [];
+    const drugDbPanel = `<details id="drugdb-panel" style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "약물–유전자 DB 통합 (DGIdb · Open Targets · TTD)" : lang === "fr" ? "Bases médicaments–gènes (DGIdb · Open Targets · TTD)" : "Drug–Gene Databases (DGIdb · Open Targets · TTD)"}</summary>
+      <div id="drugdb-body" style="margin-top:0.36rem;color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "클릭해 DGIdb · Open Targets · TTD 결과를 통합 조회합니다…" : "Expand to load merged DGIdb · Open Targets · TTD records…"}</div>
+    </details>`;
+    const dcKeys = Object.keys(dcData?.drugs || {}).sort((a, b) => a.localeCompare(b));
+    const dcDefault = dcData?.drugs?.[activeDrug]?.length ? activeDrug : (dcKeys.includes("5FU") ? "5FU" : (dcKeys[0] || ""));
+    const dcPanel = dcKeys.length ? `<details id="dc-panel" style="margin:0.3rem 0 0.5rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "DrugCombDB 병용 시너지" : lang === "fr" ? "Synergie DrugCombDB" : "DrugCombDB Synergy"}</summary>
+      <div style="margin-top:0.35rem;">
+        <div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.32rem;flex-wrap:wrap;">
+          <select id="dc-drug-select" class="select" style="padding:0.16rem 0.4rem;font-size:0.7rem;">
+            ${dcKeys.map((dk) => `<option value="${dk}"${dk === dcDefault ? " selected" : ""}>${dk} (${dcData.drugs[dk].length})</option>`).join("")}
+          </select>
+          <span style="font-size:0.66rem;color:var(--muted);">${lang === "ko" ? "선택한 약물 기준 병용 파트너" : "Tested partner combinations"}</span>
+        </div>
+        <div id="dc-table-wrap" style="max-height:175px;overflow-y:auto;"></div>
+      </div>
+    </details>` : "";
+    const hpaRow = `${hpaParts.length || (hp && (hp[2] || hp[3])) ? `<div style="display:flex;flex-direction:column;gap:0.24rem;margin-bottom:${detailRows.length ? "0.28rem" : "0.45rem"};font-size:0.72rem;">
+      ${hpaParts.length ? `<div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.38rem 0.62rem;line-height:1.45;">
+        <div style="font-weight:600;color:var(--ink-soft);margin-bottom:0.1rem;">${lang === "ko" ? "HPA/TCGA mRNA 생존 예후 (고발현)" : lang === "fr" ? "Survie ARNm HPA/TCGA (forte expr.)" : "HPA/TCGA mRNA Survival (high expr.)"}</div>
+        ${hpaParts.map((pt) => `<div style="padding-left:0.15rem;">${pt}</div>`).join("")}
+      </div>` : ""}
+      ${(hp && (hp[2] || hp[3])) ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+        ${hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
+        ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
+      </div>` : ""}
+    </div>` : ""}${detailTable}${txRow}${depmapRow}${partnersPanel}${drugDbLinksRow}${drugDbPanel}${dcPanel}`;
     const primaryLabel = `<div class="mono" style="font-size:0.67rem;font-weight:600;color:var(--ink-soft);letter-spacing:0.02em;margin:0.15rem 0 0.28rem;">${lang === "ko" ? "GOF 스크린 · 16종 항암제 반응 (log2FC)" : "GOF Screen · 16-Drug Response (log2FC)"}</div>`;
     el.innerHTML = `<div style="margin-bottom:0.25rem;">
       <div><strong style="font-size:1.12rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
     </div>${extLinks}${hpaRow}${primaryLabel}${bars}${nbr}`;
     el.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(b.getAttribute("data-nbr"), 10)); }));
+    if (dcKeys.length) {
+      const drawDc = () => {
+        const dk = el.querySelector("#dc-drug-select")?.value || dcDefault;
+        const rows = dcData?.drugs?.[dk] || [];
+        const tw = el.querySelector("#dc-table-wrap");
+        if (!tw) return;
+        tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.69rem;">
+          <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;"><th style="padding:2px 4px;">Partner Drug</th><th style="padding:2px 4px;text-align:right;">Bliss</th><th style="padding:2px 4px;text-align:right;">ZIP</th><th style="padding:2px 4px;text-align:right;">Lines</th></tr></thead>
+          <tbody>${rows.map(([pd, bl, zp, nl]) => `<tr style="border-bottom:1px solid #eef2f6;"><td style="padding:2px 4px;font-weight:600;">${pd}</td><td class="mono" style="padding:2px 4px;text-align:right;color:${bl >= 5 ? "#c81e51" : "#475569"};">${bl >= 0 ? "+" : ""}${bl.toFixed(1)}</td><td class="mono" style="padding:2px 4px;text-align:right;">${zp >= 0 ? "+" : ""}${zp.toFixed(1)}</td><td class="mono" style="padding:2px 4px;text-align:right;color:var(--muted);">${nl}</td></tr>`).join("")}</tbody>
+        </table>`;
+      };
+      el.querySelector("#dc-drug-select")?.addEventListener("change", drawDc);
+      drawDc();
+    }
+    el.querySelector("#partners-panel")?.addEventListener("toggle", async (ev) => {
+      if (!ev.currentTarget.open) return;
+      const body = el.querySelector("#coexpr-body");
+      if (!body) return;
+      let partners = stringCache.get(sym);
+      if (!partners) {
+        body.textContent = lang === "ko" ? `STRING v12에서 ${sym} 공동 발현 조회 중…` : `Querying STRING v12 co-expression for ${sym}…`;
+        try {
+          const url = `https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(sym)}&species=9606&required_score=400&limit=20`;
+          const res = await fetch(url);
+          partners = res.ok ? await res.json() : [];
+        } catch { partners = []; }
+        stringCache.set(sym, partners);
+      }
+      const symUp = sym.toUpperCase();
+      const coex = partners
+        .filter((p) => (p.ascore || 0) > 0.05)
+        .sort((a, b) => (b.ascore || 0) - (a.ascore || 0))
+        .slice(0, 8);
+      if (!coex.length) {
+        body.textContent = lang === "ko" ? "상위 공동 발현 파트너가 없습니다." : "No strong STRING co-expression partners found.";
+        return;
+      }
+      body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:0.28rem;">${coex.map((p) => {
+        const other = (p.preferredName_A || "").toUpperCase() === symUp ? p.preferredName_B : p.preferredName_A;
+        return `<span class="badge mono" style="padding:0.12rem 0.42rem;font-size:0.68rem;">${other} <span style="color:var(--muted);">${(p.ascore || 0).toFixed(2)}</span></span>`;
+      }).join("")}</div>`;
+    });
+    el.querySelector("#drugdb-panel")?.addEventListener("toggle", async (ev) => {
+      if (!ev.currentTarget.open) return;
+      const body = el.querySelector("#drugdb-body");
+      if (!body) return;
+      body.textContent = lang === "ko" ? `DGIdb · Open Targets · TTD에서 ${sym} 통합 조회 중…` : `Loading merged drug records for ${sym}…`;
+      const fetchDg = async () => {
+        let items = dgidbCache.get(sym);
+        if (!items) {
+          try {
+            const res = await fetch("https://dgidb.org/api/graphql", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: `query($names:[String!]!){ genes(names:$names){ nodes{ name interactions{ drug{ name approved } interactionTypes{ type } sources{ sourceDbName } } } } }`, variables: { names: [sym] } }),
+            });
+            const data = res.ok ? await res.json() : null;
+            items = data?.data?.genes?.nodes?.[0]?.interactions || [];
+          } catch { items = []; }
+          dgidbCache.set(sym, items);
+        }
+        return items;
+      };
+      const fetchOt = async () => {
+        if (!ensg) return [];
+        let rows = otCache.get(ensg);
+        if (!rows) {
+          try {
+            const res = await fetch("https://api.platform.opentargets.org/api/v4/graphql", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: `query($id:String!){ target(ensemblId:$id){ drugAndClinicalCandidates{ count rows{ drug{ name maximumClinicalStage } } } } }`, variables: { id: ensg } }),
+            });
+            const data = res.ok ? await res.json() : null;
+            rows = data?.data?.target?.drugAndClinicalCandidates?.rows || [];
+          } catch { rows = []; }
+          otCache.set(ensg, rows);
+        }
+        return rows;
+      };
+      const [dgItems, otRows] = await Promise.all([fetchDg(), fetchOt()]);
+      const parseDrugRef = (raw) => {
+        const s = (raw || "").trim();
+        const m = s.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        if (m && m[1].trim()) return { name: m[1].trim(), ref: m[2].trim() };
+        const p = s.match(/^PMID\s*(\d+)[-_:\s]+(.+)$/i);
+        if (p && p[2].trim()) return { name: p[2].trim(), ref: `PMID: ${p[1]}` };
+        return { name: s, ref: "" };
+      };
+      const statusRank = (st, approved) => {
+        const u = (st || "").toUpperCase();
+        if (approved || u.includes("APPROV") || u.includes("PHASE 4")) return 0;
+        if (u.includes("PHASE 3") && !u.includes("2/3")) return 1;
+        if (u.includes("PHASE 2/3")) return 2;
+        if (u.includes("PHASE 2") && !u.includes("1/2")) return 3;
+        if (u.includes("PHASE 1/2")) return 4;
+        if (u.includes("PHASE 1")) return 5;
+        if (u.includes("CLINICAL")) return 6;
+        if (u.includes("PRECLIN")) return 7;
+        return 8;
+      };
+      const map = new Map();
+      const touch = (rawName) => {
+        const { name, ref } = parseDrugRef(rawName);
+        const key = (name || "").trim().toUpperCase();
+        if (!key) return null;
+        if (!map.has(key)) map.set(key, { name, refs: new Set(), status: "", type: "", approved: false, sources: new Set(), originals: new Set() });
+        const rec = map.get(key);
+        if (ref) rec.refs.add(ref);
+        return rec;
+      };
+      for (const it of dgItems) {
+        const rec = touch(it.drug?.name);
+        if (!rec) continue;
+        rec.sources.add("DGIdb");
+        if (it.drug?.approved) { rec.approved = true; if (!rec.status) rec.status = "Approved"; }
+        const tp = (it.interactionTypes || []).map((x) => x.type).filter(Boolean).join(", ");
+        if (tp && !rec.type) rec.type = tp;
+        for (const s of (it.sources || [])) { if (s.sourceDbName) rec.originals.add(s.sourceDbName); }
+      }
+      for (const r of otRows) {
+        const rec = touch(r.drug?.name);
+        if (!rec) continue;
+        rec.sources.add("Open Targets");
+        const stg = (r.drug?.maximumClinicalStage || "").replace(/_/g, " ");
+        if (stg) {
+          if (stg.includes("APPROVAL")) rec.approved = true;
+          if (!rec.status || statusRank(stg, stg.includes("APPROVAL")) < statusRank(rec.status, rec.approved)) {
+            rec.status = stg;
+          }
+        }
+        rec.originals.add("ChEMBL");
+      }
+      for (const [dn, st, m] of ttdEntries) {
+        const rec = touch(dn);
+        if (!rec) continue;
+        rec.sources.add("TTD");
+        if (st === "Approved") rec.approved = true;
+        if (st && st !== "." && (!rec.status || statusRank(st, st === "Approved") < statusRank(rec.status, rec.approved))) {
+          rec.status = st;
+        }
+        if (!rec.type && m && m !== ".") rec.type = m;
+        rec.originals.add("TTD");
+      }
+      const merged = [...map.values()].map((r) => {
+        const st = r.status || (r.approved ? "Approved" : "Investigational");
+        return {
+          ...r,
+          status: st,
+          rank: statusRank(st, r.approved),
+          refList: [...r.refs],
+          srcList: [...r.sources],
+          origList: [...r.originals],
+        };
+      }).sort((a, b) => a.rank - b.rank || b.srcList.length - a.srcList.length || a.name.localeCompare(b.name));
+      if (!merged.length) {
+        body.textContent = lang === "ko" ? `통합 DB에 등록된 ${sym} 약물 정보가 없습니다.` : `No drug records found for ${sym} across DGIdb, Open Targets, or TTD.`;
+        return;
+      }
+      body.innerHTML = `<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;">
+          <input id="drugdb-filter" class="input" style="flex:1;min-width:110px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="Filter drug / status / original / ref…" />
+          <select id="drugdb-src" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
+            <option value="">All DBs</option>
+            <option value="DGIdb">DGIdb</option>
+            <option value="Open Targets">Open Targets</option>
+            <option value="TTD">TTD</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:3px;font-size:0.68rem;color:var(--ink-soft);cursor:pointer;"><input id="drugdb-approved" type="checkbox" /> Approved</label>
+          <span id="drugdb-count" class="mono" style="font-size:0.66rem;color:var(--muted);"></span>
+        </div>
+        <div id="drugdb-table-wrap" style="max-height:220px;overflow-y:auto;"></div>`;
+      const fmtRef = (ref) => {
+        const pm = ref.match(/PMID:\s*(\d+)/i);
+        if (pm) return `<a class="pub-link" href="https://pubmed.ncbi.nlm.nih.gov/${pm[1]}/" target="_blank" rel="noopener" style="font-size:0.6rem;padding:0.08rem 0.3rem;white-space:nowrap;display:inline-block;">PMID ${pm[1]} ↗</a>`;
+        return ref;
+      };
+      const drawMerged = () => {
+        const q = (body.querySelector("#drugdb-filter")?.value || "").trim().toLowerCase();
+        const srcF = body.querySelector("#drugdb-src")?.value || "";
+        const appOnly = !!body.querySelector("#drugdb-approved")?.checked;
+        const filt = merged.filter((r) => {
+          if (srcF && !r.sources.has(srcF)) return false;
+          if (appOnly && !r.approved) return false;
+          if (!q) return true;
+          return r.name.toLowerCase().includes(q)
+            || r.status.toLowerCase().includes(q)
+            || r.type.toLowerCase().includes(q)
+            || r.srcList.join(" ").toLowerCase().includes(q)
+            || r.origList.join(" ").toLowerCase().includes(q)
+            || r.refList.join(" ").toLowerCase().includes(q);
+        });
+        const cEl = body.querySelector("#drugdb-count");
+        if (cEl) cEl.textContent = `${filt.length}/${merged.length}`;
+        const tw = body.querySelector("#drugdb-table-wrap");
+        if (!tw) return;
+        const hasRef = filt.slice(0, 100).some((r) => r.refList.length > 0);
+        tw.innerHTML = `<div style="overflow-x:auto;"><table style="width:100%;min-width:${hasRef ? "420px" : "0"};table-layout:fixed;border-collapse:collapse;font-size:0.68rem;">
+          <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+            <th style="padding:4px 5px;width:${hasRef ? "25%" : "30%"};white-space:normal;">Drug</th>
+            <th style="padding:4px 5px;width:${hasRef ? "20%" : "24%"};white-space:normal;">Status / Type</th>
+            <th style="padding:4px 5px;width:${hasRef ? "16%" : "20%"};white-space:normal;">Source</th>
+            <th style="padding:4px 5px;width:${hasRef ? "21%" : "26%"};white-space:normal;">Original</th>
+            ${hasRef ? `<th style="padding:4px 5px;width:18%;white-space:normal;">Ref</th>` : ""}
+          </tr></thead>
+          <tbody>${filt.slice(0, 100).map((r) => {
+            const stCol = r.approved ? "#0f766e" : (r.rank <= 5 ? "#1d4ed8" : "#475569");
+            const origText = r.origList.slice(0, 3).join(", ") + (r.origList.length > 3 ? ` +${r.origList.length - 3}` : "");
+            const refHtml = r.refList.length ? r.refList.map(fmtRef).join("<br>") : "—";
+            return `<tr style="border-bottom:1px solid #eef2f6;vertical-align:top;">
+              <td style="padding:4px 5px;font-weight:600;white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.3;">${r.name}</td>
+              <td style="padding:4px 5px;white-space:normal;word-break:break-word;line-height:1.3;"><span style="color:${stCol};">${r.status}</span>${r.type ? `<div style="color:var(--muted);font-size:0.62rem;">${r.type}</div>` : ""}</td>
+              <td style="padding:4px 5px;color:var(--ink-soft);white-space:normal;word-break:break-word;line-height:1.3;">${r.srcList.join(" · ")}</td>
+              <td style="padding:4px 5px;color:var(--muted);white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.3;" title="${r.origList.join(", ")}">${origText || "—"}</td>
+              ${hasRef ? `<td style="padding:4px 5px;color:var(--muted);white-space:normal;word-break:break-word;font-size:0.63rem;line-height:1.3;">${refHtml}</td>` : ""}
+            </tr>`;
+          }).join("")}</tbody></table></div>`;
+      };
+      body.querySelector("#drugdb-filter")?.addEventListener("input", drawMerged);
+      body.querySelector("#drugdb-src")?.addEventListener("change", drawMerged);
+      body.querySelector("#drugdb-approved")?.addEventListener("change", drawMerged);
+      drawMerged();
+    });
   }
 
   function renderSynergyAndEndo() {
@@ -497,10 +836,39 @@
     $("btn-string-ppi")?.addEventListener("click", (e) => {
       showStringPpi = !showStringPpi;
       e.currentTarget.classList.toggle("active", showStringPpi);
+      $("string-channels")?.classList.toggle("show", showStringPpi);
       hubMode = "gene";
       renderGraph();
       track("toggle_string_ppi", { enabled: showStringPpi, gene: full?.symbol?.[activeIdx] || "" });
     });
+    document.querySelectorAll("[data-str-ch]").forEach((btn) => btn.addEventListener("click", () => {
+      const ch = btn.getAttribute("data-str-ch");
+      if (!ch) return;
+      stringChannels[ch] = !stringChannels[ch];
+      btn.classList.toggle("active", stringChannels[ch]);
+      if (showStringPpi && hubMode === "gene") renderGraph();
+    }));
+    $("btn-expand-net")?.addEventListener("click", (e) => {
+      expandHops = !expandHops;
+      e.currentTarget.classList.toggle("active", expandHops);
+      hubMode = "gene";
+      renderGraph();
+    });
+    $("reset-net")?.addEventListener("click", () => {
+      if (viewTab === "graph" && cy) runCurrentLayout();
+      else { view = { scale: 1, tx: 0, ty: 0 }; drawGlobalMap(); }
+    });
+    const zoomStep = (factor) => {
+      if (viewTab === "graph" && cy) {
+        cy.zoom({ level: Math.max(0.45, Math.min(2.6, cy.zoom() * factor)), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+      } else {
+        view.scale = Math.max(0.7, Math.min(6, view.scale * factor));
+        drawGlobalMap();
+      }
+    };
+    $("cy-zoom-in")?.addEventListener("click", () => zoomStep(1.22));
+    $("cy-zoom-out")?.addEventListener("click", () => zoomStep(0.82));
+    $("cy-zoom-fit")?.addEventListener("click", () => { if (viewTab === "graph" && cy) cy.fit(undefined, 36); else { view = { scale: 1, tx: 0, ty: 0 }; drawGlobalMap(); } });
     $("edge-filter")?.addEventListener("change", (e) => { edgeFilter = e.target.value; hubMode = "gene"; renderGraph(); });
     document.querySelectorAll("[data-view-tab]").forEach((b) => b.addEventListener("click", () => {
       viewTab = b.getAttribute("data-view-tab");
@@ -617,11 +985,25 @@
     hpa = await fetch("../../data/bogo_hpa.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     tx = await fetch("../../data/bogo_tx.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     depmap = await fetch("../../data/bogo_depmap.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    slData = await fetch("../../data/bogo_sl.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    ttdData = await fetch("../../data/bogo_ttd.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    dcData = await fetch("../../data/bogo_drugcomb.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
     bounds = { x0, x1, y0, y1 };
     selectGene("BCL2");
     renderTable();
+    window.bogoJumpTo = (sym, drugKey) => {
+      if (drugKey && full.fc?.[drugKey]) {
+        activeDrug = drugKey;
+        if ($("drug-select")) $("drug-select").value = drugKey;
+      }
+      hubMode = "gene";
+      viewTab = "graph";
+      document.querySelector("[data-view-tab='graph']")?.click();
+      if (sym) selectGene(sym);
+      document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     window.addEventListener("bogo:langchange", () => { if (activeIdx >= 0) renderGene(); });
   });
 })();

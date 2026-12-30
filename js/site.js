@@ -1,17 +1,22 @@
 (() => {
   const LANG_KEY = "harry77j_lang";
 
+  const LANG_ORDER = ["en", "ko", "fr"];
+  const NEXT_LABEL = { en: "한국어", ko: "FR", fr: "EN" };
+
   function applyLang(lang) {
-    const l = lang === "ko" ? "ko" : "en";
+    const l = LANG_ORDER.includes(lang) ? lang : "en";
     document.documentElement.setAttribute("data-lang", l);
     document.documentElement.lang = l;
     localStorage.setItem(LANG_KEY, l);
     document.querySelectorAll("[data-en][data-ko]").forEach((el) => {
-      const val = el.getAttribute(`data-${l}`);
+      const val = el.getAttribute(`data-${l}`) ?? el.getAttribute("data-en");
       if (val !== null) el.innerHTML = val;
     });
     const btn = document.getElementById("lang-toggle");
-    if (btn) btn.textContent = l === "en" ? "한국어" : "EN";
+    if (btn) btn.textContent = NEXT_LABEL[l];
+    const sel = document.getElementById("lang-select");
+    if (sel) sel.value = l;
     window.dispatchEvent(new CustomEvent("bogo:langchange", { detail: l }));
   }
 
@@ -57,7 +62,11 @@
     initFilters();
     initReleaseVersions();
     document.getElementById("lang-toggle")?.addEventListener("click", () => {
-      applyLang(window.getSiteLang() === "en" ? "ko" : "en");
+      const cur = window.getSiteLang();
+      applyLang(LANG_ORDER[(LANG_ORDER.indexOf(cur) + 1) % LANG_ORDER.length]);
+    });
+    document.getElementById("lang-select")?.addEventListener("change", (e) => {
+      applyLang(e.target.value);
     });
   });
 })();

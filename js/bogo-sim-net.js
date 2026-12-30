@@ -17,10 +17,22 @@
   }
 
   const STAGES = [
-    { start: 0, end: 4.5, en: "1. Chemotherapy Profiling — Single-copy ORFeome cells are challenged across 16 anticancer drugs (4 classes); hits satisfy p < 0.05 and |log2FC| ≥ 0.5 (integrated gDNA ORF abundance).", ko: "1. 16종 항암제 반응 프로파일링 — 단일 카피 ORFeome 세포 풀을 4대 기전 16종 항암제로 처리해 통합 ORF gDNA 풍부도 변화(p < 0.05, |log2FC| ≥ 0.5)를 정량화합니다." },
-    { start: 4.5, end: 9.0, en: "2. Co-Response Correlation — Pairwise Pearson correlation across 16-drug profiles links co-responsive ORFs into Core (≥ 7 drugs), Multidrug, and specific tiers.", ko: "2. 약물 반응 상관관계 연결 — 16종 약물 반응 벡터 간 Pearson 상관관계로 공동 반응 유전자들을 연결하고 Core·Multidrug 계층을 분류합니다." },
-    { start: 9.0, end: 13.5, en: "3. Functional Neighborhoods (SAFE) — Enriched biological modules emerge: MVB/endosome, BH3-only apoptosis, TGF-β/SMAD, and cell-to-cell adhesion.", ko: "3. 기능적 모듈 군집화(SAFE) — 글로벌 네트워크에서 엔도좀/MVB, BH3 세포자멸사, TGF-β/SMAD, 세포 접착 모듈이 뚜렷하게 분리됩니다." },
-    { start: 13.5, end: 18.0, en: "4. Rational Combination — BCL2 (+0.56) and Core BCL2L2 / BCL-w (+0.70) confer TAS-102 resistance, nominating TAS-102 + ABT-263 (Bliss 34.6 vs 5.1 normal).", ko: "4. 합리적 병용 전략 — BCL2(+0.56)·Core BCL2L2(+0.70) 과발현이 TAS-102 내성을 유도하므로 ABT-263 병용(Bliss 34.6 vs 정상세포 5.1)을 도출했습니다." },
+    { start: 0, end: 4.5,
+      en: "1. Chemotherapy Profiling — Single-copy ORFeome cells are challenged across 16 anticancer drugs (4 classes); hits satisfy p < 0.05 and |log2FC| ≥ 0.5 (integrated gDNA ORF abundance).",
+      ko: "1. 16종 항암제 반응 프로파일링 — 단일 카피 ORFeome 세포 풀을 4대 기전 16종 항암제로 처리해 통합 ORF gDNA 풍부도 변화(p < 0.05, |log2FC| ≥ 0.5)를 정량화합니다.",
+      fr: "1. Profilage chimiothérapeutique — Les cellules ORFeome à copie unique sont testées sur 16 anticancéreux (4 classes) ; seuils p < 0,05 et |log2FC| ≥ 0,5 (abondance ADNg ORF)." },
+    { start: 4.5, end: 9.0,
+      en: "2. Co-Response Correlation — Pairwise Pearson correlation across 16-drug profiles links co-responsive ORFs into Core (≥ 7 drugs), Multidrug, and specific tiers.",
+      ko: "2. 약물 반응 상관관계 연결 — 16종 약물 반응 벡터 간 Pearson 상관관계로 공동 반응 유전자들을 연결하고 Core·Multidrug 계층을 분류합니다.",
+      fr: "2. Corrélation de co-réponse — La corrélation de Pearson sur les 16 profils relie les ORF co-réactifs en niveaux Core (≥ 7 drogues), Multidrug et spécifiques." },
+    { start: 9.0, end: 13.5,
+      en: "3. Functional Neighborhoods (SAFE) — Enriched biological modules emerge: MVB/endosome, BH3-only apoptosis, TGF-β/SMAD, and cell-to-cell adhesion.",
+      ko: "3. 기능적 모듈 군집화(SAFE) — 글로벌 네트워크에서 엔도좀/MVB, BH3 세포자멸사, TGF-β/SMAD, 세포 접착 모듈이 뚜렷하게 분리됩니다.",
+      fr: "3. Modules fonctionnels (SAFE) — Des modules biologiques émergent : MVB/endosome, apoptose BH3-only, TGF-β/SMAD et adhésion cellulaire." },
+    { start: 13.5, end: 18.0,
+      en: "4. Rational Combination — BCL2 (+0.56) and Core BCL2L2 / BCL-w (+0.70) confer TAS-102 resistance, nominating TAS-102 + ABT-263 (Bliss 34.6 vs 5.1 normal).",
+      ko: "4. 합리적 병용 전략 — BCL2(+0.56)·Core BCL2L2(+0.70) 과발현이 TAS-102 내성을 유도하므로 ABT-263 병용(Bliss 34.6 vs 정상세포 5.1)을 도출했습니다.",
+      fr: "4. Combinaison rationnelle — BCL2 (+0,56) et BCL2L2 / BCL-w (+0,70) confèrent une résistance au TAS-102, suggérant TAS-102 + ABT-263 (Bliss 34,6 vs 5,1 sain)." },
   ];
 
   const rand = seeded(42);
