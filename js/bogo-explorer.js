@@ -27,15 +27,15 @@
     cy = window.cytoscape({
       container: $("cy-network"),
       wheelSensitivity: 0.22,
-      minZoom: 0.45,
+      minZoom: 0.12,
       maxZoom: 2.6,
       style: [
-        { selector: "node", style: { label: "data(label)", "font-family": "JetBrains Mono, monospace", "font-size": 10.5, "font-weight": 600, color: "#0f172a", "text-valign": "bottom", "text-margin-y": 5, "background-color": "data(color)", width: "data(size)", height: "data(size)", "border-width": "data(bw)", "border-color": "data(bc)", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": 2, "text-background-shape": "roundrectangle" } },
-        { selector: "node[kind='drug']", style: { shape: "round-rectangle", width: "label", height: 22, padding: "8px", "text-valign": "center", "text-margin-y": 0, color: "#ffffff", "text-background-opacity": 0, "font-size": 9.2 } },
-        { selector: "node[kind='hub']", style: { "background-color": "#0f172a", "font-size": 13, "font-weight": 800, color: "#ffffff", "text-background-color": "#0f172a", "text-background-opacity": 0.96, "text-background-padding": 3.5, "border-width": 0, "outline-width": 0, "z-index": 30 } },
+        { selector: "node", style: { label: "data(label)", "font-family": "Plus Jakarta Sans, sans-serif", "font-size": 14, "font-weight": 700, color: "#0f172a", "text-valign": "bottom", "text-margin-y": 6, "background-color": "data(color)", width: "data(size)", height: "data(size)", "border-width": "data(bw)", "border-color": "data(bc)", "text-background-color": "#ffffff", "text-background-opacity": 0.94, "text-background-padding": 3, "text-background-shape": "roundrectangle" } },
+        { selector: "node[kind='drug']", style: { shape: "round-rectangle", width: "label", height: 30, padding: "11px", "text-valign": "center", "text-margin-y": 0, color: "#ffffff", "text-background-opacity": 0, "font-size": 13, "font-weight": 700, "z-index": 25 } },
+        { selector: "node[kind='hub']", style: { "background-color": "#0f172a", "font-size": 16, "font-weight": 800, color: "#ffffff", "text-background-color": "#0f172a", "text-background-opacity": 0.96, "text-background-padding": 4.5, "border-width": 0, "outline-width": 0, "z-index": 30 } },
         { selector: "edge", style: { width: "data(w)", "line-color": "data(color)", "curve-style": "bezier", opacity: 0.88 } },
-        { selector: "edge[etype='corr']", style: { "line-style": "dashed", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 11, "font-weight": 700, color: "#0f766e", "text-background-color": "#ffffff", "text-background-opacity": 0.94, "text-background-padding": 2.5, opacity: 0.85 } },
-        { selector: "edge[etype='string']", style: { "line-style": "dotted", "line-color": "data(color)", width: "data(w)", label: "data(rlabel)", "font-family": "JetBrains Mono, monospace", "font-size": 9.5, "font-weight": 600, color: "data(color)", "text-background-color": "#ffffff", "text-background-opacity": 0.94, "text-background-padding": 2, opacity: 0.92 } },
+        { selector: "edge[etype='corr']", style: { "line-style": "dashed", "target-label": "data(rlabel)", "target-text-offset": 50, "font-family": "Plus Jakarta Sans, sans-serif", "font-size": 12, "font-weight": 700, color: "#0f766e", "text-background-color": "#ffffff", "text-background-opacity": 0.96, "text-background-padding": 2.5, opacity: 0.88 } },
+        { selector: "edge[etype='string']", style: { "line-style": "dotted", "line-color": "data(color)", width: "data(w)", label: "data(rlabel)", "font-family": "Plus Jakarta Sans, sans-serif", "font-size": 11.5, "font-weight": 600, color: "data(color)", "text-background-color": "#ffffff", "text-background-opacity": 0.96, "text-background-padding": 2.5, opacity: 0.92 } },
         { selector: "node[kind='string']", style: { "border-style": "dashed", "border-color": "#7c3aed", "border-width": 2, "background-color": "#ede9fe", color: "#5b21b6" } },
       ],
     });
@@ -144,6 +144,21 @@
     return els;
   }
 
+  function applyAdaptiveFonts() {
+    if (!cy) return;
+    const z = Math.max(0.45, Math.min(1.5, cy.zoom()));
+    const dens = cy.nodes().length > 16 ? 0.72 : 1;
+    const s = (1 / z) * dens;
+    cy.style()
+      .selector("node").style({ "font-size": Number((13 * s).toFixed(1)), "text-margin-y": Number((6 * s).toFixed(1)), "text-background-padding": Number((2.5 * s).toFixed(1)) })
+      .selector("node[kind='drug']").style({ "font-size": Number((12 * s).toFixed(1)), width: "label", height: Math.round(22 * s), padding: `${Math.round(5 * s)}px`, "text-valign": "center", "text-margin-y": Math.round(-1 * s), "corner-radius": Math.round(5 * s) })
+      .selector("node[kind='hub']").style({ width: Math.round(54 * s), height: Math.round(54 * s), "font-size": Number((14.5 * s).toFixed(1)), "text-margin-y": Number((5 * s).toFixed(1)), "text-background-padding": Number((3.5 * s).toFixed(1)) })
+      .selector("edge[etype='corr']").style({ "font-size": Number((11 * s).toFixed(1)), "target-text-offset": Math.round(42 * s), "text-background-padding": Number((2 * s).toFixed(1)) })
+      .selector("edge[etype='string']").style({ "font-size": Number((10.5 * s).toFixed(1)), "text-background-padding": Number((2 * s).toFixed(1)) })
+      .update();
+    cy.fit(undefined, 42);
+  }
+
   function renderGraph() {
     if (!full) return;
     if (viewTab === "map") { drawGlobalMap(); return; }
@@ -154,13 +169,15 @@
     cy.elements().remove();
     cy.add(els);
     const centerId = hubMode === "drug" ? `d_${activeDrug}` : `g_${activeIdx}`;
+    const hasDrugs = cy.nodes("[kind='drug']").length > 0;
     const layoutOpts = layoutMode === "cose"
       ? { name: "cose", animate: false, padding: 38, nodeRepulsion: 7500, idealEdgeLength: 92 }
       : layoutMode === "circle"
         ? { name: "circle", animate: false, padding: 40 }
-        : { name: "concentric", padding: 44, animate: false, minNodeSpacing: 28, concentric: (n) => (n.id() === centerId || n.data("kind") === "hub" ? 3 : n.data("kind") === "drug" ? 2 : 1), levelWidth: () => 1 };
+        : { name: "concentric", padding: 34, animate: false, minNodeSpacing: hasDrugs ? 26 : 56, concentric: (n) => (n.id() === centerId || n.data("kind") === "hub" ? 3 : n.data("kind") === "drug" ? 2 : 1), levelWidth: () => 1 };
     cy.layout(layoutOpts).run();
-    cy.fit(undefined, 40);
+    cy.fit(undefined, 32);
+    applyAdaptiveFonts();
     const sub = $("net-subtitle");
     if (sub) {
       sub.textContent = isMulti
@@ -196,8 +213,18 @@
       }
     }
     if (added > 0) {
-      cy.layout({ name: "cose", animate: false, padding: 38, nodeRepulsion: 7500, idealEdgeLength: 88 }).run();
-      cy.fit(undefined, 36);
+      const centerId = hubMode === "drug" ? `d_${activeDrug}` : `g_${activeIdx}`;
+      const hop1 = new Set((full.corr[activeIdx] || []).slice(0, 8).map(([pi]) => `g_${pi}`));
+      cy.layout({
+        name: "concentric",
+        animate: false,
+        padding: 40,
+        minNodeSpacing: 34,
+        concentric: (n) => (n.id() === centerId || n.data("kind") === "hub" ? 4 : n.data("kind") === "drug" ? 3 : hop1.has(n.id()) ? 2 : 1),
+        levelWidth: () => 1,
+      }).run();
+      cy.fit(undefined, 42);
+      applyAdaptiveFonts();
       const sub = $("net-subtitle");
       if (sub) sub.textContent = `${full.symbol[activeIdx]} Expanded (+1-Hop BisoGenet · ${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
     }
@@ -284,11 +311,12 @@
         name: "concentric",
         padding: 44,
         animate: false,
-        minNodeSpacing: 28,
+        minNodeSpacing: 34,
         concentric: (n) => (n.id() === `g_${idx}` ? 3 : n.data("kind") === "drug" ? 2 : 1),
         levelWidth: () => 1,
       }).run();
-      cy.fit(undefined, 40);
+      cy.fit(undefined, 42);
+      applyAdaptiveFonts();
     }
     if (sub) sub.textContent = `${sym} Interaction Subnetwork + ${added} STRING PPI (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
   }
@@ -336,10 +364,60 @@
         <div class="mini-track"><div class="mini-mid"></div><div class="mini-fill" style="left:${left.toFixed(1)}%;width:${pct.toFixed(1)}%;background:${sig ? (v >= 0 ? "#c81e51" : "#1d6fb8") : "#94a3b8"};opacity:${sig ? 0.95 : 0.4};"></div></div>
         <span class="mono ${sig ? (v >= 0 ? "pos" : "neg") : ""}" style="text-align:right;">${f === null ? "—" : (v >= 0 ? "+" : "") + fmt(v, 2)}${sig ? "*" : ""}</span></div>`;
     }).join("");
-    const partners = (full.corr[activeIdx] || []).slice(0, 6);
-    const nbr = partners.length ? `<div style="margin-top:0.6rem;padding-top:0.55rem;border-top:1px solid var(--line);font-size:0.75rem;"><span style="color:var(--muted)">Co-responsive ORFs: </span>` +
-      partners.map(([ni, r]) => `<button class="sim-tab" style="padding:0.12rem 0.42rem;margin:2px;" data-nbr="${ni}">${full.symbol[ni]} <span style="opacity:0.65">${r.toFixed(2)}</span></button>`).join("") + `</div>` : "";
+    const getCoResp70 = (idx) => {
+      if (!full?.drugs?.length || !full?.symbol?.length) return [];
+      const drugs = full.drugs, nD = drugs.length, nG = full.symbol.length;
+      if (!full._zVecs) {
+        const z = new Float32Array(nG * nD);
+        for (let i = 0; i < nG; i++) {
+          let sum = 0;
+          const off = i * nD;
+          for (let d = 0; d < nD; d++) {
+            const v = full.fc[drugs[d]][i];
+            const x = v == null || Number.isNaN(v) ? 0 : v;
+            z[off + d] = x;
+            sum += x;
+          }
+          const mean = sum / nD;
+          let norm = 0;
+          for (let d = 0; d < nD; d++) {
+            const dv = z[off + d] - mean;
+            z[off + d] = dv;
+            norm += dv * dv;
+          }
+          const inv = norm > 0 ? 1 / Math.sqrt(norm) : 0;
+          for (let d = 0; d < nD; d++) z[off + d] *= inv;
+        }
+        full._zVecs = z;
+      }
+      const z = full._zVecs, qOff = idx * nD, out = [];
+      for (let j = 0; j < nG; j++) {
+        if (j === idx) continue;
+        const jOff = j * nD;
+        let dot = 0;
+        for (let d = 0; d < nD; d++) dot += z[qOff + d] * z[jOff + d];
+        if (dot >= 0.70) out.push([j, dot]);
+      }
+      out.sort((a, b) => b[1] - a[1]);
+      return out;
+    };
     const lang = window.getSiteLang ? window.getSiteLang() : "en";
+    const allPartners = getCoResp70(activeIdx);
+    const tierOpts = [...new Set(allPartners.map(([ni]) => full.type[ni] || "Peripheral"))].sort();
+    const nbr = allPartners.length ? `<details id="coresp-panel" style="margin:0.65rem 0 0;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `공동 반응 ORF (r ≥ 0.70 · ${allPartners.length}개)` : lang === "fr" ? `ORF co-réactifs (r ≥ 0,70 · ${allPartners.length})` : `Co-responsive ORFs (r ≥ 0.70 · ${allPartners.length})`}</summary>
+      <div style="margin-top:0.36rem;">
+        <div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.3rem;">
+          <input id="coresp-filter" class="input" style="flex:1;min-width:90px;padding:0.16rem 0.42rem;font-size:0.7rem;" placeholder="Filter gene…" />
+          <select id="coresp-tier" class="select" style="padding:0.15rem 0.35rem;font-size:0.68rem;">
+            <option value="">All Tiers</option>
+            ${tierOpts.map((t) => `<option value="${t}">${t}</option>`).join("")}
+          </select>
+          <span id="coresp-count" class="mono" style="font-size:0.66rem;color:var(--muted);"></span>
+        </div>
+        <div id="coresp-table-wrap" style="max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </details>` : "";
     const hp = hpa?.[String(oid)];
     const ensg = hp && typeof hp[7] === "string" ? hp[7] : "";
     const geneInfoRow = `<div style="display:flex;align-items:flex-start;gap:0.4rem;">
@@ -432,30 +510,36 @@
     </details>` : "";
     const txRow = (() => {
       const rec = tx?.[sym];
-      const cellItems = rec && rec[0] ? rec[0] : null; // [hela, hct116, miapaca2, a549, mcf7, k562]
+      const cellItems = rec && rec[0] ? rec[0] : null;
       const cSpec = rec && rec[1] ? rec[1] : "";
       if (!cellItems && !cSpec) return "";
-      const labels = [
-        ["HeLa", "cervical"],
-        ["HCT 116", "CRC"],
-        ["MIA PaCa-2", "PDAC"],
-        ["A-549", "lung"],
-        ["MCF-7", "breast"],
-      ];
-      const maxVal = cellItems ? Math.max(10, ...cellItems.slice(0, 5).filter((v) => v != null)) : 10;
-      const barsHtml = cellItems ? labels.map(([name, tag], i) => {
+      const labels = Array.isArray(tx?._lines) && tx._lines.length
+        ? tx._lines
+        : [
+            ["HeLa", "cervical"],
+            ["HCT 116", "CRC"],
+            ["MIA PaCa-2", "PDAC"],
+            ["A-549", "lung"],
+            ["MCF-7", "breast"],
+          ];
+      const maxVal = cellItems ? Math.max(10, ...cellItems.filter((v) => v != null)) : 10;
+      const renderBar = ([name, tag], i) => {
         const val = cellItems[i];
         const w = val == null ? 0 : Math.min(100, (Math.log10(val + 1) / Math.log10(maxVal + 1)) * 100);
         const hi = i < 3;
-        return `<div style="display:grid;grid-template-columns:108px 1fr 48px;align-items:center;gap:6px;font-size:0.71rem;margin:2px 0;">
+        return `<div style="display:grid;grid-template-columns:116px 1fr 48px;align-items:center;gap:6px;font-size:0.71rem;margin:2px 0;">
           <span><strong style="${hi ? "color:var(--ink);" : "color:var(--ink-soft);"}">${name}</strong> <span style="color:var(--muted);font-size:0.64rem;">${tag}</span></span>
           <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${w.toFixed(1)}%;background:${hi ? "#475569" : "#94a3b8"};border-radius:3px;"></div></div>
-          <span class="mono" style="text-align:right;color:var(--ink-soft);">${val == null ? "—" : val.toFixed(1)}</span>
+          <span class="mono" style="text-align:right;color:var(--ink-soft);">${val == null ? "—" : Number(val).toFixed(1)}</span>
         </div>`;
-      }).join("") : "";
+      };
+      const coreBars = cellItems ? labels.slice(0, 3).map((lb, i) => renderBar(lb, i)).join("") : "";
+      const extraBars = cellItems && labels.length > 3 ? labels.slice(3).map((lb, i) => renderBar(lb, i + 3)).join("") : "";
+      const moreCount = Math.max(0, labels.length - 3);
       return `<details style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
         <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "HPA 기본 mRNA (nTPM)" : "HPA Baseline mRNA (nTPM)"}${cSpec ? ` <span style="font-weight:400;font-size:0.68rem;color:var(--muted);white-space:nowrap;">· ${cSpec}</span>` : ""}</summary>
-        <div style="margin-top:0.38rem;">${barsHtml}</div>
+        <div style="margin-top:0.38rem;">${coreBars}</div>
+        ${extraBars ? `<details style="margin-top:0.28rem;"><summary style="cursor:pointer;font-size:0.68rem;color:var(--accent);font-weight:600;">${lang === "ko" ? `+${moreCount}개 세포주 더 보기` : `+${moreCount} more cell lines`}</summary><div style="margin-top:0.24rem;padding-top:0.24rem;border-top:1px dashed var(--line);">${extraBars}</div></details>` : ""}
       </details>`;
     })();
     const depmapRow = (() => {
@@ -490,19 +574,32 @@
     const slEntries = slData?.genes?.[sym.toUpperCase()] || [];
     const slTypeLabels = slData?.types || { SL: "Synthetic Lethality", SDL: "Synthetic Dosage Lethality", DL: "Dosage Lethality", SGD: "Synthetic Growth Defect", SR: "Synthetic Rescue", SDR: "Synthetic Dosage Rescue" };
     const slSrcLabels = slData?.sources || { BG: "BioGRID 5.0.264", SL3: "SynLethDB 3.0", "BG+SL3": "BioGRID + SynLethDB" };
-    const slChipsHtml = slEntries.length ? `<div style="margin-top:0.42rem;padding-top:0.38rem;border-top:1px solid var(--line);">
+    const slUniqueSrcs = [...new Set(slEntries.map((e) => e[3]).filter(Boolean))];
+    const slUniqueTypes = [...new Set(slEntries.map((e) => e[1]).filter(Boolean))].sort();
+    const slDesc = lang === "ko"
+      ? { SL: "합성 치사 (동시 LOF)", SDL: "합성 용량 치사 (과발현+LOF)", DL: "용량 치사 (과발현 독성)", SGD: "합성 성장 저하", SR: "합성 구제 (결함 완화)", SDR: "합성 용량 구제 (과발현 완화)" }
+      : lang === "fr"
+        ? { SL: "Létalité synthétique", SDL: "Létalité synthétique par dosage", DL: "Létalité par dosage", SGD: "Défaut de croissance synthétique", SR: "Sauvetage synthétique", SDR: "Sauvetage synthétique par dosage" }
+        : { SL: "Synthetic Lethality", SDL: "Synthetic Dosage Lethality", DL: "Dosage Lethality", SGD: "Synthetic Growth Defect", SR: "Synthetic Rescue", SDR: "Synthetic Dosage Rescue" };
+    const slChipsHtml = slEntries.length ? `<div style="margin-top:0.5rem;padding-top:0.42rem;border-top:1px solid var(--line);">
       <div style="font-size:0.68rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? `합성 치사 / 유전 상호작용 (${slEntries.length})` : lang === "fr" ? `Létalité synthétique (${slEntries.length})` : `Synthetic Lethality / Genetic (${slEntries.length})`}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:0.26rem;">${slEntries.map(([partner, code, pmid, src]) => {
-        const isSl = code === "SL" || code === "SDL" || code === "DL";
-        const isBoth = src === "BG+SL3";
-        const title = `${partner} · ${slTypeLabels[code] || code}${src ? " · " + (slSrcLabels[src] || src) : ""}${pmid ? " · PMID " + pmid : ""}`;
-        const href = pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : "";
-        const style = `padding:0.12rem 0.44rem;font-size:0.68rem;text-decoration:none;${isSl ? "border-color:#c81e51;color:#c81e51;" : ""}${isBoth ? "font-weight:700;border-width:1.5px;" : ""}`;
-        return href
-          ? `<a href="${href}" target="_blank" rel="noopener" class="badge mono" title="${title}" style="${style}">${partner}</a>`
-          : `<span class="badge mono" title="${title}" style="${style}">${partner}</span>`;
-      }).join("")}</div>
-      <div style="font-size:0.64rem;color:var(--muted);margin-top:0.26rem;">${lang === "ko" ? "빨강 = SL/SDL/DL · 굵게 = BioGRID + SynLethDB 교차확인 · 마우스 오버 시 상세 출처/PMID" : lang === "fr" ? "Rouge = SL/SDL/DL · Gras = BioGRID + SynLethDB · Survoler pour détails/PMID" : "Crimson = SL/SDL/DL · Bold = BioGRID + SynLethDB · Hover for type, source & PMID"}</div>
+      <div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
+        <input id="sl-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자 / 유형 / 출처 / PMID 검색…" : "Filter gene / type / source / PMID…"}" />
+        <select id="sl-src" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
+          <option value="">All DBs</option>
+          ${slUniqueSrcs.map((s) => `<option value="${s}">${s === "BG+SL3" ? "BioGRID + SL3" : (s === "BG" ? "BioGRID" : (s === "SL3" ? "SynLethDB" : s))}</option>`).join("")}
+        </select>
+      </div>
+      <div style="display:flex;gap:0.55rem;align-items:center;margin-bottom:0.32rem;flex-wrap:wrap;font-size:0.68rem;">
+        <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="sl-lethal" type="checkbox" /> SL/SDL/DL</label>
+        <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="sl-pmid" type="checkbox" /> PMID</label>
+        ${slUniqueTypes.length > 1 ? `<select id="sl-type" class="select" style="padding:0.12rem 0.25rem;font-size:0.65rem;max-width:96px;">
+          <option value="">All Types</option>
+          ${slUniqueTypes.map((t) => `<option value="${t}" title="${slDesc[t] || slTypeLabels[t] || t}">${t} (${slDesc[t] || slTypeLabels[t] || t})</option>`).join("")}
+        </select>` : ""}
+        <span id="sl-count" class="mono" style="margin-left:auto;font-size:0.66rem;color:var(--muted);"></span>
+      </div>
+      <div id="sl-table-wrap" style="max-height:190px;overflow-y:auto;"></div>
     </div>` : "";
     const partnersPanel = `<details id="partners-panel" style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
       <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "Co-expression & 합성 치사" : lang === "fr" ? "Co-expression & Létalité synthétique" : "Co-expression & Synthetic Lethality"}</summary>
@@ -545,7 +642,43 @@
     el.innerHTML = `<div style="margin-bottom:0.25rem;">
       <div><strong style="font-size:1.12rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
     </div>${extLinks}${hpaRow}${primaryLabel}${bars}${nbr}`;
-    el.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(b.getAttribute("data-nbr"), 10)); }));
+    if (allPartners.length) {
+      const drawCoresp = () => {
+        const q = (el.querySelector("#coresp-filter")?.value || "").trim().toLowerCase();
+        const tf = el.querySelector("#coresp-tier")?.value || "";
+        const filt = allPartners.filter(([ni]) => {
+          const symN = full.symbol[ni] || "";
+          const tN = full.type[ni] || "Peripheral";
+          if (tf && tN !== tf) return false;
+          if (q && !symN.toLowerCase().includes(q) && !tN.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const cEl = el.querySelector("#coresp-count");
+        if (cEl) cEl.textContent = `${filt.length}/${allPartners.length}`;
+        const tw = el.querySelector("#coresp-table-wrap");
+        if (!tw) return;
+        tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.7rem;">
+          <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+            <th style="padding:3px 5px;">ORF</th>
+            <th style="padding:3px 5px;text-align:right;">Pearson r</th>
+            <th style="padding:3px 5px;">Tier</th>
+          </tr></thead>
+          <tbody>${filt.map(([ni, r]) => {
+            const symN = full.symbol[ni];
+            const tN = full.type[ni] || "Peripheral";
+            const col = TIER_COLS[tN] || "#2563eb";
+            return `<tr style="border-bottom:1px solid #eef2f6;">
+              <td style="padding:3px 5px;"><button type="button" data-nbr="${ni}" style="border:0;background:none;padding:0;font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(15,23,42,0.22);">${symN}</button></td>
+              <td class="mono" style="padding:3px 5px;text-align:right;color:#0f766e;font-weight:600;">${r.toFixed(2)}</td>
+              <td style="padding:3px 5px;"><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.66rem;color:var(--ink-soft);"><i style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;"></i>${tN}</span></td>
+            </tr>`;
+          }).join("")}</tbody></table>`;
+        tw.querySelectorAll("[data-nbr]").forEach((b) => b.addEventListener("click", () => { hubMode = "gene"; selectGeneByIdx(parseInt(b.getAttribute("data-nbr"), 10)); }));
+      };
+      el.querySelector("#coresp-filter")?.addEventListener("input", drawCoresp);
+      el.querySelector("#coresp-tier")?.addEventListener("change", drawCoresp);
+      drawCoresp();
+    }
     if (dcKeys.length) {
       const drawDc = () => {
         const dk = el.querySelector("#dc-drug-select")?.value || dcDefault;
@@ -560,6 +693,71 @@
       el.querySelector("#dc-drug-select")?.addEventListener("change", drawDc);
       drawDc();
     }
+    if (slEntries.length) {
+      const drawSl = () => {
+        const q = (el.querySelector("#sl-filter")?.value || "").trim().toLowerCase();
+        const srcF = el.querySelector("#sl-src")?.value || "";
+        const typeF = el.querySelector("#sl-type")?.value || "";
+        const lethalOnly = !!el.querySelector("#sl-lethal")?.checked;
+        const pmidOnly = !!el.querySelector("#sl-pmid")?.checked;
+        const filt = slEntries.filter(([partner, code, pmid, src]) => {
+          const isSl = code === "SL" || code === "SDL" || code === "DL";
+          if (srcF && src !== srcF) return false;
+          if (typeF && code !== typeF) return false;
+          if (lethalOnly && !isSl) return false;
+          if (pmidOnly && !pmid) return false;
+          if (!q) return true;
+          const srcText = src === "BG+SL3" ? "biogrid + sl3 synlethdb" : (src === "BG" ? "biogrid" : (src === "SL3" ? "synlethdb sl3" : (src || "").toLowerCase()));
+          const typeTitle = (slTypeLabels[code] || "").toLowerCase();
+          return (partner || "").toLowerCase().includes(q)
+            || (code || "").toLowerCase().includes(q)
+            || typeTitle.includes(q)
+            || srcText.includes(q)
+            || (pmid || "").toString().toLowerCase().includes(q);
+        });
+        const cEl = el.querySelector("#sl-count");
+        if (cEl) cEl.textContent = `${filt.length}/${slEntries.length}`;
+        const tw = el.querySelector("#sl-table-wrap");
+        if (!tw) return;
+        if (!filt.length) {
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 합성 치사 항목이 없습니다." : "No matching genetic interaction records."}</div>`;
+          return;
+        }
+        const shown = filt.slice(0, 300);
+        const truncNote = filt.length > 300
+          ? `<div style="padding:0.28rem 0.48rem;font-size:0.65rem;color:var(--muted);border-top:1px solid #eef2f6;">${lang === "ko" ? `상위 300건 표시 중 (전체 ${filt.length}건) — 검색/필터로 좁혀보세요.` : `Showing first 300 of ${filt.length} — use filters above to narrow.`}</div>`
+          : "";
+        tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.69rem;">
+          <thead><tr style="position:sticky;top:0;background:var(--surface-soft);border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+            <th style="padding:3px 4px;">Gene</th>
+            <th style="padding:3px 4px;">Type</th>
+            <th style="padding:3px 4px;">Source</th>
+            <th style="padding:3px 4px;text-align:right;">Ref</th>
+          </tr></thead>
+          <tbody>${shown.map(([partner, code, pmid, src]) => {
+            const isSl = code === "SL" || code === "SDL" || code === "DL";
+            const isBoth = src === "BG+SL3";
+            const typeTitle = slTypeLabels[code] || code;
+            const srcText = src === "BG+SL3" ? "BioGRID + SL3" : (src === "BG" ? "BioGRID" : (src === "SL3" ? "SynLethDB" : (src || "—")));
+            const refHtml = pmid
+              ? `<a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/" target="_blank" rel="noopener" class="pub-link" style="font-size:0.61rem;padding:0.06rem 0.28rem;white-space:nowrap;">PMID ${pmid} ↗</a>`
+              : "—";
+            return `<tr style="border-bottom:1px solid #eef2f6;">
+              <td class="mono" style="padding:3px 4px;font-weight:${isBoth ? "700" : "600"};color:var(--ink);">${partner}</td>
+              <td style="padding:3px 4px;" title="${typeTitle}"><span style="color:${isSl ? "#c81e51" : "var(--ink-soft)"};font-weight:${isSl ? "600" : "400"};">${code}</span></td>
+              <td style="padding:3px 4px;font-size:0.64rem;color:${isBoth ? "var(--ink)" : "var(--muted)"};font-weight:${isBoth ? "600" : "400"};">${srcText}</td>
+              <td style="padding:3px 4px;text-align:right;">${refHtml}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>${truncNote}`;
+      };
+      el.querySelector("#sl-filter")?.addEventListener("input", drawSl);
+      el.querySelector("#sl-src")?.addEventListener("change", drawSl);
+      el.querySelector("#sl-type")?.addEventListener("change", drawSl);
+      el.querySelector("#sl-lethal")?.addEventListener("change", drawSl);
+      el.querySelector("#sl-pmid")?.addEventListener("change", drawSl);
+      drawSl();
+    }
     el.querySelector("#partners-panel")?.addEventListener("toggle", async (ev) => {
       if (!ev.currentTarget.open) return;
       const body = el.querySelector("#coexpr-body");
@@ -568,7 +766,7 @@
       if (!partners) {
         body.textContent = lang === "ko" ? `STRING v12에서 ${sym} 공동 발현 조회 중…` : `Querying STRING v12 co-expression for ${sym}…`;
         try {
-          const url = `https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(sym)}&species=9606&required_score=400&limit=20`;
+          const url = `https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(sym)}&species=9606&required_score=400&limit=100`;
           const res = await fetch(url);
           partners = res.ok ? await res.json() : [];
         } catch { partners = []; }
@@ -577,16 +775,64 @@
       const symUp = sym.toUpperCase();
       const coex = partners
         .filter((p) => (p.ascore || 0) > 0.05)
-        .sort((a, b) => (b.ascore || 0) - (a.ascore || 0))
-        .slice(0, 8);
+        .sort((a, b) => (b.ascore || 0) - (a.ascore || 0));
       if (!coex.length) {
         body.textContent = lang === "ko" ? "상위 공동 발현 파트너가 없습니다." : "No strong STRING co-expression partners found.";
         return;
       }
-      body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:0.28rem;">${coex.map((p) => {
-        const other = (p.preferredName_A || "").toUpperCase() === symUp ? p.preferredName_B : p.preferredName_A;
-        return `<span class="badge mono" style="padding:0.12rem 0.42rem;font-size:0.68rem;">${other} <span style="color:var(--muted);">${(p.ascore || 0).toFixed(2)}</span></span>`;
-      }).join("")}</div>`;
+      body.innerHTML = `<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
+          <input id="coexpr-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자명 검색…" : "Filter gene…"}" />
+          <select id="coexpr-min" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
+            <option value="0.05">All (&gt; 0.05)</option>
+            <option value="0.1">Co-expr ≥ 0.1</option>
+            <option value="0.2">Co-expr ≥ 0.2</option>
+            <option value="0.4">Co-expr ≥ 0.4</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:0.55rem;align-items:center;margin-bottom:0.32rem;flex-wrap:wrap;font-size:0.68rem;">
+          <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="coexpr-overall" type="checkbox" /> Overall ≥ 0.7</label>
+          <span id="coexpr-count" class="mono" style="margin-left:auto;font-size:0.66rem;color:var(--muted);"></span>
+        </div>
+        <div id="coexpr-table-wrap" style="max-height:190px;overflow-y:auto;"></div>`;
+      const drawCoex = () => {
+        const q = (body.querySelector("#coexpr-filter")?.value || "").trim().toLowerCase();
+        const minC = parseFloat(body.querySelector("#coexpr-min")?.value || "0.05");
+        const hiOverall = !!body.querySelector("#coexpr-overall")?.checked;
+        const filt = coex.filter((p) => {
+          const other = ((p.preferredName_A || "").toUpperCase() === symUp ? p.preferredName_B : p.preferredName_A) || "";
+          if ((p.ascore || 0) < minC) return false;
+          if (hiOverall && (p.score || 0) < 0.7) return false;
+          if (q && !other.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const cEl = body.querySelector("#coexpr-count");
+        if (cEl) cEl.textContent = `${filt.length}/${coex.length}`;
+        const tw = body.querySelector("#coexpr-table-wrap");
+        if (!tw) return;
+        if (!filt.length) {
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 공동 발현 파트너가 없습니다." : "No matching co-expression partners."}</div>`;
+          return;
+        }
+        tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.69rem;">
+          <thead><tr style="position:sticky;top:0;background:var(--surface-soft);border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+            <th style="padding:3px 4px;">Gene</th>
+            <th style="padding:3px 4px;text-align:right;">Co-expr</th>
+            <th style="padding:3px 4px;text-align:right;">Overall</th>
+          </tr></thead>
+          <tbody>${filt.map((p) => {
+            const other = (p.preferredName_A || "").toUpperCase() === symUp ? p.preferredName_B : p.preferredName_A;
+            return `<tr style="border-bottom:1px solid #eef2f6;">
+              <td class="mono" style="padding:3px 4px;font-weight:600;color:var(--ink);">${other}</td>
+              <td class="mono" style="padding:3px 4px;text-align:right;color:#0f766e;font-weight:600;">${(p.ascore || 0).toFixed(2)}</td>
+              <td class="mono" style="padding:3px 4px;text-align:right;color:var(--muted);">${(p.score || 0).toFixed(2)}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`;
+      };
+      body.querySelector("#coexpr-filter")?.addEventListener("input", drawCoex);
+      body.querySelector("#coexpr-min")?.addEventListener("change", drawCoex);
+      body.querySelector("#coexpr-overall")?.addEventListener("change", drawCoex);
+      drawCoex();
     });
     el.querySelector("#drugdb-panel")?.addEventListener("toggle", async (ev) => {
       if (!ev.currentTarget.open) return;
@@ -600,7 +846,7 @@
             const res = await fetch("https://dgidb.org/api/graphql", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query: `query($names:[String!]!){ genes(names:$names){ nodes{ name interactions{ drug{ name approved } interactionTypes{ type } sources{ sourceDbName } } } } }`, variables: { names: [sym] } }),
+              body: JSON.stringify({ query: `query($names:[String!]!){ genes(names:$names){ nodes{ name interactions{ drug{ name approved } interactionTypes{ type directionality } sources{ sourceDbName } publications{ pmid } } } } }`, variables: { names: [sym] } }),
             });
             const data = res.ok ? await res.json() : null;
             items = data?.data?.genes?.nodes?.[0]?.interactions || [];
@@ -652,7 +898,7 @@
         const { name, ref } = parseDrugRef(rawName);
         const key = (name || "").trim().toUpperCase();
         if (!key) return null;
-        if (!map.has(key)) map.set(key, { name, refs: new Set(), status: "", type: "", approved: false, sources: new Set(), originals: new Set() });
+        if (!map.has(key)) map.set(key, { name, refs: new Set(), status: "", type: "", dir: "", isDirect: false, approved: false, sources: new Set(), originals: new Set() });
         const rec = map.get(key);
         if (ref) rec.refs.add(ref);
         return rec;
@@ -663,13 +909,22 @@
         rec.sources.add("DGIdb");
         if (it.drug?.approved) { rec.approved = true; if (!rec.status) rec.status = "Approved"; }
         const tp = (it.interactionTypes || []).map((x) => x.type).filter(Boolean).join(", ");
-        if (tp && !rec.type) rec.type = tp;
+        const dr = (it.interactionTypes || []).map((x) => x.directionality).filter(Boolean).join(", ");
+        if (tp) {
+          rec.isDirect = true;
+          if (!rec.type) rec.type = tp;
+        }
+        if (dr && !rec.dir) rec.dir = dr;
+        for (const p of (it.publications || [])) {
+          if (p?.pmid) rec.refs.add(`PMID: ${p.pmid}`);
+        }
         for (const s of (it.sources || [])) { if (s.sourceDbName) rec.originals.add(s.sourceDbName); }
       }
       for (const r of otRows) {
         const rec = touch(r.drug?.name);
         if (!rec) continue;
         rec.sources.add("Open Targets");
+        rec.isDirect = true;
         const stg = (r.drug?.maximumClinicalStage || "").replace(/_/g, " ");
         if (stg) {
           if (stg.includes("APPROVAL")) rec.approved = true;
@@ -683,6 +938,7 @@
         const rec = touch(dn);
         if (!rec) continue;
         rec.sources.add("TTD");
+        rec.isDirect = true;
         if (st === "Approved") rec.approved = true;
         if (st && st !== "." && (!rec.status || statusRank(st, st === "Approved") < statusRank(rec.status, rec.approved))) {
           rec.status = st;
@@ -700,21 +956,33 @@
           srcList: [...r.sources],
           origList: [...r.originals],
         };
-      }).sort((a, b) => a.rank - b.rank || b.srcList.length - a.srcList.length || a.name.localeCompare(b.name));
+      }).sort((a, b) => (b.isDirect - a.isDirect) || (a.rank - b.rank) || (b.srcList.length - a.srcList.length) || a.name.localeCompare(b.name));
       if (!merged.length) {
         body.textContent = lang === "ko" ? `통합 DB에 등록된 ${sym} 약물 정보가 없습니다.` : `No drug records found for ${sym} across DGIdb, Open Targets, or TTD.`;
         return;
       }
-      body.innerHTML = `<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;">
-          <input id="drugdb-filter" class="input" style="flex:1;min-width:110px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="Filter drug / status / original / ref…" />
+      const directCount = merged.filter((r) => r.isDirect).length;
+      const litOnlyNote = directCount === 0
+        ? `<div style="margin-bottom:0.32rem;padding:0.26rem 0.48rem;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.67rem;line-height:1.35;">${
+            lang === "ko"
+              ? `주의: 확인된 직접 작용 기전(Direct/MoA) 약물이 없습니다. 아래 ${merged.length}건은 문헌 언급·기전 미상(Unspecified) 항목이므로 PMID를 직접 확인하세요.`
+              : `Note: No curated Direct/MoA target drug found. The ${merged.length} row(s) below are unspecified literature associations — verify via PMID.`
+          }</div>`
+        : "";
+      body.innerHTML = `${litOnlyNote}<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
+          <input id="drugdb-filter" class="input" style="flex:1;min-width:100px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="Filter drug / status / original / ref…" />
           <select id="drugdb-src" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
             <option value="">All DBs</option>
             <option value="DGIdb">DGIdb</option>
             <option value="Open Targets">Open Targets</option>
             <option value="TTD">TTD</option>
           </select>
-          <label style="display:inline-flex;align-items:center;gap:3px;font-size:0.68rem;color:var(--ink-soft);cursor:pointer;"><input id="drugdb-approved" type="checkbox" /> Approved</label>
-          <span id="drugdb-count" class="mono" style="font-size:0.66rem;color:var(--muted);"></span>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;font-size:0.68rem;">
+          <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="drugdb-approved" type="checkbox" /> Approved</label>
+          <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="drugdb-direct" type="checkbox" /> Direct/MoA</label>
+          <label style="display:inline-flex;align-items:center;gap:3px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;"><input id="drugdb-unspec" type="checkbox" /> Unspecified</label>
+          <span id="drugdb-count" class="mono" style="margin-left:auto;font-size:0.66rem;color:var(--muted);"></span>
         </div>
         <div id="drugdb-table-wrap" style="max-height:220px;overflow-y:auto;"></div>`;
       const fmtRef = (ref) => {
@@ -726,7 +994,13 @@
         const q = (body.querySelector("#drugdb-filter")?.value || "").trim().toLowerCase();
         const srcF = body.querySelector("#drugdb-src")?.value || "";
         const appOnly = !!body.querySelector("#drugdb-approved")?.checked;
+        const dirChk = !!body.querySelector("#drugdb-direct")?.checked;
+        const unsChk = !!body.querySelector("#drugdb-unspec")?.checked;
         const filt = merged.filter((r) => {
+          if (dirChk !== unsChk) {
+            if (dirChk && !r.isDirect) return false;
+            if (unsChk && r.isDirect) return false;
+          }
           if (srcF && !r.sources.has(srcF)) return false;
           if (appOnly && !r.approved) return false;
           if (!q) return true;
@@ -741,6 +1015,10 @@
         if (cEl) cEl.textContent = `${filt.length}/${merged.length}`;
         const tw = body.querySelector("#drugdb-table-wrap");
         if (!tw) return;
+        if (!filt.length) {
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 약물 정보가 없습니다." : "No matching drug records."}</div>`;
+          return;
+        }
         const hasRef = filt.slice(0, 100).some((r) => r.refList.length > 0);
         tw.innerHTML = `<div style="overflow-x:auto;"><table style="width:100%;min-width:${hasRef ? "420px" : "0"};table-layout:fixed;border-collapse:collapse;font-size:0.68rem;">
           <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
@@ -752,11 +1030,14 @@
           </tr></thead>
           <tbody>${filt.slice(0, 100).map((r) => {
             const stCol = r.approved ? "#0f766e" : (r.rank <= 5 ? "#1d4ed8" : "#475569");
+            const evidBadge = r.isDirect
+              ? `<span style="display:inline-block;margin-top:2px;padding:0 4px;border-radius:3px;font-size:0.59rem;font-weight:600;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;" title="Curated direct mechanism / clinical target">Direct/MoA</span>`
+              : `<span style="display:inline-block;margin-top:2px;padding:0 4px;border-radius:3px;font-size:0.59rem;font-weight:600;background:#fffbeb;color:#b45309;border:1px solid #fde68a;" title="No explicit MoA — may be indirect or literature co-mention">Unspecified</span>`;
             const origText = r.origList.slice(0, 3).join(", ") + (r.origList.length > 3 ? ` +${r.origList.length - 3}` : "");
             const refHtml = r.refList.length ? r.refList.map(fmtRef).join("<br>") : "—";
             return `<tr style="border-bottom:1px solid #eef2f6;vertical-align:top;">
               <td style="padding:4px 5px;font-weight:600;white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.3;">${r.name}</td>
-              <td style="padding:4px 5px;white-space:normal;word-break:break-word;line-height:1.3;"><span style="color:${stCol};">${r.status}</span>${r.type ? `<div style="color:var(--muted);font-size:0.62rem;">${r.type}</div>` : ""}</td>
+              <td style="padding:4px 5px;white-space:normal;word-break:break-word;line-height:1.3;"><span style="color:${stCol};">${r.status}</span>${r.type ? `<div style="color:var(--muted);font-size:0.62rem;">${r.type}${r.dir ? ` · ${r.dir}` : ""}</div>` : ""}${evidBadge}</td>
               <td style="padding:4px 5px;color:var(--ink-soft);white-space:normal;word-break:break-word;line-height:1.3;">${r.srcList.join(" · ")}</td>
               <td style="padding:4px 5px;color:var(--muted);white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.3;" title="${r.origList.join(", ")}">${origText || "—"}</td>
               ${hasRef ? `<td style="padding:4px 5px;color:var(--muted);white-space:normal;word-break:break-word;font-size:0.63rem;line-height:1.3;">${refHtml}</td>` : ""}
@@ -766,6 +1047,8 @@
       body.querySelector("#drugdb-filter")?.addEventListener("input", drawMerged);
       body.querySelector("#drugdb-src")?.addEventListener("change", drawMerged);
       body.querySelector("#drugdb-approved")?.addEventListener("change", drawMerged);
+      body.querySelector("#drugdb-direct")?.addEventListener("change", drawMerged);
+      body.querySelector("#drugdb-unspec")?.addEventListener("change", drawMerged);
       drawMerged();
     });
   }
@@ -892,6 +1175,264 @@
       a.click();
       track("export_cytoscape", { target: base, mode: hubMode });
     });
+    const triggerBlobDownload = async (blob, filename, fmt) => {
+      if (typeof window.showSaveFilePicker === "function") {
+        const typesMap = {
+          png: [{ description: "PNG Image", accept: { "image/png": [".png"] } }],
+          svg: [{ description: "SVG Vector Image", accept: { "image/svg+xml": [".svg"] } }],
+          tiff: [{ description: "TIFF Image", accept: { "image/tiff": [".tiff", ".tif"] } }],
+        };
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: typesMap[fmt] || [],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return true;
+        } catch (err) {
+          if (err && err.name === "AbortError") return false;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return true;
+    };
+    const canvasToTiffBlob = (canvas, dpi = 300) => {
+      const w = canvas.width, h = canvas.height;
+      const rgba = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+      const rgbLen = w * h * 3;
+      const ifdOffset = 8;
+      const numEntries = 11;
+      const ifdSize = 2 + numEntries * 12 + 4;
+      const bpsOffset = ifdOffset + ifdSize;
+      const xResOffset = bpsOffset + 6;
+      const yResOffset = xResOffset + 8;
+      const dataOffset = yResOffset + 8;
+      const buf = new ArrayBuffer(dataOffset + rgbLen);
+      const view = new DataView(buf);
+      view.setUint16(0, 0x4949, true);
+      view.setUint16(2, 42, true);
+      view.setUint32(4, ifdOffset, true);
+      let off = ifdOffset;
+      view.setUint16(off, numEntries, true); off += 2;
+      const tag = (id, type, count, val) => {
+        view.setUint16(off, id, true);
+        view.setUint16(off + 2, type, true);
+        view.setUint32(off + 4, count, true);
+        view.setUint32(off + 8, val, true);
+        off += 12;
+      };
+      tag(256, 4, 1, w);
+      tag(257, 4, 1, h);
+      tag(258, 3, 3, bpsOffset);
+      tag(259, 3, 1, 1);
+      tag(262, 3, 1, 2);
+      tag(273, 4, 1, dataOffset);
+      tag(277, 3, 1, 3);
+      tag(278, 4, 1, h);
+      tag(279, 4, 1, rgbLen);
+      tag(282, 5, 1, xResOffset);
+      tag(283, 5, 1, yResOffset);
+      view.setUint32(off, 0, true);
+      view.setUint16(bpsOffset, 8, true);
+      view.setUint16(bpsOffset + 2, 8, true);
+      view.setUint16(bpsOffset + 4, 8, true);
+      view.setUint32(xResOffset, dpi, true); view.setUint32(xResOffset + 4, 1, true);
+      view.setUint32(yResOffset, dpi, true); view.setUint32(yResOffset + 4, 1, true);
+      const out = new Uint8Array(buf, dataOffset);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+        out[j] = rgba[i]; out[j + 1] = rgba[i + 1]; out[j + 2] = rgba[i + 2];
+      }
+      return new Blob([buf], { type: "image/tiff" });
+    };
+    const buildNetworkSvg = () => {
+      const bb = cy.elements().boundingBox({ includeLabels: true });
+      const pad = 28;
+      const x0 = bb.x1 - pad, y0 = bb.y1 - pad;
+      const vw = Math.max(100, bb.w + pad * 2), vh = Math.max(100, bb.h + pad * 2);
+      const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const parts = [
+        `<?xml version="1.0" encoding="UTF-8"?>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" width="${Math.round(vw)}" height="${Math.round(vh)}" style="background:#ffffff;font-family:'Plus Jakarta Sans',Arial,sans-serif;">`,
+      ];
+      cy.edges().forEach((e) => {
+        const s = e.source().position(), t = e.target().position();
+        const et = e.data("etype");
+        const col = e.style("line-color") || e.data("color") || "#94a3b8";
+        const w = parseFloat(e.style("width")) || e.data("w") || 1.5;
+        const op = e.style("opacity") || 0.88;
+        const dash = et === "corr" ? ` stroke-dasharray="6,4"` : (et === "string" ? ` stroke-dasharray="2,4"` : "");
+        parts.push(`<line x1="${s.x.toFixed(1)}" y1="${s.y.toFixed(1)}" x2="${t.x.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-opacity="${op}"${dash}/>`);
+        const rl = e.data("rlabel");
+        if (rl) {
+          const dx = t.x - s.x, dy = t.y - s.y, len = Math.hypot(dx, dy) || 1;
+          const off = et === "corr" ? (parseFloat(e.style("target-text-offset")) || 48) : len / 2;
+          const lx = t.x - (dx / len) * Math.min(off, len * 0.65);
+          const ly = t.y - (dy / len) * Math.min(off, len * 0.65);
+          const fs = parseFloat(e.style("font-size")) || 12;
+          const tw = rl.length * fs * 0.6 + 6, th = fs + 5;
+          parts.push(`<rect x="${(lx - tw / 2).toFixed(1)}" y="${(ly - th / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="3" fill="#ffffff" fill-opacity="0.95"/>`);
+          parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + fs * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="${col}">${esc(rl)}</text>`);
+        }
+      });
+      cy.nodes().forEach((n) => {
+        const p = n.position(), k = n.data("kind"), lbl = n.data("label") || "";
+        const col = n.style("background-color") || n.data("color") || "#64748b";
+        const nw = parseFloat(n.style("width")) || n.data("size") || 22;
+        const nh = parseFloat(n.style("height")) || n.data("size") || 22;
+        const fs = parseFloat(n.style("font-size")) || 13;
+        const bw = parseFloat(n.style("border-width")) || 0;
+        const bc = n.style("border-color") || "#0f172a";
+        if (k === "drug") {
+          const pw = Math.max(nw, lbl.length * fs * 0.62 + 22);
+          const ph = Math.max(nh, fs + 14);
+          parts.push(`<rect x="${(p.x - pw / 2).toFixed(1)}" y="${(p.y - ph / 2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="6" fill="${col}"${bw ? ` stroke="${bc}" stroke-width="${bw}"` : ""}/>`);
+          parts.push(`<text x="${p.x.toFixed(1)}" y="${(p.y + fs * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#ffffff">${esc(lbl)}</text>`);
+        } else {
+          const r = nw / 2;
+          parts.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}"${bw ? ` stroke="${bc}" stroke-width="${bw}"` : ""}/>`);
+          const ly = p.y + r + fs * 0.95 + 5;
+          const tw = lbl.length * fs * 0.66 + 8, th = fs + 6;
+          if (k === "hub") {
+            parts.push(`<rect x="${(p.x - tw / 2).toFixed(1)}" y="${(ly - fs * 0.85 - 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="4" fill="#0f172a"/>`);
+            parts.push(`<text x="${p.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="800" fill="#ffffff">${esc(lbl)}</text>`);
+          } else {
+            parts.push(`<rect x="${(p.x - tw / 2).toFixed(1)}" y="${(ly - fs * 0.85 - 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="3" fill="#ffffff" fill-opacity="0.92"/>`);
+            parts.push(`<text x="${p.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#0f172a">${esc(lbl)}</text>`);
+          }
+        }
+      });
+      parts.push(`</svg>`);
+      return new Blob([parts.join("\n")], { type: "image/svg+xml;charset=utf-8" });
+    };
+    const openExportModal = () => {
+      const lang = document.documentElement.getAttribute("data-lang") || "en";
+      const base = hubMode === "multi" && multiIdxs.length >= 2
+        ? multiIdxs.map((i) => full.symbol[i]).join("_")
+        : (hubMode === "drug" ? activeDrug : (full?.symbol?.[activeIdx] || "network"));
+      const defaultName = `gof_atlas_${viewTab === "map" ? "global_map" : base}`;
+      const existing = document.getElementById("export-img-modal");
+      if (existing) existing.remove();
+      const backdrop = document.createElement("div");
+      backdrop.id = "export-img-modal";
+      backdrop.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.42);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1rem;";
+      backdrop.innerHTML = `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;width:100%;max-width:360px;padding:1.1rem 1.2rem;box-shadow:0 18px 48px rgba(15,23,42,0.2);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+          <strong style="font-size:0.95rem;color:var(--ink);">${lang === "ko" ? "네트워크 이미지 내보내기" : lang === "fr" ? "Exporter l’image du réseau" : "Export Network Image"}</strong>
+          <button id="exp-close" type="button" style="border:0;background:none;font-size:1.1rem;cursor:pointer;color:var(--muted);padding:0 4px;">×</button>
+        </div>
+        <div style="display:grid;gap:0.72rem;font-size:0.8rem;">
+          <div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 형식" : "Format"}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.35rem;">
+              <button type="button" class="exp-fmt-btn sim-tab active" data-fmt="png" style="justify-content:center;padding:0.32rem 0;">PNG</button>
+              <button type="button" class="exp-fmt-btn sim-tab" data-fmt="svg" style="justify-content:center;padding:0.32rem 0;">SVG</button>
+              <button type="button" class="exp-fmt-btn sim-tab" data-fmt="tiff" style="justify-content:center;padding:0.32rem 0;">TIFF</button>
+            </div>
+          </div>
+          <div id="exp-dpi-row">
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "해상도 (DPI)" : "Resolution (DPI)"}</div>
+            <select id="exp-dpi" class="select" style="width:100%;padding:0.32rem 0.5rem;font-size:0.8rem;">
+              <option value="150">150 DPI</option>
+              <option value="300" selected>300 DPI</option>
+              <option value="600">600 DPI</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 이름" : "File name"}</div>
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              <input id="exp-name" class="input" style="flex:1;padding:0.32rem 0.5rem;font-size:0.8rem;" value="${defaultName}" />
+              <span id="exp-ext" class="mono" style="font-size:0.76rem;color:var(--muted);">.png</span>
+            </div>
+          </div>
+          <div style="font-size:0.68rem;color:var(--muted);line-height:1.35;">${
+            typeof window.showSaveFilePicker === "function"
+              ? (lang === "ko" ? "저장 버튼 클릭 시 저장 위치 선택 창이 열립니다." : "Clicking Save opens your OS folder picker.")
+              : (lang === "ko" ? "현재 브라우저에서는 기본 다운로드 폴더로 저장됩니다." : "Saved to your browser's default download folder.")
+          }</div>
+          <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.2rem;">
+            <button id="exp-cancel" type="button" class="btn btn-sm">${lang === "ko" ? "취소" : "Cancel"}</button>
+            <button id="exp-save" type="button" class="btn btn-primary btn-sm">${lang === "ko" ? "저장…" : "Save…"}</button>
+          </div>
+        </div>
+      </div>`;
+      document.body.appendChild(backdrop);
+
+      let selFmt = "png";
+      const close = () => backdrop.remove();
+      backdrop.querySelector("#exp-close")?.addEventListener("click", close);
+      backdrop.querySelector("#exp-cancel")?.addEventListener("click", close);
+      backdrop.addEventListener("click", (ev) => { if (ev.target === backdrop) close(); });
+
+      const dpiRow = backdrop.querySelector("#exp-dpi-row");
+      const extEl = backdrop.querySelector("#exp-ext");
+      backdrop.querySelectorAll(".exp-fmt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          backdrop.querySelectorAll(".exp-fmt-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selFmt = btn.dataset.fmt || "png";
+          if (extEl) extEl.textContent = `.${selFmt}`;
+          if (dpiRow) dpiRow.style.opacity = selFmt === "svg" ? "0.45" : "1";
+          const dpiSel = backdrop.querySelector("#exp-dpi");
+          if (dpiSel) dpiSel.disabled = selFmt === "svg";
+        });
+      });
+
+      backdrop.querySelector("#exp-save")?.addEventListener("click", async () => {
+        const dpi = parseInt(backdrop.querySelector("#exp-dpi")?.value || "300", 10);
+        const scale = Math.max(1, Math.min(6, Math.round(dpi / 100)));
+        const rawName = (backdrop.querySelector("#exp-name")?.value || defaultName).trim().replace(/\.(png|svg|tiff?)$/i, "");
+        const fname = `${rawName || defaultName}.${selFmt}`;
+        let blob = null;
+        if (viewTab === "map") {
+          const cv = $("global-map");
+          if (!cv) return close();
+          if (selFmt === "png") {
+            blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+          } else if (selFmt === "tiff") {
+            blob = canvasToTiffBlob(cv, dpi);
+          } else if (selFmt === "svg") {
+            const url = cv.toDataURL("image/png");
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cv.width}" height="${cv.height}" viewBox="0 0 ${cv.width} ${cv.height}"><image href="${url}" width="${cv.width}" height="${cv.height}"/></svg>`;
+            blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+          }
+        } else {
+          if (!cy) return close();
+          if (selFmt === "png") {
+            blob = cy.png({ output: "blob", full: true, scale, bg: "#ffffff" });
+          } else if (selFmt === "svg") {
+            blob = buildNetworkSvg();
+          } else if (selFmt === "tiff") {
+            const uri = cy.png({ output: "base64uri", full: true, scale, bg: "#ffffff" });
+            blob = await new Promise((res) => {
+              const img = new Image();
+              img.onload = () => {
+                const cv = document.createElement("canvas");
+                cv.width = img.width; cv.height = img.height;
+                const ctx = cv.getContext("2d");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, cv.width, cv.height);
+                ctx.drawImage(img, 0, 0);
+                res(canvasToTiffBlob(cv, dpi));
+              };
+              img.src = uri;
+            });
+          }
+        }
+        if (blob) {
+          const saved = await triggerBlobDownload(blob, fname, selFmt);
+          if (saved) track("export_image", { format: selFmt, dpi, target: base, view: viewTab });
+        }
+        close();
+      });
+    };
+    $("export-img-btn")?.addEventListener("click", openExportModal);
     $("export-sif")?.addEventListener("click", () => {
       if (!cy) return;
       const lines = ["Source\tInteraction\tTarget\tWeight", ...cy.edges().map((e) => `${cy.getElementById(e.data("source")).data("label")}\t${e.data("etype")}\t${cy.getElementById(e.data("target")).data("label")}\t${e.data("rlabel") || e.data("w").toFixed(2)}`)];
@@ -983,9 +1524,9 @@
     renderSynergyAndEndo();
     full = await fetch("../../data/bogo_atlas_full.json").then((r) => r.json());
     hpa = await fetch("../../data/bogo_hpa.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    tx = await fetch("../../data/bogo_tx.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    tx = await fetch("../../data/bogo_tx.json?v=20261230hpa11").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     depmap = await fetch("../../data/bogo_depmap.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    slData = await fetch("../../data/bogo_sl.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    slData = await fetch("../../data/bogo_sl.json?v=20261230sl_all").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     ttdData = await fetch("../../data/bogo_ttd.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     dcData = await fetch("../../data/bogo_drugcomb.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

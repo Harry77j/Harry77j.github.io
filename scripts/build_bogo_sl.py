@@ -112,7 +112,7 @@ def main():
         items = sorted(
             pmap.items(),
             key=lambda kv: (PRIO.get(kv[1][0], 9), -len(kv[1][2]), kv[0]),
-        )[:20]
+        )
         arr = []
         for partner, (code, pmid, srcs) in items:
             if len(srcs) > 1:
