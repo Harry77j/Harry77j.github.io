@@ -638,6 +638,154 @@
         ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
       </div>` : ""}
     </div>` : ""}${detailTable}${txRow}${depmapRow}${partnersPanel}${drugDbLinksRow}${drugDbPanel}${dcPanel}`;
+    const distCardHtml = (() => {
+      const vec = full.fc[activeDrug];
+      const val = vec?.[activeIdx];
+      if (!vec || val === null || val === undefined || !Number.isFinite(val)) return "";
+      const minV = -2.2, maxV = 2.2, NB = 44;
+      const bins = new Array(NB).fill(0);
+      let nTotal = 0, nGreater = 0, nLess = 0;
+      for (let i = 0; i < vec.length; i++) {
+        const v = vec[i];
+        if (v === null || v === undefined || !Number.isFinite(v)) continue;
+        nTotal++;
+        if (v > val) nGreater++;
+        else if (v < val) nLess++;
+        const bi = Math.max(0, Math.min(NB - 1, Math.floor(((v - minV) / (maxV - minV)) * NB)));
+        bins[bi]++;
+      }
+      if (!nTotal) return "";
+      const maxBin = Math.max(...bins, 1);
+      const rank = val >= 0 ? nGreater + 1 : nLess + 1;
+      const pct = ((rank / nTotal) * 100);
+      const pctStr = pct < 1 ? pct.toFixed(2) : pct.toFixed(1);
+      const rankLabel = val >= 0
+        ? (lang === "ko" ? `상위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Top ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`)
+        : (lang === "ko" ? `하위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Bottom ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`);
+      const DW = 560, DH = 148, PL = 18, PR = 18, PT = 26, PB = 28;
+      const iw = DW - PL - PR, ih = DH - PT - PB;
+      const bw = iw / NB;
+      const geneBin = Math.max(0, Math.min(NB - 1, Math.floor(((val - minV) / (maxV - minV)) * NB)));
+      const gx = PL + Math.max(0, Math.min(1, (val - minV) / (maxV - minV))) * iw;
+      const zx = PL + ((0 - minV) / (maxV - minV)) * iw;
+      const sig = isHit(val, full.mp[activeDrug]?.[activeIdx]);
+      const gCol = sig ? (val > 0 ? "#c81e51" : "#1d6fb8") : "#0f766e";
+      const barsSvg = bins.map((c, i) => {
+        const bh = Math.max(c ? 2 : 0, (c / maxBin) * ih);
+        const x = (PL + i * bw + 0.6).toFixed(1);
+        const y = (PT + ih - bh).toFixed(1);
+        const fill = i === geneBin ? gCol : (i >= NB / 2 ? "#f1c2cf" : "#c5daf0");
+        return `<rect x="${x}" y="${y}" width="${Math.max(1.2, bw - 1.2).toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" rx="1"/>`;
+      }).join("");
+      const anchor = gx > DW * 0.78 ? "end" : (gx < DW * 0.22 ? "start" : "middle");
+      const lx = gx > DW * 0.78 ? gx - 4 : (gx < DW * 0.22 ? gx + 4 : gx);
+      return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.35rem;flex-wrap:wrap;">
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `전체 ORF 분포 내 위치 · ${activeDrug}` : `Screen Distribution · ${activeDrug}`}</strong>
+          <span class="mono" style="font-weight:600;color:${gCol};font-size:0.8rem;">${rankLabel}</span>
+        </div>
+        <svg viewBox="0 0 ${DW} ${DH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
+          ${barsSvg}
+          <line x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${PT + ih}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2.5"/>
+          <line x1="${gx.toFixed(1)}" y1="${PT - 5}" x2="${gx.toFixed(1)}" y2="${PT + ih}" stroke="${gCol}" stroke-width="2.4"/>
+          <circle cx="${gx.toFixed(1)}" cy="${(PT - 5).toFixed(1)}" r="4.2" fill="${gCol}"/>
+          <text x="${lx.toFixed(1)}" y="14" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="${gCol}">${sym} ${val >= 0 ? "+" : ""}${val.toFixed(2)}${sig ? "*" : ""}</text>
+          <line x1="${PL}" y1="${PT + ih}" x2="${PL + iw}" y2="${PT + ih}" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="${PL}" y="${DH - 6}" text-anchor="start" font-size="11.2" fill="#64748b">−2.0</text>
+          <text x="${zx.toFixed(1)}" y="${DH - 6}" text-anchor="middle" font-size="11.2" fill="#475569">0</text>
+          <text x="${PL + iw}" y="${DH - 6}" text-anchor="end" font-size="11.2" fill="#64748b">+2.0 (log2FC)</text>
+        </svg>
+      </div>`;
+    })();
+    const corespOverlayCardHtml = (() => {
+      const drugs = full.drugs || [];
+      if (!drugs.length || !allPartners.length) return "";
+      const peers = allPartners.slice(0, 5);
+      const shortDrug = (dk) => dk.replace("6-mercaptopurine", "6-MP").replace("Mitomycin-C", "MMC").replace("Carboplatin", "Carbo").replace("Doxorubicin", "Doxo").replace("Irinotecan", "Irino").replace("Paclitaxel", "Pacli").replace("Vinblastine", "Vinbl").replace("Carmustine", "BCNU").replace("Etoposide", "Etopo").replace("Cisplatin", "Cispl");
+      let maxAbs = 1.0;
+      [activeIdx, ...peers.map(([gi]) => gi)].forEach((gi) => {
+        drugs.forEach((dk) => {
+          const v = full.fc[dk]?.[gi];
+          if (v !== null && v !== undefined && Number.isFinite(v)) maxAbs = Math.max(maxAbs, Math.abs(v));
+        });
+      });
+      maxAbs = Math.min(2.6, Math.ceil(maxAbs * 2) / 2);
+      const LW = 560, LH = 200, PL = 40, PR = 16, PT = 14, PB = 48;
+      const iw = LW - PL - PR, ih = LH - PT - PB;
+      const stepX = drugs.length > 1 ? iw / (drugs.length - 1) : iw;
+      const sx = (i) => PL + i * stepX;
+      const sy = (v) => PT + ((maxAbs - Math.max(-maxAbs, Math.min(maxAbs, v))) / (2 * maxAbs)) * ih;
+      const mkPath = (gi) => {
+        let d = "";
+        let started = false;
+        drugs.forEach((dk, i) => {
+          const v = full.fc[dk]?.[gi];
+          if (v === null || v === undefined || !Number.isFinite(v)) { started = false; return; }
+          d += `${started ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)} `;
+          started = true;
+        });
+        return d.trim();
+      };
+      const actIdxDrug = drugs.indexOf(activeDrug);
+      const actBand = actIdxDrug >= 0
+        ? `<rect x="${(sx(actIdxDrug) - 10).toFixed(1)}" y="${PT}" width="20" height="${ih}" rx="4" fill="#0f766e" fill-opacity="0.07"/>`
+        : "";
+      const yTicks = [-maxAbs, 0, maxAbs].map((v) => {
+        const yy = sy(v).toFixed(1);
+        const lbl = v === 0 ? "0" : (v > 0 ? `+${v.toFixed(1)}` : `−${Math.abs(v).toFixed(1)}`);
+        return `<line x1="${PL}" y1="${yy}" x2="${PL + iw}" y2="${yy}" stroke="${v === 0 ? "#94a3b8" : "#e2e8f0"}" stroke-width="${v === 0 ? "1" : "0.8"}" stroke-dasharray="${v === 0 ? "3,2.5" : "none"}"/>
+          <text x="${PL - 6}" y="${(parseFloat(yy) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${lbl}</text>`;
+      }).join("");
+      const peerPaths = peers.map(([gi, rv]) => {
+        const gSym = full.symbol[gi];
+        const path = mkPath(gi);
+        return path ? `<path d="${path}" fill="none" stroke="#94a3b8" stroke-opacity="0.52" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><title>${gSym} (r=${rv.toFixed(2)})</title></path>` : "";
+      }).join("");
+      const mainPath = mkPath(activeIdx);
+      const mainDots = drugs.map((dk, i) => {
+        const v = full.fc[dk]?.[activeIdx];
+        if (v === null || v === undefined || !Number.isFinite(v)) return "";
+        const p = full.mp[dk]?.[activeIdx];
+        const sig = isHit(v, p);
+        const isAct = dk === activeDrug;
+        const col = isAct ? "#0f766e" : (sig ? (v > 0 ? "#c81e51" : "#1d6fb8") : "#475569");
+        const r = isAct ? "5.2" : (sig ? "4.6" : "3.6");
+        const tip = `${sym} · ${dk}: ${v >= 0 ? "+" : ""}${v.toFixed(2)}${sig ? "*" : ""}${p != null ? ` (p=${p.toFixed(3)})` : ""}`;
+        return `<circle cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="1.4"><title>${tip}</title></circle>`;
+      }).join("");
+      const xLabels = drugs.map((dk, i) => {
+        const xx = sx(i).toFixed(1);
+        const yy = (PT + ih + 14).toFixed(1);
+        const isAct = dk === activeDrug;
+        return `<text x="${xx}" y="${yy}" text-anchor="end" transform="rotate(-38 ${xx} ${yy})" font-size="10.2" font-weight="${isAct ? "700" : "500"}" fill="${isAct ? "#0f766e" : "#475569"}">${shortDrug(dk)}</text>`;
+      }).join("");
+      return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.25rem;flex-wrap:wrap;">
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `Co-response 프로파일 오버레이 · ${sym}` : `Co-response Profile Overlay · ${sym}`}</strong>
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.72rem;color:var(--muted);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:2.5px;background:#0f172a;display:inline-block;border-radius:1px;"></i>${sym}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:1.8px;background:#94a3b8;display:inline-block;border-radius:1px;"></i>${lang === "ko" ? `상위 ${peers.length}개 ORF` : `Top ${peers.length} ORFs`}</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 ${LW} ${LH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
+          ${actBand}${yTicks}${peerPaths}
+          ${mainPath ? `<path d="${mainPath}" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+          ${mainDots}${xLabels}
+        </svg>
+      </div>`;
+    })();
+    const plotsHost = $("explorer-plots-row");
+    if (plotsHost) {
+      const cards = [distCardHtml, corespOverlayCardHtml].filter(Boolean);
+      if (cards.length) {
+        plotsHost.innerHTML = cards.join("");
+        plotsHost.style.display = "grid";
+        plotsHost.style.gridTemplateColumns = "1fr";
+      } else {
+        plotsHost.innerHTML = "";
+        plotsHost.style.display = "none";
+      }
+    }
     const primaryLabel = `<div class="mono" style="font-size:0.67rem;font-weight:600;color:var(--ink-soft);letter-spacing:0.02em;margin:0.15rem 0 0.28rem;">${lang === "ko" ? "GOF 스크린 · 16종 항암제 반응 (log2FC)" : "GOF Screen · 16-Drug Response (log2FC)"}</div>`;
     el.innerHTML = `<div style="margin-bottom:0.25rem;">
       <div><strong style="font-size:1.12rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
