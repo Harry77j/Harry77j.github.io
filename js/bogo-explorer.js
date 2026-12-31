@@ -639,61 +639,80 @@
       </div>` : ""}
     </div>` : ""}${detailTable}${txRow}${depmapRow}${partnersPanel}${drugDbLinksRow}${drugDbPanel}${dcPanel}`;
     const distCardHtml = (() => {
-      const vec = full.fc[activeDrug];
-      const val = vec?.[activeIdx];
-      if (!vec || val === null || val === undefined || !Number.isFinite(val)) return "";
-      const minV = -2.2, maxV = 2.2, NB = 44;
+      const fcVec = full.fc[activeDrug];
+      const mpVec = full.mp[activeDrug];
+      const gFc = fcVec?.[activeIdx];
+      const gMp = mpVec?.[activeIdx];
+      if (!fcVec || !mpVec || gFc === null || gFc === undefined || gMp === null || gMp === undefined || !Number.isFinite(gFc) || !Number.isFinite(gMp)) return "";
+      const thr = 1.301; // -log10(0.05)
+      const val = (gFc >= 0 ? 1 : -1) * gMp;
+      const gP = Math.pow(10, -gMp);
+      const pStr = gP < 0.001 ? gP.toExponential(1) : gP.toFixed(3);
+      const minV = -4.2, maxV = 4.2, NB = 48;
       const bins = new Array(NB).fill(0);
       let nTotal = 0, nGreater = 0, nLess = 0;
-      for (let i = 0; i < vec.length; i++) {
-        const v = vec[i];
-        if (v === null || v === undefined || !Number.isFinite(v)) continue;
+      for (let i = 0; i < fcVec.length; i++) {
+        const fv = fcVec[i], mv = mpVec[i];
+        if (fv === null || fv === undefined || mv === null || mv === undefined || !Number.isFinite(fv) || !Number.isFinite(mv)) continue;
+        const sv = (fv >= 0 ? 1 : -1) * mv;
         nTotal++;
-        if (v > val) nGreater++;
-        else if (v < val) nLess++;
-        const bi = Math.max(0, Math.min(NB - 1, Math.floor(((v - minV) / (maxV - minV)) * NB)));
+        if (sv > val) nGreater++;
+        else if (sv < val) nLess++;
+        const bi = Math.max(0, Math.min(NB - 1, Math.floor(((sv - minV) / (maxV - minV)) * NB)));
         bins[bi]++;
       }
       if (!nTotal) return "";
       const maxBin = Math.max(...bins, 1);
       const rank = val >= 0 ? nGreater + 1 : nLess + 1;
-      const pct = ((rank / nTotal) * 100);
+      const pct = (rank / nTotal) * 100;
       const pctStr = pct < 1 ? pct.toFixed(2) : pct.toFixed(1);
       const rankLabel = val >= 0
         ? (lang === "ko" ? `상위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Top ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`)
         : (lang === "ko" ? `하위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Bottom ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`);
-      const DW = 560, DH = 148, PL = 18, PR = 18, PT = 26, PB = 28;
+      const DW = 560, DH = 154, PL = 18, PR = 18, PT = 20, PB = 30;
       const iw = DW - PL - PR, ih = DH - PT - PB;
       const bw = iw / NB;
+      const xOf = (v) => PL + Math.max(0, Math.min(1, (v - minV) / (maxV - minV))) * iw;
+      const gx = xOf(val);
+      const zx = xOf(0);
+      const txPos = xOf(thr), txNeg = xOf(-thr);
+      const sig = gMp >= thr;
+      const gCol = sig ? (val >= 0 ? "#c81e51" : "#1d6fb8") : "#0f766e";
       const geneBin = Math.max(0, Math.min(NB - 1, Math.floor(((val - minV) / (maxV - minV)) * NB)));
-      const gx = PL + Math.max(0, Math.min(1, (val - minV) / (maxV - minV))) * iw;
-      const zx = PL + ((0 - minV) / (maxV - minV)) * iw;
-      const sig = isHit(val, full.mp[activeDrug]?.[activeIdx]);
-      const gCol = sig ? (val > 0 ? "#c81e51" : "#1d6fb8") : "#0f766e";
       const barsSvg = bins.map((c, i) => {
-        const bh = Math.max(c ? 2 : 0, (c / maxBin) * ih);
-        const x = (PL + i * bw + 0.6).toFixed(1);
+        const binMid = minV + ((i + 0.5) / NB) * (maxV - minV);
+        const bh = Math.max(c ? 1.8 : 0, (c / maxBin) * ih);
+        const x = (PL + i * bw + 0.5).toFixed(1);
         const y = (PT + ih - bh).toFixed(1);
-        const fill = i === geneBin ? gCol : (i >= NB / 2 ? "#f1c2cf" : "#c5daf0");
-        return `<rect x="${x}" y="${y}" width="${Math.max(1.2, bw - 1.2).toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" rx="1"/>`;
+        const fill = i === geneBin ? gCol : (binMid >= thr ? "#e11d48" : (binMid <= -thr ? "#2563eb" : "#e2e8f0"));
+        const op = i === geneBin ? "1" : (Math.abs(binMid) >= thr ? "0.78" : "0.95");
+        return `<rect x="${x}" y="${y}" width="${Math.max(1.2, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" fill-opacity="${op}" rx="1"/>`;
       }).join("");
-      const anchor = gx > DW * 0.78 ? "end" : (gx < DW * 0.22 ? "start" : "middle");
-      const lx = gx > DW * 0.78 ? gx - 4 : (gx < DW * 0.22 ? gx + 4 : gx);
+      const fcTxt = `${gFc >= 0 ? "+" : ""}${gFc.toFixed(2)}`;
+      const vTxt = `${val >= 0 ? "+" : ""}${val.toFixed(2)}`;
+      const putRight = gx < DW * 0.80;
+      const anchor = putRight ? "start" : "end";
+      const lx = putRight ? gx + 9 : gx - 9;
       return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.35rem;flex-wrap:wrap;">
-          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `전체 ORF 분포 내 위치 · ${activeDrug}` : `Screen Distribution · ${activeDrug}`}</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.3rem;flex-wrap:wrap;">
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `유의성 분포 (Signed −log10 p) · ${activeDrug}` : `Signed −log10(p) Distribution · ${activeDrug}`}</strong>
           <span class="mono" style="font-weight:600;color:${gCol};font-size:0.8rem;">${rankLabel}</span>
         </div>
         <svg viewBox="0 0 ${DW} ${DH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
           ${barsSvg}
-          <line x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${PT + ih}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2.5"/>
-          <line x1="${gx.toFixed(1)}" y1="${PT - 5}" x2="${gx.toFixed(1)}" y2="${PT + ih}" stroke="${gCol}" stroke-width="2.4"/>
-          <circle cx="${gx.toFixed(1)}" cy="${(PT - 5).toFixed(1)}" r="4.2" fill="${gCol}"/>
-          <text x="${lx.toFixed(1)}" y="14" text-anchor="${anchor}" font-size="12.5" font-weight="700" fill="${gCol}">${sym} ${val >= 0 ? "+" : ""}${val.toFixed(2)}${sig ? "*" : ""}</text>
+          <line x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${PT + ih}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2.5"/>
+          <line x1="${txPos.toFixed(1)}" y1="${PT}" x2="${txPos.toFixed(1)}" y2="${PT + ih}" stroke="#c81e51" stroke-width="1" stroke-dasharray="2.5,2" stroke-opacity="0.7"/>
+          <line x1="${txNeg.toFixed(1)}" y1="${PT}" x2="${txNeg.toFixed(1)}" y2="${PT + ih}" stroke="#1d6fb8" stroke-width="1" stroke-dasharray="2.5,2" stroke-opacity="0.7"/>
+          <line x1="${gx.toFixed(1)}" y1="${PT - 2}" x2="${gx.toFixed(1)}" y2="${PT + ih}" stroke="${gCol}" stroke-width="2.4"/>
+          <circle cx="${gx.toFixed(1)}" cy="${(PT - 2).toFixed(1)}" r="4.3" fill="${gCol}"/>
+          <text x="${lx.toFixed(1)}" y="${(PT + 10).toFixed(1)}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="${gCol}">${sym} ${vTxt}</text>
+          <text x="${lx.toFixed(1)}" y="${(PT + 26).toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="500" fill="#475569">p=${pStr} · FC ${fcTxt}</text>
           <line x1="${PL}" y1="${PT + ih}" x2="${PL + iw}" y2="${PT + ih}" stroke="#cbd5e1" stroke-width="1"/>
-          <text x="${PL}" y="${DH - 6}" text-anchor="start" font-size="11.2" fill="#64748b">−2.0</text>
-          <text x="${zx.toFixed(1)}" y="${DH - 6}" text-anchor="middle" font-size="11.2" fill="#475569">0</text>
-          <text x="${PL + iw}" y="${DH - 6}" text-anchor="end" font-size="11.2" fill="#64748b">+2.0 (log2FC)</text>
+          <text x="${PL}" y="${DH - 6}" text-anchor="start" font-size="12" fill="#64748b">−4.0</text>
+          <text x="${txNeg.toFixed(1)}" y="${DH - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">−1.3</text>
+          <text x="${zx.toFixed(1)}" y="${DH - 6}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">0</text>
+          <text x="${txPos.toFixed(1)}" y="${DH - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#c81e51">+1.3</text>
+          <text x="${PL + iw}" y="${DH - 6}" text-anchor="end" font-size="11.5" fill="#64748b">+4.0 (sign × −log10 p)</text>
         </svg>
       </div>`;
     })();
@@ -701,26 +720,54 @@
       const drugs = full.drugs || [];
       if (!drugs.length || !allPartners.length) return "";
       const peers = allPartners.slice(0, 5);
+      const peerIdxs = peers.map(([gi]) => gi);
       const shortDrug = (dk) => dk.replace("6-mercaptopurine", "6-MP").replace("Mitomycin-C", "MMC").replace("Carboplatin", "Carbo").replace("Doxorubicin", "Doxo").replace("Irinotecan", "Irino").replace("Paclitaxel", "Pacli").replace("Vinblastine", "Vinbl").replace("Carmustine", "BCNU").replace("Etoposide", "Etopo").replace("Cisplatin", "Cispl");
-      let maxAbs = 1.0;
-      [activeIdx, ...peers.map(([gi]) => gi)].forEach((gi) => {
-        drugs.forEach((dk) => {
-          const v = full.fc[dk]?.[gi];
-          if (v !== null && v !== undefined && Number.isFinite(v)) maxAbs = Math.max(maxAbs, Math.abs(v));
-        });
+      // Z-score each gene across its 16 drugs so outliers don't squash the vertical scale
+      const zRow = (gi) => {
+        const vals = drugs.map((dk) => full.fc[dk]?.[gi]).map((v) => (v !== null && v !== undefined && Number.isFinite(v) ? v : null));
+        const ok = vals.filter((v) => v !== null);
+        if (!ok.length) return vals;
+        const m = ok.reduce((a, b) => a + b, 0) / ok.length;
+        const sd = Math.sqrt(ok.reduce((a, b) => a + (b - m) * (b - m), 0) / ok.length) || 1;
+        return vals.map((v) => (v === null ? null : (v - m) / sd));
+      };
+      const qZ = zRow(activeIdx);
+      const pZs = peerIdxs.map((gi) => zRow(gi));
+      const bandMin = [], bandMax = [], bandMean = [];
+      let rawMin = -1.2, rawMax = 1.2;
+      drugs.forEach((_, ci) => {
+        if (qZ[ci] !== null) { if (qZ[ci] < rawMin) rawMin = qZ[ci]; if (qZ[ci] > rawMax) rawMax = qZ[ci]; }
+        const pvs = pZs.map((r) => r[ci]).filter((v) => v !== null);
+        if (pvs.length) {
+          const mn = Math.min(...pvs), mx = Math.max(...pvs), avg = pvs.reduce((a, b) => a + b, 0) / pvs.length;
+          bandMin.push(mn); bandMax.push(mx); bandMean.push(avg);
+          if (mn < rawMin) rawMin = mn;
+          if (mx > rawMax) rawMax = mx;
+        } else {
+          bandMin.push(null); bandMax.push(null); bandMean.push(null);
+        }
       });
-      maxAbs = Math.min(2.6, Math.ceil(maxAbs * 2) / 2);
-      const LW = 560, LH = 200, PL = 40, PR = 16, PT = 14, PB = 48;
+      const yMin = Math.floor((rawMin - 0.15) * 2) / 2;
+      const yMax = Math.ceil((rawMax + 0.15) * 2) / 2;
+      const ySpan = Math.max(1, yMax - yMin);
+      const LW = 560, LH = 212, PL = 46, PR = 18, PT = 16, PB = 52;
       const iw = LW - PL - PR, ih = LH - PT - PB;
       const stepX = drugs.length > 1 ? iw / (drugs.length - 1) : iw;
       const sx = (i) => PL + i * stepX;
-      const sy = (v) => PT + ((maxAbs - Math.max(-maxAbs, Math.min(maxAbs, v))) / (2 * maxAbs)) * ih;
-      const mkPath = (gi) => {
-        let d = "";
-        let started = false;
-        drugs.forEach((dk, i) => {
-          const v = full.fc[dk]?.[gi];
-          if (v === null || v === undefined || !Number.isFinite(v)) { started = false; return; }
+      const sy = (v) => PT + ((yMax - v) / ySpan) * ih;
+      const validI = drugs.map((_, i) => i).filter((i) => bandMin[i] !== null && bandMax[i] !== null);
+      let ribbonSvg = "";
+      if (validI.length >= 2) {
+        const upper = validI.map((i) => `${sx(i).toFixed(1)},${sy(bandMax[i]).toFixed(1)}`).join(" L");
+        const lower = [...validI].reverse().map((i) => `${sx(i).toFixed(1)},${sy(bandMin[i]).toFixed(1)}`).join(" L");
+        const meanLine = validI.map((i, k) => `${k ? "L" : "M"}${sx(i).toFixed(1)},${sy(bandMean[i]).toFixed(1)}`).join(" ");
+        ribbonSvg = `<path d="M${upper} L${lower} Z" fill="#94a3b8" fill-opacity="0.20"><title>Top ${peers.length} co-responsive ORFs Z-score range (${peers.map(([gi, r]) => `${full.symbol[gi]} r=${r.toFixed(2)}`).join(", ")})</title></path>
+          <path d="${meanLine}" fill="none" stroke="#64748b" stroke-opacity="0.58" stroke-width="1.3" stroke-dasharray="3,2.5"/>`;
+      }
+      const mkZPath = (arr) => {
+        let d = "", started = false;
+        arr.forEach((v, i) => {
+          if (v === null) { started = false; return; }
           d += `${started ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)} `;
           started = true;
         });
@@ -728,48 +775,48 @@
       };
       const actIdxDrug = drugs.indexOf(activeDrug);
       const actBand = actIdxDrug >= 0
-        ? `<rect x="${(sx(actIdxDrug) - 10).toFixed(1)}" y="${PT}" width="20" height="${ih}" rx="4" fill="#0f766e" fill-opacity="0.07"/>`
+        ? `<rect x="${(sx(actIdxDrug) - 11).toFixed(1)}" y="${PT}" width="22" height="${ih}" rx="4" fill="#0f766e" fill-opacity="0.08"/>`
         : "";
-      const yTicks = [-maxAbs, 0, maxAbs].map((v) => {
+      const yTickVals = [yMin, 0, yMax];
+      const yTicks = yTickVals.map((v) => {
         const yy = sy(v).toFixed(1);
         const lbl = v === 0 ? "0" : (v > 0 ? `+${v.toFixed(1)}` : `−${Math.abs(v).toFixed(1)}`);
         return `<line x1="${PL}" y1="${yy}" x2="${PL + iw}" y2="${yy}" stroke="${v === 0 ? "#94a3b8" : "#e2e8f0"}" stroke-width="${v === 0 ? "1" : "0.8"}" stroke-dasharray="${v === 0 ? "3,2.5" : "none"}"/>
-          <text x="${PL - 6}" y="${(parseFloat(yy) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${lbl}</text>`;
+          <text x="${PL - 7}" y="${(parseFloat(yy) + 4).toFixed(1)}" text-anchor="end" font-size="11.2" font-weight="${v === 0 ? "600" : "500"}" fill="#475569">${lbl}</text>`;
       }).join("");
-      const peerPaths = peers.map(([gi, rv]) => {
-        const gSym = full.symbol[gi];
-        const path = mkPath(gi);
-        return path ? `<path d="${path}" fill="none" stroke="#94a3b8" stroke-opacity="0.52" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><title>${gSym} (r=${rv.toFixed(2)})</title></path>` : "";
-      }).join("");
-      const mainPath = mkPath(activeIdx);
+      const mainPath = mkZPath(qZ);
       const mainDots = drugs.map((dk, i) => {
+        const zv = qZ[i];
         const v = full.fc[dk]?.[activeIdx];
-        if (v === null || v === undefined || !Number.isFinite(v)) return "";
-        const p = full.mp[dk]?.[activeIdx];
-        const sig = isHit(v, p);
+        if (zv === null || v === null || v === undefined) return "";
+        const mp = full.mp[dk]?.[activeIdx];
+        const sig = isHit(v, mp);
         const isAct = dk === activeDrug;
-        const col = isAct ? "#0f766e" : (sig ? (v > 0 ? "#c81e51" : "#1d6fb8") : "#475569");
-        const r = isAct ? "5.2" : (sig ? "4.6" : "3.6");
-        const tip = `${sym} · ${dk}: ${v >= 0 ? "+" : ""}${v.toFixed(2)}${sig ? "*" : ""}${p != null ? ` (p=${p.toFixed(3)})` : ""}`;
-        return `<circle cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="1.4"><title>${tip}</title></circle>`;
+        const fillCol = sig ? (v >= 0 ? "#c81e51" : "#1d6fb8") : "#64748b";
+        const r = isAct ? "5.6" : (sig ? "5.0" : "3.8");
+        const pVal = mp != null ? Math.pow(10, -mp) : null;
+        const pStr = pVal != null ? (pVal < 0.001 ? pVal.toExponential(1) : pVal.toFixed(3)) : "";
+        const tip = `${sym} · ${dk}: z=${zv >= 0 ? "+" : ""}${zv.toFixed(2)} | FC ${v >= 0 ? "+" : ""}${v.toFixed(2)}${sig ? "*" : ""}${pStr ? ` (p=${pStr})` : ""}`;
+        const ring = isAct ? `<circle cx="${sx(i).toFixed(1)}" cy="${sy(zv).toFixed(1)}" r="9.2" fill="none" stroke="#0f766e" stroke-width="2" stroke-opacity="0.88"/>` : "";
+        return `${ring}<circle cx="${sx(i).toFixed(1)}" cy="${sy(zv).toFixed(1)}" r="${r}" fill="${fillCol}" stroke="#ffffff" stroke-width="1.5"><title>${tip}</title></circle>`;
       }).join("");
       const xLabels = drugs.map((dk, i) => {
         const xx = sx(i).toFixed(1);
-        const yy = (PT + ih + 14).toFixed(1);
+        const yy = (PT + ih + 15).toFixed(1);
         const isAct = dk === activeDrug;
-        return `<text x="${xx}" y="${yy}" text-anchor="end" transform="rotate(-38 ${xx} ${yy})" font-size="10.2" font-weight="${isAct ? "700" : "500"}" fill="${isAct ? "#0f766e" : "#475569"}">${shortDrug(dk)}</text>`;
+        return `<text x="${xx}" y="${yy}" text-anchor="end" transform="rotate(-36 ${xx} ${yy})" font-size="11" font-weight="${isAct ? "700" : "500"}" fill="${isAct ? "#0f766e" : "#334155"}">${shortDrug(dk)}</text>`;
       }).join("");
       return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.25rem;flex-wrap:wrap;">
-          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `Co-response 프로파일 오버레이 · ${sym}` : `Co-response Profile Overlay · ${sym}`}</strong>
-          <div style="display:flex;align-items:center;gap:10px;font-size:0.72rem;color:var(--muted);">
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `Co-response 프로파일 (Z-score) · ${sym}` : `Co-response Profile (Z-score) · ${sym}`}</strong>
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.74rem;color:var(--muted);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:2.5px;background:#0f172a;display:inline-block;border-radius:1px;"></i>${sym}</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:1.8px;background:#94a3b8;display:inline-block;border-radius:1px;"></i>${lang === "ko" ? `상위 ${peers.length}개 ORF` : `Top ${peers.length} ORFs`}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:9px;background:rgba(148,163,184,0.28);border-top:1px dashed #64748b;border-bottom:1px solid rgba(148,163,184,0.4);display:inline-block;border-radius:2px;"></i>${lang === "ko" ? `상위 ${peers.length}개 ORF 범위` : `Top ${peers.length} ORFs range`}</span>
           </div>
         </div>
         <svg viewBox="0 0 ${LW} ${LH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
-          ${actBand}${yTicks}${peerPaths}
-          ${mainPath ? `<path d="${mainPath}" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+          ${actBand}${yTicks}${ribbonSvg}
+          ${mainPath ? `<path d="${mainPath}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
           ${mainDots}${xLabels}
         </svg>
       </div>`;
