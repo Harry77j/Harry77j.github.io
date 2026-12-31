@@ -12,7 +12,7 @@
   let summary = null, full = null, hpa = null, tx = null, depmap = null, slData = null, ttdData = null, dcData = null, cy = null;
   let activeDrug = "TAS102", activeIdx = -1, multiIdxs = [], hubMode = "gene", edgeFilter = "all", viewTab = "graph", colorMode = "lfc", layoutMode = "concentric";
   let showStringPpi = false, expandHops = false, stringChannels = { overall: true, exp: true, db: true, coexpr: true, text: true }, stringCache = new Map(), dgidbCache = new Map(), otCache = new Map();
-  let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0;
+  let sigMode = "pval", filterDir = "all", query = "", sortCol = "fc", sortAsc = false, page = 0, pageSize = 10;
   let view = { scale: 1, tx: 0, ty: 0 }, bounds = null, dragging = null;
   let domMap = new Map(), endoSet = new Set(), netHits = [];
 
@@ -1284,16 +1284,16 @@
   function renderTable() {
     const body = $("hit-table-body"), cnt = $("hit-count");
     if (!body || !full) return;
-    const rows = filtered(), start = page * 30;
+    const rows = filtered(), start = page * pageSize;
     if (cnt) cnt.textContent = `${rows.length.toLocaleString()} hits`;
-    body.innerHTML = rows.slice(start, start + 30).map((r) => `<tr class="clickable" data-i="${r.i}"><td class="mono" style="font-weight:600">${r.s}</td><td class="mono">${r.o}</td><td class="mono ${r.fc >= 0 ? "pos" : "neg"}">${r.fc >= 0 ? "+" : ""}${fmt(r.fc, 2)}</td><td class="mono">${pStr(r.mp)}</td><td>${r.type}</td></tr>`).join("");
+    body.innerHTML = rows.slice(start, start + pageSize).map((r) => `<tr class="clickable" data-i="${r.i}"><td class="mono" style="font-weight:600">${r.s}</td><td class="mono">${r.o}</td><td class="mono ${r.fc >= 0 ? "pos" : "neg"}">${r.fc >= 0 ? "+" : ""}${fmt(r.fc, 2)}</td><td class="mono">${pStr(r.mp)}</td><td>${r.type}</td></tr>`).join("");
     body.querySelectorAll("[data-i]").forEach((tr) => tr.addEventListener("click", () => {
       const idx = parseInt(tr.getAttribute("data-i"), 10);
       hubMode = "gene";
       selectGeneByIdx(idx);
       track("gene_search", { gene: full.symbol[idx], source: "table" });
     }));
-    if ($("page-info")) $("page-info").textContent = `${rows.length ? start + 1 : 0}–${Math.min(start + 30, rows.length)} / ${rows.length}`;
+    if ($("page-info")) $("page-info").textContent = `${rows.length ? start + 1 : 0}–${Math.min(start + pageSize, rows.length)} / ${rows.length}`;
   }
 
   function selectGeneByIdx(idx) {
@@ -1637,8 +1637,9 @@
     $("sig-mode")?.addEventListener("change", (e) => { sigMode = e.target.value; page = 0; renderTable(); });
     $("filter-dir")?.addEventListener("change", (e) => { filterDir = e.target.value; page = 0; renderTable(); });
     $("table-filter")?.addEventListener("input", (e) => { query = e.target.value; page = 0; renderTable(); });
+    $("page-size")?.addEventListener("change", (e) => { pageSize = parseInt(e.target.value, 10) || 10; page = 0; renderTable(); });
     $("prev-page")?.addEventListener("click", () => { if (page > 0) { page--; renderTable(); } });
-    $("next-page")?.addEventListener("click", () => { if ((page + 1) * 30 < filtered().length) { page++; renderTable(); } });
+    $("next-page")?.addEventListener("click", () => { if ((page + 1) * pageSize < filtered().length) { page++; renderTable(); } });
     $("download-csv")?.addEventListener("click", () => {
       const rows = filtered();
       const csv = ["Gene_Symbol,ORF_ID,Drug,log2FC,p_value,Type", ...rows.map((r) => `${r.s},${r.o},${activeDrug},${r.fc},${pStr(r.mp)},"${r.type}"`)].join("\n");
@@ -1712,18 +1713,19 @@
       track("gene_search", { gene: sym, source: "quick" });
     }));
     bind();
-    summary = await fetch("../../data/bogo_summary.json").then((r) => r.json());
+    const DATA_BASE = window.BOGO_DATA_BASE || "../../data";
+    summary = await fetch(`${DATA_BASE}/bogo_summary.json`).then((r) => r.json());
     summary.domains.forEach((d, di) => d.indices.forEach((i) => domMap.set(i, di)));
     summary.endo.indices.forEach((i) => endoSet.add(i));
-    if ($("drug-select")) $("drug-select").innerHTML = summary.drugs.map((d) => `<option value="${d.key}" ${d.key === activeDrug ? "selected" : ""}>${d.label} (${d.drug_class}) — ${d.n_resist + d.n_sensit} hits</option>`).join("");
+    if ($("drug-select")) $("drug-select").innerHTML = summary.drugs.map((d) => `<option value="${d.key}" ${d.key === activeDrug ? "selected" : ""}>${d.label} (${d.drug_class})</option>`).join("");
     renderSynergyAndEndo();
-    full = await fetch("../../data/bogo_atlas_full.json").then((r) => r.json());
-    hpa = await fetch("../../data/bogo_hpa.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    tx = await fetch("../../data/bogo_tx.json?v=20261230hpa11").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    depmap = await fetch("../../data/bogo_depmap.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    slData = await fetch("../../data/bogo_sl.json?v=20261230sl_all").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    ttdData = await fetch("../../data/bogo_ttd.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    dcData = await fetch("../../data/bogo_drugcomb.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    full = await fetch(`${DATA_BASE}/bogo_atlas_full.json`).then((r) => r.json());
+    hpa = await fetch(`${DATA_BASE}/bogo_hpa.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    tx = await fetch(`${DATA_BASE}/bogo_tx.json?v=20261230hpa11`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    depmap = await fetch(`${DATA_BASE}/bogo_depmap.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    slData = await fetch(`${DATA_BASE}/bogo_sl.json?v=20261230sl_all`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    ttdData = await fetch(`${DATA_BASE}/bogo_ttd.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    dcData = await fetch(`${DATA_BASE}/bogo_drugcomb.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < full.nx.length; i++) if (full.nx[i] !== null) { if (full.nx[i] < x0) x0 = full.nx[i]; if (full.nx[i] > x1) x1 = full.nx[i]; if (full.ny[i] < y0) y0 = full.ny[i]; if (full.ny[i] > y1) y1 = full.ny[i]; }
     bounds = { x0, x1, y0, y1 };

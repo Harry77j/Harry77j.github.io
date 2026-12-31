@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH7EMXYXXH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-HH7EMXYXXH');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOF Atlas — Interactive Network Explorer</title>
+  <meta name="description" content="GOF Atlas: interactive proteome-wide gain-of-function (GOF) and gene overexpression atlas mapping chemotherapy resistance and drug combinations using a site-specific, single-copy human ORFeome (hORFeome) Bxb1 landing pad screen, integrated with HPA, TCGA, DepMap, and PRISM 24Q2." />
+  <meta name="keywords" content="GOF Atlas, gain-of-function atlas, gain-of-function screen, gene overexpression, gene overexpression atlas, human ORFeome, hORFeome, Bxb1 landing pad, chemotherapy resistance, drug combination, functional genomics, DepMap, PRISM, Human Protein Atlas, TCGA, BCL2, TAS-102" />
+  <link rel="canonical" href="https://harry77j.github.io/publications/bogo/atlas/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GOF Atlas" />
+  <meta property="og:title" content="GOF Atlas: Proteome-Wide Gain-of-Function Chemotherapy Atlas" />
+  <meta property="og:description" content="Explore gene overexpression and gain-of-function (GOF) chemotherapy response networks from a single-copy human ORFeome (hORFeome) Bxb1 landing pad screen." />
+  <meta property="og:url" content="https://harry77j.github.io/publications/bogo/atlas/" />
+  <meta property="og:image" content="https://harry77j.github.io/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "GOF Atlas: Proteome-Wide Gain-of-Function Chemotherapy Response Atlas",
+    "alternateName": ["GOF Atlas", "BOGO Atlas", "Single-copy human ORFeome gain-of-function atlas"],
+    "description": "Interactive proteome-wide gain-of-function (GOF) and gene overexpression dataset profiling cancer cell fitness across 16 chemotherapies using a site-specific, single-copy human ORFeome (hORFeome) Bxb1 landing pad platform, integrated with Human Protein Atlas (HPA), TCGA prognosis, and DepMap/PRISM 24Q2.",
+    "url": "https://harry77j.github.io/publications/bogo/",
+    "version": "0.2",
+    "dateModified": "2026-12-26",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "identifier": {
+      "@type": "PropertyValue",
+      "propertyID": "DOI",
+      "value": "10.1101/2025.09.02.673780"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "Kyeong Beom (Harry) Jo",
+      "url": "https://harry77j.github.io/",
+      "sameAs": "https://orcid.org/0000-0001-6254-2030"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Dae-Kyum Kim Lab, McGill University & RI-MUHC",
+      "url": "https://kimlab.us/"
+    },
+    "keywords": [
+      "gain-of-function",
+      "gene overexpression",
+      "human ORFeome",
+      "hORFeome",
+      "Bxb1 landing pad",
+      "chemotherapy resistance",
+      "drug combination",
+      "functional genomics",
+      "cancer"
+    ],
+    "measurementTechnique": "Single-copy Bxb1 landing pad human ORFeome (hORFeome) gain-of-function screening via genomic DNA ORF abundance sequencing",
+    "variableMeasured": [
+      "ORF fitness log2 fold change (drug vs DMSO)",
+      "Gene-drug interaction p-value",
+      "Co-response network correlation",
+      "HPA baseline cell line mRNA (nTPM)",
+      "DepMap mRNA-PRISM drug correlation"
+    ],
+    "distribution": [
+      {
+        "@type": "DataDownload",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://harry77j.github.io/data/bogo_atlas_full.json"
+      },
+      {
+        "@type": "DataDownload",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://harry77j.github.io/data/bogo_summary.json"
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="../../../assets/styles.css?v=20261230f6" />
+  <style>
+    .atlas-sticky-bar {
+      position: sticky;
+      top: 58px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 0.55rem 0.85rem;
+      margin-bottom: 0.55rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    @media (max-width: 720px) {
+      .atlas-sticky-bar { position: static; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="../../../" class="brand">
+        <img src="../../../assets/avatar.png" alt="Harry Jo" class="brand-avatar" />
+        <span>← Kyeong Beom (Harry) Jo</span>
+      </a>
+      <nav class="nav">
+        <a href="./" class="nav-atlas" style="color:var(--accent);font-weight:700;" data-en="Interactive Atlas" data-ko="인터랙티브 아틀라스" data-fr="Atlas interactif">Interactive Atlas</a>
+        <a href="../" data-en="Overview &amp; Animations" data-ko="개요 및 애니메이션" data-fr="Aperçu et animations">Overview &amp; Animations</a>
+      </nav>
+      <select id="lang-select" class="lang-select" aria-label="Language">
+        <option value="en" selected>English</option>
+        <option value="ko">한국어</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="explorer" class="section" style="padding-top:1.1rem;border-top:0;">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-en="GOF Atlas Gene–Drug &amp; Co-Response Network" data-ko="GOF Atlas 유전자–항암제 및 공동 반응 네트워크 탐색기" data-fr="Réseau gène–médicament &amp; co-réponse GOF Atlas">GOF Atlas Gene–Drug &amp; Co-Response Network</h2>
+          <p class="section-sub" data-en="Query any gene or drug to inspect drug-response GOF ORFs*, co-responsive partners, and orthogonal transcriptome context." data-ko="유전자 또는 약물을 검색해 항암제 반응 유의 ORF*, 공동 반응 파트너, 그리고 전사체(RNA) 맥락을 함께 탐색하세요." data-fr="Recherchez un gène ou un médicament pour explorer les ORF GOF*, les partenaires co-réactifs et le contexte transcriptomique.">Query any gene or drug to inspect drug-response GOF ORFs*, co-responsive partners, and orthogonal transcriptome context.</p>
+          <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--muted);" data-en="* p &lt; 0.05 and |log2FC| ≥ 0.5 (Drug vs DMSO integrated gDNA ORF abundance)" data-ko="* p &lt; 0.05 및 |log2FC| ≥ 0.5 (약물 vs DMSO 통합 ORF gDNA 상대 증감)" data-fr="* p &lt; 0,05 et |log2FC| ≥ 0,5 (abondance relative d’ORF ADNg, médicament vs DMSO)">* p &lt; 0.05 and |log2FC| ≥ 0.5 (Drug vs DMSO integrated gDNA ORF abundance)</p>
+        </div>
+      </div>
+
+      <details class="panel" style="padding:0.65rem 1rem;margin-bottom:0.85rem;background:var(--surface-soft);">
+        <summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--ink);" data-en="Quick Guide: How to Use This Atlas" data-ko="사용 가이드: 아틀라스 탐색 방법" data-fr="Guide rapide : comment utiliser cet atlas">Quick Guide: How to Use This Atlas</summary>
+        <ul style="margin:0.55rem 0 0.15rem;padding-left:1.15rem;font-size:0.78rem;color:var(--ink-soft);line-height:1.6;">
+          <li data-en="<strong>Search, Click &amp; Network Controls:</strong> Query any gene or click a node to center it and load its 16-drug profile. Use <em>+ Expand 1-Hop</em>, <em>Toggle Drug Hub</em>, layout selector, zoom buttons, and <em>Reset Layout</em> to adjust the graph." data-ko="<strong>유전자 검색 · 노드 클릭 · 네트워크 제어:</strong> 상단 검색창이나 노드를 클릭하면 해당 유전자·약물을 중심으로 재정렬되고 16종 항암제 프로파일이 열립니다. <em>+ Expand 1-Hop</em>, <em>Toggle Drug Hub</em>, 레이아웃 선택, 확대/축소, <em>Reset Layout</em>을 지원합니다." data-fr="<strong>Recherche, clic et contrôles du réseau :</strong> Recherchez un gène ou cliquez sur un nœud pour le centrer et afficher son profil sur les 16 médicaments. Utilisez <em>+ Expand 1-Hop</em>, <em>Toggle Drug Hub</em>, le choix de disposition, le zoom et <em>Reset Layout</em>."><strong>Search, Click &amp; Network Controls:</strong> Query any gene or click a node to center it and load its 16-drug profile. Use <em>+ Expand 1-Hop</em>, <em>Toggle Drug Hub</em>, layout selector, zoom buttons, and <em>Reset Layout</em> to adjust the graph.</li>
+          <li data-en="<strong>+ STRING PPI:</strong> Overlay live STRING v12 interactions with color-coded dotted channels (<em>STRING Overall</em>, <em>Experimental</em>, <em>Database</em>, <em>Co-expression</em>, <em>Text mining</em>) onto GOF Atlas co-response edges." data-ko="<strong>+ STRING PPI:</strong> GOF Atlas 공동 반응 네트워크 위에 STRING v12 상호작용을 증거 채널별 색상 점선(<em>STRING Overall</em>, <em>Experimental</em>, <em>Database</em>, <em>Co-expression</em>, <em>Text mining</em>)으로 겹쳐 비교합니다." data-fr="<strong>+ STRING PPI :</strong> Superposez les interactions STRING v12 par canal de preuve (<em>STRING Overall</em>, <em>Experimental</em>, <em>Database</em>, <em>Co-expression</em>, <em>Text mining</em>) au réseau de co-réponse GOF Atlas."><strong>+ STRING PPI:</strong> Overlay live STRING v12 interactions with color-coded dotted channels (<em>STRING Overall</em>, <em>Experimental</em>, <em>Database</em>, <em>Co-expression</em>, <em>Text mining</em>) onto GOF Atlas co-response edges.</li>
+          <li data-en="<strong>Distribution &amp; Co-response Plots:</strong> Below the graph, inspect the selected drug's <em>Signed −log10(p) Distribution</em> (dotted ±1.3 lines, p &lt; 0.05) and the <em>Co-response Profile (Z-score)</em> ribbon comparing the query gene against its top 5 co-responsive ORFs." data-ko="<strong>분포 및 공동 반응 그래프:</strong> 네트워크 하단에서 선택 약물의 <em>Signed −log10(p) 분포</em>(±1.3 점선, p &lt; 0.05)와 상위 5개 공동 반응 ORF 대비 <em>Co-response Profile (Z-score)</em> 리본 그래프를 확인할 수 있습니다." data-fr="<strong>Graphiques de distribution et co-réponse :</strong> Sous le réseau, consultez la <em>distribution Signed −log10(p)</em> du médicament (lignes ±1,3, p &lt; 0,05) et le ruban <em>Co-response Profile (Z-score)</em> face aux 5 principaux ORF co-réactifs."><strong>Distribution &amp; Co-response Plots:</strong> Below the graph, inspect the selected drug's <em>Signed −log10(p) Distribution</em> (dotted ±1.3 lines, p &lt; 0.05) and the <em>Co-response Profile (Z-score)</em> ribbon comparing the query gene against its top 5 co-responsive ORFs.</li>
+          <li data-en="<strong>Context Panels &amp; Filterable Tables:</strong> The right panel separates HPA baseline RNA (11 cell lines), DepMap mRNA–drug correlations, and TCGA/HPA survival from the GOF screen, plus searchable/filterable tables for <em>Drug–Gene Databases</em> (DGIdb · Open Targets · TTD), <em>mRNA Co-expression</em> (STRING), <em>Synthetic Lethality / Genetic</em> (SL/SDL/DL/SR/SDR), and <em>DrugCombDB</em> Bliss synergy." data-ko="<strong>맥락 패널 및 필터 테이블:</strong> 우측 패널에서 HPA 기본 mRNA 발현량(11개 세포주), DepMap 상관관계, TCGA/HPA 생존 예후를 GOF 스크린과 구분해 보여줍니다. <em>Drug–Gene Databases</em>(DGIdb · Open Targets · TTD), <em>mRNA Co-expression</em>(STRING), <em>Synthetic Lethality / Genetic</em>(SL/SDL/DL/SR/SDR), <em>DrugCombDB</em> Bliss 시너지 테이블은 검색과 필터를 지원합니다." data-fr="<strong>Panneaux de contexte et tableaux filtrables :</strong> Le panneau droit sépare l’ARNm basal HPA (11 lignées), les corrélations DepMap et la survie TCGA/HPA du crible GOF, avec des tableaux filtrables pour <em>Drug–Gene Databases</em> (DGIdb · Open Targets · TTD), <em>mRNA Co-expression</em> (STRING), <em>Synthetic Lethality / Genetic</em> et la synergie Bliss <em>DrugCombDB</em>."><strong>Context Panels &amp; Filterable Tables:</strong> The right panel separates HPA baseline RNA (11 cell lines), DepMap mRNA–drug correlations, and TCGA/HPA survival from the GOF screen, plus searchable/filterable tables for <em>Drug–Gene Databases</em> (DGIdb · Open Targets · TTD), <em>mRNA Co-expression</em> (STRING), <em>Synthetic Lethality / Genetic</em> (SL/SDL/DL/SR/SDR), and <em>DrugCombDB</em> Bliss synergy.</li>
+          <li data-en="<strong>Global Atlas Map &amp; Export:</strong> Switch to the similarity map to inspect SAFE domains and drug hit distributions. Export via <em>Cytoscape (.cyjs)</em>, <em>Export Image</em> (PNG/SVG/TIFF with DPI and folder selection), <em>TSV</em>, or table <em>Download CSV</em>." data-ko="<strong>Global Atlas Map 및 내보내기:</strong> 유사도 맵으로 전환해 SAFE 생물학적 모듈과 약물별 반응 분포를 확인하세요. <em>Cytoscape (.cyjs)</em>, <em>Export Image</em>(PNG/SVG/TIFF, DPI·저장 위치 선택), <em>TSV</em>, 테이블 <em>Download CSV</em>로 저장할 수 있습니다." data-fr="<strong>Global Atlas Map et export :</strong> Passez à la carte globale pour explorer les domaines SAFE. Exportez en <em>Cytoscape (.cyjs)</em>, <em>Export Image</em> (PNG/SVG/TIFF avec DPI et dossier), <em>TSV</em> ou <em>Download CSV</em>."><strong>Global Atlas Map &amp; Export:</strong> Switch to the similarity map to inspect SAFE domains and drug hit distributions. Export via <em>Cytoscape (.cyjs)</em>, <em>Export Image</em> (PNG/SVG/TIFF with DPI and folder selection), <em>TSV</em>, or table <em>Download CSV</em>.</li>
+        </ul>
+      </details>
+
+
+      <div class="panel atlas-sticky-bar">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.65rem;">
+          <div class="search-wrap" style="width:100%;max-width:none;">
+            <input id="gene-search" class="input" style="width:100%;" placeholder="Query gene(s), e.g. BCL2 or BCL2, BCL2L2…" autocomplete="off" />
+            <div id="ac-list" class="ac-list"></div>
+          </div>
+          <select id="drug-select" class="select" style="width:100%;max-width:none;" aria-label="Select anticancer drug"></select>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1rem;padding:0.75rem 0.95rem;">
+        <div class="chip-row" style="margin-bottom:0.55rem;">
+          <span style="font-size:0.73rem;color:var(--muted);">Quick query:</span>
+          <div id="quick-genes" class="chip-row"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div id="graph-ctrl-bar" class="chip-row">
+            <select id="edge-filter" class="select" style="padding:0.26rem 0.55rem;font-size:0.76rem;">
+              <option value="all">Drugs + Co-Response ORFs</option>
+              <option value="drug">Gene–Drug Edges Only</option>
+              <option value="corr">ORF–ORF Co-Response Only</option>
+            </select>
+            <button id="btn-expand-net" class="sim-tab" type="button" title="Expand network by 1 additional co-response hop (BisoGenet style)" data-en="+ Expand 1-Hop" data-ko="+ 1-Hop 확장" data-fr="+ Étendre 1-Hop">+ Expand 1-Hop</button>
+            <button id="btn-string-ppi" class="sim-tab" type="button" title="Overlay live STRING v12 protein-protein interactions">+ STRING PPI</button>
+            <button id="btn-drug-hub" class="btn btn-sm" type="button" data-en="Toggle Drug Hub" data-ko="약물 허브 전환" data-fr="Basculer hub médicament">Toggle Drug Hub</button>
+          </div>
+          <div id="map-color-bar" class="chip-row" style="display:none;">
+            <button class="sim-tab active" data-color-mode="lfc" type="button">Drug LFC</button>
+            <button class="sim-tab" data-color-mode="domain" type="button">SAFE Domains</button>
+            <button class="sim-tab" data-color-mode="tier" type="button">ORF Tier</button>
+          </div>
+          <div class="chip-row">
+            <button class="sim-tab active" data-view-tab="graph" type="button">Interaction Graph</button>
+            <button class="sim-tab" data-view-tab="map" type="button">Global Atlas Map</button>
+          </div>
+        </div>
+        <div id="string-channels" class="string-ch-bar">
+          <span style="color:#5b21b6;font-weight:700;" data-en="STRING evidence:" data-ko="STRING 근거:" data-fr="Preuves STRING :">STRING evidence:</span>
+          <button type="button" class="str-ch-chip active" data-str-ch="overall"><span class="sw" style="background:#0f172a;"></span>Overall</button>
+          <button type="button" class="str-ch-chip active" data-str-ch="exp"><span class="sw" style="background:#db2777;"></span>Experimental</button>
+          <button type="button" class="str-ch-chip active" data-str-ch="db"><span class="sw" style="background:#7c3aed;"></span>Database</button>
+          <button type="button" class="str-ch-chip active" data-str-ch="coexpr"><span class="sw" style="background:#0891b2;"></span>Co-expression</button>
+          <button type="button" class="str-ch-chip active" data-str-ch="text"><span class="sw" style="background:#64748b;"></span>Text mining</button>
+        </div>
+      </div>
+
+      <div class="explorer-split">
+        <div class="panel" style="padding:0.95rem;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;gap:0.4rem;flex-wrap:wrap;">
+            <strong id="net-subtitle" style="font-size:0.86rem;">Interaction Subnetwork</strong>
+            <div class="chip-row">
+              <select id="net-layout" class="select" style="padding:0.18rem 0.45rem;font-size:0.72rem;" aria-label="Network layout">
+                <option value="concentric" selected>Concentric</option>
+                <option value="cose">Force</option>
+                <option value="circle">Circle</option>
+              </select>
+              <button id="fit-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;">Fit</button>
+              <button id="reset-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Reset dragged nodes back to layout" data-en="↺ Reset Layout" data-ko="↺ 배치 초기화" data-fr="↺ Réinitialiser">↺ Reset Layout</button>
+              <button id="export-cyjs" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Download .cyjs file for Cytoscape Desktop">Cytoscape (.cyjs)</button>
+              <button id="export-img-btn" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Export network as PNG, SVG, or TIFF">Export Image</button>
+              <button id="export-sif" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Download edge table (.tsv)">TSV</button>
+            </div>
+          </div>
+          <div class="net-frame">
+            <div id="cy-network"></div>
+            <canvas id="network-canvas" class="atlas-canvas"></canvas>
+            <div class="net-zoom-ctrl" aria-label="Zoom controls">
+              <button id="cy-zoom-in" type="button" title="Zoom in">+</button>
+              <button id="cy-zoom-out" type="button" title="Zoom out">−</button>
+              <button id="cy-zoom-fit" type="button" title="Fit to view">⌖</button>
+            </div>
+          </div>
+          <div class="net-legend">
+            <span><i class="lg-hub"></i><strong data-en="Main Gene (Query)" data-ko="중심 유전자" data-fr="Gène principal">Main Gene (Query)</strong></span>
+            <span><i class="lg-dot" style="background:#e11d48;"></i>Core</span>
+            <span><i class="lg-dot" style="background:#f59e0b;"></i>Multidrug</span>
+            <span><i class="lg-dot" style="background:#10b981;"></i>Categorical</span>
+            <span><i class="lg-dot" style="background:#2563eb;"></i>Peripheral</span>
+            <span style="flex-basis:100%;height:0;margin:0;"></span>
+            <span><i class="lg-line" style="border-top:3.5px solid var(--res);"></i>Resistance (≥ +0.5)</span>
+            <span><i class="lg-line" style="border-top:3.5px solid var(--sen);"></i>Sensitization (≤ −0.5)</span>
+            <span><i class="lg-line" style="border-top:3.5px dashed #0f766e;"></i>Co-response (r)</span>
+            <span style="flex-basis:100%;height:0;margin:0;"></span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #0f172a;"></i>STRING Overall</span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #db2777;"></i>Experimental</span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #7c3aed;"></i>Database</span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #0891b2;"></i>Co-expression</span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #64748b;"></i>Text mining</span>
+          </div>
+          <div id="explorer-plots-row" style="display:none;grid-template-columns:1fr;gap:0.7rem;margin-top:0.85rem;"></div>
+        </div>
+
+        <div class="panel" style="padding:0.95rem 1.05rem;">
+          <strong style="font-size:0.88rem;display:block;margin-bottom:0.5rem;" data-en="16-Drug Chemotherapy Profile (* p &lt; 0.05)" data-ko="16종 항암제 반응 프로파일 (* p &lt; 0.05)" data-fr="Profil chimiothérapeutique 16 médicaments (* p &lt; 0,05)">16-Drug Chemotherapy Profile (* p &lt; 0.05)</strong>
+          <div id="gene-profile-body"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:0.95rem 1.05rem;">
+        <div class="explorer-bar">
+          <div class="chip-row">
+            <strong style="font-size:0.88rem;">Interactions &amp; Hits</strong>
+            <span id="hit-count" class="badge mono">—</span>
+            <input id="table-filter" class="input" style="width:135px;padding:0.28rem 0.58rem;" placeholder="Filter gene…" />
+            <select id="sig-mode" class="select" style="padding:0.28rem 0.52rem;">
+              <option value="pval" selected>Drug-response GOF ORFs*</option>
+              <option value="all">All measured ORFs</option>
+            </select>
+            <select id="filter-dir" class="select" style="padding:0.28rem 0.52rem;">
+              <option value="all">All directions</option>
+              <option value="res">Resistance</option>
+              <option value="sen">Sensitization</option>
+            </select>
+          </div>
+          <div class="chip-row">
+            <select id="page-size" class="select" style="padding:0.28rem 0.48rem;" aria-label="Rows per page">
+              <option value="10" selected>10 / page</option>
+              <option value="20">20 / page</option>
+              <option value="30">30 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+            <button id="prev-page" class="btn btn-sm" type="button">‹</button>
+            <span id="page-info" class="mono" style="font-size:0.74rem;color:var(--muted);"></span>
+            <button id="next-page" class="btn btn-sm" type="button">›</button>
+            <button id="download-csv" class="btn btn-primary btn-sm" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th data-sort="s">Gene ⇅</th>
+              <th data-sort="o">ORF ID ⇅</th>
+              <th data-sort="fc">log2FC ⇅</th>
+              <th data-sort="mp">p-value ⇅</th>
+              <th>Tier</th>
+            </tr></thead>
+            <tbody id="hit-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex;flex-direction:column;gap:0.55rem;width:100%;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <span>GOF Atlas <strong class="mono">v0.2</strong> · Last updated <span class="mono">2026-12-31</span> · <a href="https://kimlab.us/" target="_blank" rel="noopener">Dae-Kyum Kim Lab (kimlab.us) ↗</a> · © 2026 Kyeong Beom (Harry) Jo</span>
+          <span><a href="../../../">← Home</a> · <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank">bioRxiv DOI ↗</a></span>
+        </div>
+        <details class="panel" style="padding:0.6rem 0.9rem;background:var(--surface-soft);border-color:var(--line);text-align:left;">
+          <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--ink);" data-en="Sources, APIs &amp; Data Modalities" data-ko="데이터 출처, API 및 층위 비교" data-fr="Sources, API et modalités de données">Sources, APIs &amp; Data Modalities</summary>
+          <p style="margin:0.5rem 0 0.5rem;font-size:0.74rem;color:var(--ink-soft);line-height:1.55;" data-en="GOF Atlas measures causal <strong>functional fitness</strong> (integrated gDNA ORF abundance under chemotherapy), whereas transcriptome datasets measure <strong>mRNA levels</strong>. External interaction, drug–target, genetic lethality, and synergy databases provide orthogonal context." data-ko="GOF Atlas는 항암제 처리 시 인과적 <strong>세포 생존/증식(통합 ORF gDNA 상대 증감)</strong>을 측정하며, 전사체 데이터는 <strong>mRNA 발현량</strong>을 측정합니다. 여기에 외부 상호작용·약물 표적·합성치사·병용 시너지 데이터베이스를 함께 연동했습니다." data-fr="GOF Atlas mesure la <strong>survie fonctionnelle causale</strong> (abondance relative d’ORF ADNg sous chimiothérapie), tandis que les jeux transcriptomiques mesurent l’<strong>ARNm</strong>. Des bases d’interactions, cibles, létalité synthétique et synergie complètent le contexte.">GOF Atlas measures causal <strong>functional fitness</strong> (integrated gDNA ORF abundance under chemotherapy), whereas transcriptome datasets measure <strong>mRNA levels</strong>. External interaction, drug–target, genetic lethality, and synergy databases provide orthogonal context.</p>
+          <ul style="margin:0 0 0.6rem;padding-left:1.1rem;font-size:0.71rem;color:var(--muted);line-height:1.55;display:grid;gap:0.15rem;">
+            <li><strong>Primary Screen:</strong> GOF Atlas single-copy hORFeome (16 chemotherapies)</li>
+            <li><strong>Live APIs:</strong> STRING v12 (PPI &amp; co-expression), DGIdb v5 (GraphQL), Open Targets v4 (GraphQL)</li>
+            <li><strong>Static Snapshots:</strong>
+              HPA RNA-seq / TCGA survival (snapshot <span class="mono">2026-12</span>) ·
+              DepMap 24Q2 × PRISM 24Q2 (<span class="mono">2024 Q2</span>) ·
+              BioGRID 5.0.264 + SynLethDB 3.0 SL/genetic (updated <span class="mono">2026-12-30</span>) ·
+              TTD v10.1.01 (released <span class="mono">2024-01-10</span>, imported <span class="mono">2026-12-30</span>) ·
+              DrugCombDB scored combinations (updated <span class="mono">2026-12-30</span>)
+            </li>
+            <li><strong>External Links:</strong> NCBI Gene, Ensembl, UniProt, AlphaFold, GeneCards, UCSC, HuRI, COXPRESdb, CDCDB</li>
+          </ul>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.72rem;table-layout:auto;">
+              <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
+                <th style="padding:5px 6px;white-space:normal;" data-en="Dataset" data-ko="데이터셋" data-fr="Jeu de données">Dataset</th>
+                <th style="padding:5px 6px;white-space:normal;" data-en="Perturbation" data-ko="도입/처리 방식" data-fr="Perturbation">Perturbation</th>
+                <th style="padding:5px 6px;white-space:normal;" data-en="Readout" data-ko="측정치" data-fr="Mesure">Readout</th>
+                <th style="padding:5px 6px;white-space:normal;" data-en="Relationship to GOF Atlas" data-ko="GOF Atlas와의 관계" data-fr="Lien avec GOF Atlas">Relationship to GOF Atlas</th>
+              </tr></thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #eef2f6;background:#ffffff;">
+                  <td style="padding:6px;white-space:normal;"><strong>GOF Atlas</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#c81e51;border-color:#c81e51;">Primary</span></td>
+                  <td style="padding:6px;white-space:normal;">Single-copy cDNA / ORF</td>
+                  <td style="padding:6px;white-space:normal;">gDNA ORF abundance (<code>log2FC</code>, <code>−log10(p)</code>)</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Causal chemotherapy resistance / sensitization across 16 drugs" data-ko="16종 항암제 인과적 내성/민감성 표현형" data-fr="Phénotype causal de résistance / sensibilisation (16 médicaments)">Causal chemotherapy resistance / sensitization across 16 drugs</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#fbfcfd;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>HPA &amp; TCGA RNA</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://www.proteinatlas.org/" target="_blank" rel="noopener">HPA ↗</a>
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://www.cbioportal.org/" target="_blank" rel="noopener">TCGA ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Unperturbed baseline / tumor</td>
+                  <td style="padding:6px;white-space:normal;">RNA-seq (<code>nTPM</code>) &amp; survival KM</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Baseline expression across 11 cell lines (HeLa + 10 expandable) &amp; pan-cancer prognosis" data-ko="11개 세포주 내인성 발현량(HeLa 우선 표시 + 접이식 10종) 및 전체 암종 생존 예후" data-fr="Expression basale sur 11 lignées (HeLa + 10 dépliables) et pronostic pan-cancer">Baseline expression across 11 cell lines (HeLa + 10 expandable) &amp; pan-cancer prognosis</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#ffffff;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>DepMap &amp; PRISM 24Q2</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://depmap.org/portal/" target="_blank" rel="noopener">DepMap ↗</a>
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://depmap.org/repurposing" target="_blank" rel="noopener">PRISM ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Unperturbed cancer cell lines</td>
+                  <td style="padding:6px;white-space:normal;">mRNA <code>log2(TPM+1)</code> × viability <code>log2FC</code></td>
+                  <td style="padding:6px;white-space:normal;" data-en="Correlation benchmark across 13 overlapping drugs (n = 516–551 lines)" data-ko="겹치는 13개 항암제 내인성 발현–감수성 상관관계 (세포주 516~551개)" data-fr="Corrélation expression–sensibilité sur 13 médicaments communs (n = 516–551 lignées)">Correlation benchmark across 13 overlapping drugs (n = 516–551 lines)</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#fbfcfd;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>STRING v12</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://string-db.org/" target="_blank" rel="noopener">STRING ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Curated / experimental / co-expression</td>
+                  <td style="padding:6px;white-space:normal;">Channel scores &amp; mRNA co-expression</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Live PPI overlay (5 channels) and filterable mRNA co-expression table" data-ko="5개 증거 채널 PPI 오버레이 및 mRNA 공동발현 필터 테이블" data-fr="Superposition PPI (5 canaux) et tableau de co-expression ARNm filtrable">Live PPI overlay (5 channels) and filterable mRNA co-expression table</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#ffffff;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>Drug–Gene DBs</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;flex-wrap:wrap;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://www.dgidb.org/" target="_blank" rel="noopener">DGIdb ↗</a>
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://platform.opentargets.org/" target="_blank" rel="noopener">Open Targets ↗</a>
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://db.idrblab.net/ttd/" target="_blank" rel="noopener">TTD ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Curated drug–target records</td>
+                  <td style="padding:6px;white-space:normal;">Approval status, Direct/MoA, source DB</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Candidate targetability &amp; Direct/MoA vs Unspecified evidence filtering" data-ko="약물 표적 가능성 및 Direct/MoA · Unspecified 근거 필터링" data-fr="Ciblabilité et filtrage Direct/MoA vs Unspecified">Candidate targetability &amp; Direct/MoA vs Unspecified evidence filtering</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#fbfcfd;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>Synthetic Lethality</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;flex-wrap:wrap;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://synlethdb.sist.shanghaitech.edu.cn/" target="_blank" rel="noopener">SynLethDB ↗</a>
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="https://thebiogrid.org/" target="_blank" rel="noopener">BioGRID ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Genetic perturbation / curated literature</td>
+                  <td style="padding:6px;white-space:normal;">SL, SDL, DL, SR, SDR pairs &amp; PMIDs</td>
+                  <td style="padding:6px;white-space:normal;" data-en="7,511 genes with full genetic interaction pairs (no top-20 cap)" data-ko="7,511개 유전자 전체 유전 상호작용 페어 (상위 20개 제한 해제)" data-fr="7 511 gènes avec toutes les paires d’interactions génétiques">7,511 genes with full genetic interaction pairs (no top-20 cap)</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eef2f6;background:#ffffff;">
+                  <td style="padding:6px;white-space:normal;">
+                    <strong>DrugCombDB</strong> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;color:#0f766e;border-color:#0f766e;">Integrated</span>
+                    <div style="display:flex;gap:0.25rem;margin-top:3px;">
+                      <a class="pub-link" style="font-size:0.65rem;padding:0.05rem 0.35rem;" href="http://drugcombdb.denglab.org/" target="_blank" rel="noopener">DrugCombDB ↗</a>
+                    </div>
+                  </td>
+                  <td style="padding:6px;white-space:normal;">Pairwise drug combination screens</td>
+                  <td style="padding:6px;white-space:normal;">Bliss synergy score</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Experimental combination synergy context for resistance genes" data-ko="내성 관련 유전자 표적 약물 병용 시너지(Bliss score) 근거" data-fr="Scores de synergie Bliss expérimentaux pour les combinaisons">Experimental combination synergy context for resistance genes</td>
+                </tr>
+                <tr>
+                  <td style="padding:6px;white-space:normal;"><a class="pub-link" style="font-size:0.7rem;" href="https://clue.io/data/CMap2020" target="_blank" rel="noopener"><strong>LINCS L1000 (CMap)</strong> ↗</a> <span class="badge" style="padding:0.05rem 0.35rem;font-size:0.62rem;">External</span></td>
+                  <td style="padding:6px;white-space:normal;">ORF overexpression</td>
+                  <td style="padding:6px;white-space:normal;">978 landmark mRNA genes</td>
+                  <td style="padding:6px;white-space:normal;" data-en="Closest ORF-perturbation transcriptome (subset of ORFs)" data-ko="ORF 과발현 전사체 변화 비교 가능 (일부 ORF 커버)" data-fr="Transcriptome de surexpression ORF le plus proche (sous-ensemble d’ORF)">Closest ORF-perturbation transcriptome (subset of ORFs)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </footer>
+  </main>
+
+  <script>window.BOGO_DATA_BASE = "../../../data";</script>
+  <script src="../../../assets/vendor/cytoscape.min.js"></script>
+  <script src="../../../js/site.js?v=20261230f2"></script>
+  <script src="../../../js/bogo-explorer.js?v=20261231f56"></script>
+</body>
+</html>
