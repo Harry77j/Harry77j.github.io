@@ -158,37 +158,37 @@
 
       <div class="panel" style="margin-bottom:1rem;padding:0.75rem 0.95rem;">
         <div class="chip-row" style="margin-bottom:0.55rem;">
-          <span style="font-size:0.73rem;color:var(--muted);">Quick query:</span>
+          <span style="font-size:0.73rem;color:var(--muted);" data-en="Quick query:" data-ko="빠른 검색:" data-fr="Recherche rapide :">Quick query:</span>
           <div id="quick-genes" class="chip-row"></div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
           <div id="graph-ctrl-bar" class="chip-row">
             <select id="edge-filter" class="select" style="padding:0.26rem 0.55rem;font-size:0.76rem;">
-              <option value="all">Drugs + Co-Response ORFs</option>
-              <option value="drug">Gene–Drug Edges Only</option>
-              <option value="corr">ORF–ORF Co-Response Only</option>
+              <option value="all" data-en="Drugs + Co-Response ORFs" data-ko="약물 + 공동 반응 ORF" data-fr="Médicaments + ORF co-réactifs">Drugs + Co-Response ORFs</option>
+              <option value="drug" data-en="Gene–Drug Edges Only" data-ko="유전자–약물 엣지만" data-fr="Liens gène–médicament uniquement">Gene–Drug Edges Only</option>
+              <option value="corr" data-en="ORF–ORF Co-Response Only" data-ko="ORF–ORF 공동 반응만" data-fr="Co-réponse ORF–ORF uniquement">ORF–ORF Co-Response Only</option>
             </select>
             <button id="btn-expand-net" class="sim-tab" type="button" title="Expand network by 1 additional co-response hop (BisoGenet style)" data-en="+ Expand 1-Hop" data-ko="+ 1-Hop 확장" data-fr="+ Étendre 1-Hop">+ Expand 1-Hop</button>
             <button id="btn-string-ppi" class="sim-tab" type="button" title="Overlay live STRING v12 protein-protein interactions">+ STRING PPI</button>
             <button id="btn-drug-hub" class="btn btn-sm" type="button" data-en="Toggle Drug Hub" data-ko="약물 허브 전환" data-fr="Basculer hub médicament">Toggle Drug Hub</button>
           </div>
           <div id="map-color-bar" class="chip-row" style="display:none;">
-            <button class="sim-tab active" data-color-mode="lfc" type="button">Drug LFC</button>
-            <button class="sim-tab" data-color-mode="domain" type="button">SAFE Domains</button>
-            <button class="sim-tab" data-color-mode="tier" type="button">ORF Tier</button>
+            <button class="sim-tab active" data-color-mode="lfc" type="button" data-en="Drug LFC" data-ko="약물 LFC" data-fr="LFC médicament">Drug LFC</button>
+            <button class="sim-tab" data-color-mode="domain" type="button" data-en="SAFE Domains" data-ko="SAFE 모듈" data-fr="Domaines SAFE">SAFE Domains</button>
+            <button class="sim-tab" data-color-mode="tier" type="button" data-en="ORF Tier" data-ko="ORF 등급" data-fr="Niveau ORF">ORF Tier</button>
           </div>
           <div class="chip-row">
-            <button class="sim-tab active" data-view-tab="graph" type="button">Interaction Graph</button>
-            <button class="sim-tab" data-view-tab="map" type="button">Global Atlas Map</button>
+            <button class="sim-tab active" data-view-tab="graph" type="button" data-en="Interaction Graph" data-ko="상호작용 그래프" data-fr="Graphe d'interactions">Interaction Graph</button>
+            <button class="sim-tab" data-view-tab="map" type="button" data-en="Global Atlas Map" data-ko="전체 아틀라스 맵" data-fr="Carte globale Atlas">Global Atlas Map</button>
           </div>
         </div>
         <div id="string-channels" class="string-ch-bar">
           <span style="color:#5b21b6;font-weight:700;" data-en="STRING evidence:" data-ko="STRING 근거:" data-fr="Preuves STRING :">STRING evidence:</span>
-          <button type="button" class="str-ch-chip active" data-str-ch="overall"><span class="sw" style="background:#0f172a;"></span>Overall</button>
-          <button type="button" class="str-ch-chip active" data-str-ch="exp"><span class="sw" style="background:#db2777;"></span>Experimental</button>
-          <button type="button" class="str-ch-chip active" data-str-ch="db"><span class="sw" style="background:#7c3aed;"></span>Database</button>
-          <button type="button" class="str-ch-chip active" data-str-ch="coexpr"><span class="sw" style="background:#0891b2;"></span>Co-expression</button>
-          <button type="button" class="str-ch-chip active" data-str-ch="text"><span class="sw" style="background:#64748b;"></span>Text mining</button>
+          <button type="button" class="str-ch-chip active" data-str-ch="overall"><span class="sw" style="background:#0f172a;"></span><span data-en="Overall" data-ko="전체" data-fr="Global">Overall</span></button>
+          <button type="button" class="str-ch-chip active" data-str-ch="exp"><span class="sw" style="background:#db2777;"></span><span data-en="Experimental" data-ko="실험" data-fr="Expérimental">Experimental</span></button>
+          <button type="button" class="str-ch-chip active" data-str-ch="db"><span class="sw" style="background:#7c3aed;"></span><span data-en="Database" data-ko="데이터베이스" data-fr="Base de données">Database</span></button>
+          <button type="button" class="str-ch-chip active" data-str-ch="coexpr"><span class="sw" style="background:#0891b2;"></span><span data-en="Co-expression" data-ko="공동 발현" data-fr="Co-expression">Co-expression</span></button>
+          <button type="button" class="str-ch-chip active" data-str-ch="text"><span class="sw" style="background:#64748b;"></span><span data-en="Text mining" data-ko="문헌 추출" data-fr="Text mining">Text mining</span></button>
         </div>
       </div>
 
@@ -198,14 +198,14 @@
             <strong id="net-subtitle" style="font-size:0.86rem;">Interaction Subnetwork</strong>
             <div class="chip-row">
               <select id="net-layout" class="select" style="padding:0.18rem 0.45rem;font-size:0.72rem;" aria-label="Network layout">
-                <option value="concentric" selected>Concentric</option>
-                <option value="cose">Force</option>
-                <option value="circle">Circle</option>
+                <option value="concentric" selected data-en="Concentric" data-ko="동심원" data-fr="Concentrique">Concentric</option>
+                <option value="cose" data-en="Force" data-ko="물리 배치" data-fr="Force">Force</option>
+                <option value="circle" data-en="Circle" data-ko="원형" data-fr="Cercle">Circle</option>
               </select>
-              <button id="fit-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;">Fit</button>
-              <button id="reset-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Reset dragged nodes back to layout" data-en="↺ Reset Layout" data-ko="↺ 배치 초기화" data-fr="↺ Réinitialiser">↺ Reset Layout</button>
+              <button id="fit-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" data-en="Fit" data-ko="맞춤" data-fr="Ajuster">Fit</button>
+              <button id="reset-net" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Reset dragged nodes back to layout" data-en="↺ Reset Layout" data-ko="↺ 배치 초기화" data-fr="↺ Reset">↺ Reset Layout</button>
               <button id="export-cyjs" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Download .cyjs file for Cytoscape Desktop">Cytoscape (.cyjs)</button>
-              <button id="export-img-btn" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Export network as PNG, SVG, or TIFF">Export Image</button>
+              <button id="export-img-btn" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Export network as PNG, SVG, or TIFF" data-en="Export Image" data-ko="이미지 내보내기" data-fr="Image">Export Image</button>
               <button id="export-sif" class="btn btn-sm" type="button" style="padding:0.18rem 0.5rem;" title="Download edge table (.tsv)">TSV</button>
             </div>
           </div>
@@ -220,20 +220,20 @@
           </div>
           <div class="net-legend">
             <span><i class="lg-hub"></i><strong data-en="Main Gene (Query)" data-ko="중심 유전자" data-fr="Gène principal">Main Gene (Query)</strong></span>
-            <span><i class="lg-dot" style="background:#e11d48;"></i>Core</span>
-            <span><i class="lg-dot" style="background:#f59e0b;"></i>Multidrug</span>
-            <span><i class="lg-dot" style="background:#10b981;"></i>Categorical</span>
-            <span><i class="lg-dot" style="background:#2563eb;"></i>Peripheral</span>
+            <span><i class="lg-dot" style="background:#e11d48;"></i><span data-en="Core" data-ko="코어" data-fr="Noyau">Core</span></span>
+            <span><i class="lg-dot" style="background:#f59e0b;"></i><span data-en="Multidrug" data-ko="다약제" data-fr="Multidrogue">Multidrug</span></span>
+            <span><i class="lg-dot" style="background:#10b981;"></i><span data-en="Categorical" data-ko="계열 특이" data-fr="Catégoriel">Categorical</span></span>
+            <span><i class="lg-dot" style="background:#2563eb;"></i><span data-en="Peripheral" data-ko="주변" data-fr="Périphérique">Peripheral</span></span>
             <span style="flex-basis:100%;height:0;margin:0;"></span>
-            <span><i class="lg-line" style="border-top:3.5px solid var(--res);"></i>Resistance (≥ +0.5)</span>
-            <span><i class="lg-line" style="border-top:3.5px solid var(--sen);"></i>Sensitization (≤ −0.5)</span>
-            <span><i class="lg-line" style="border-top:3.5px dashed #0f766e;"></i>Co-response (r)</span>
+            <span><i class="lg-line" style="border-top:3.5px solid var(--res);"></i><span data-en="Resistance (≥ +0.5)" data-ko="내성 (≥ +0.5)" data-fr="Résistance (≥ +0,5)">Resistance (≥ +0.5)</span></span>
+            <span><i class="lg-line" style="border-top:3.5px solid var(--sen);"></i><span data-en="Sensitization (≤ −0.5)" data-ko="민감화 (≤ −0.5)" data-fr="Sensibilisation (≤ −0,5)">Sensitization (≤ −0.5)</span></span>
+            <span><i class="lg-line" style="border-top:3.5px dashed #0f766e;"></i><span data-en="Co-response (r)" data-ko="공동 반응 (r)" data-fr="Co-réponse (r)">Co-response (r)</span></span>
             <span style="flex-basis:100%;height:0;margin:0;"></span>
-            <span><i class="lg-line" style="border-top:3.5px dotted #0f172a;"></i>STRING Overall</span>
-            <span><i class="lg-line" style="border-top:3.5px dotted #db2777;"></i>Experimental</span>
-            <span><i class="lg-line" style="border-top:3.5px dotted #7c3aed;"></i>Database</span>
-            <span><i class="lg-line" style="border-top:3.5px dotted #0891b2;"></i>Co-expression</span>
-            <span><i class="lg-line" style="border-top:3.5px dotted #64748b;"></i>Text mining</span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #0f172a;"></i><span data-en="STRING Overall" data-ko="STRING 전체" data-fr="STRING global">STRING Overall</span></span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #db2777;"></i><span data-en="Experimental" data-ko="실험" data-fr="Expérimental">Experimental</span></span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #7c3aed;"></i><span data-en="Database" data-ko="데이터베이스" data-fr="Base de données">Database</span></span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #0891b2;"></i><span data-en="Co-expression" data-ko="공동 발현" data-fr="Co-expression">Co-expression</span></span>
+            <span><i class="lg-line" style="border-top:3.5px dotted #64748b;"></i><span data-en="Text mining" data-ko="문헌 추출" data-fr="Text mining">Text mining</span></span>
           </div>
           <div id="explorer-plots-row" style="display:none;grid-template-columns:1fr;gap:0.7rem;margin-top:0.85rem;"></div>
         </div>
@@ -247,30 +247,30 @@
       <div class="panel" style="padding:0.95rem 1.05rem;">
         <div class="explorer-bar">
           <div class="chip-row">
-            <strong style="font-size:0.88rem;">Interactions &amp; Hits</strong>
+            <strong style="font-size:0.88rem;" data-en="Interactions &amp; Hits" data-ko="상호작용 및 히트" data-fr="Interactions et résultats">Interactions &amp; Hits</strong>
             <span id="hit-count" class="badge mono">—</span>
             <input id="table-filter" class="input" style="width:135px;padding:0.28rem 0.58rem;" placeholder="Filter gene…" />
             <select id="sig-mode" class="select" style="padding:0.28rem 0.52rem;">
-              <option value="pval" selected>Drug-response GOF ORFs*</option>
-              <option value="all">All measured ORFs</option>
+              <option value="pval" selected data-en="Drug-response GOF ORFs*" data-ko="약물 반응 GOF ORF*" data-fr="ORF GOF réactifs*">Drug-response GOF ORFs*</option>
+              <option value="all" data-en="All measured ORFs" data-ko="전체 측정 ORF" data-fr="Tous les ORF mesurés">All measured ORFs</option>
             </select>
             <select id="filter-dir" class="select" style="padding:0.28rem 0.52rem;">
-              <option value="all">All directions</option>
-              <option value="res">Resistance</option>
-              <option value="sen">Sensitization</option>
+              <option value="all" data-en="All directions" data-ko="전체 방향" data-fr="Toutes directions">All directions</option>
+              <option value="res" data-en="Resistance" data-ko="내성" data-fr="Résistance">Resistance</option>
+              <option value="sen" data-en="Sensitization" data-ko="민감화" data-fr="Sensibilisation">Sensitization</option>
             </select>
           </div>
           <div class="chip-row">
             <select id="page-size" class="select" style="padding:0.28rem 0.48rem;" aria-label="Rows per page">
-              <option value="10" selected>10 / page</option>
-              <option value="20">20 / page</option>
-              <option value="30">30 / page</option>
-              <option value="50">50 / page</option>
+              <option value="10" selected data-en="10 / page" data-ko="10개씩" data-fr="10 / page">10 / page</option>
+              <option value="20" data-en="20 / page" data-ko="20개씩" data-fr="20 / page">20 / page</option>
+              <option value="30" data-en="30 / page" data-ko="30개씩" data-fr="30 / page">30 / page</option>
+              <option value="50" data-en="50 / page" data-ko="50개씩" data-fr="50 / page">50 / page</option>
             </select>
             <button id="prev-page" class="btn btn-sm" type="button">‹</button>
             <span id="page-info" class="mono" style="font-size:0.74rem;color:var(--muted);"></span>
             <button id="next-page" class="btn btn-sm" type="button">›</button>
-            <button id="download-csv" class="btn btn-primary btn-sm" type="button">Download CSV</button>
+            <button id="download-csv" class="btn btn-primary btn-sm" type="button" data-en="Download CSV" data-ko="CSV 다운로드" data-fr="Télécharger CSV">Download CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -291,8 +291,8 @@
     <footer>
       <div style="display:flex;flex-direction:column;gap:0.55rem;width:100%;">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-          <span>GOF Atlas <strong class="mono">v0.2</strong> · Last updated <span class="mono">2026-12-31</span> · <a href="https://kimlab.us/" target="_blank" rel="noopener">Kim Lab ↗</a> · © 2026 Kyeong Beom (Harry) Jo</span>
-          <span><a href="../../../">← Home</a> · <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank">bioRxiv DOI ↗</a></span>
+          <span>GOF Atlas <strong class="mono">v0.2</strong> · <span data-en="Last updated" data-ko="최종 업데이트" data-fr="Mis à jour">Last updated</span> <span class="mono">2026-12-31</span> · <a href="https://kimlab.us/" target="_blank" rel="noopener">Kim Lab ↗</a> · © 2026 Kyeong Beom (Harry) Jo</span>
+          <span><a href="../../../" data-en="← Home" data-ko="← 홈" data-fr="← Accueil">← Home</a> · <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank">bioRxiv DOI ↗</a></span>
         </div>
         <details class="panel" style="padding:0.6rem 0.9rem;background:var(--surface-soft);border-color:var(--line);text-align:left;">
           <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--ink);" data-en="Sources, APIs &amp; Data Modalities" data-ko="데이터 출처, API 및 층위 비교" data-fr="Sources, API et modalités de données">Sources, APIs &amp; Data Modalities</summary>
@@ -411,7 +411,7 @@
 
   <script>window.BOGO_DATA_BASE = "../../../data";</script>
   <script src="../../../assets/vendor/cytoscape.min.js"></script>
-  <script src="../../../js/site.js?v=20261230f2"></script>
-  <script src="../../../js/bogo-explorer.js?v=20261231f56"></script>
+  <script src="../../../js/site.js?v=20270102r1"></script>
+  <script src="../../../js/bogo-explorer.js?v=20270102f3"></script>
 </body>
 </html>

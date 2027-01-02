@@ -180,11 +180,13 @@
     applyAdaptiveFonts();
     const sub = $("net-subtitle");
     if (sub) {
+      const nN = cy.nodes().length, nE = cy.edges().length;
+      const curLang = window.getSiteLang?.() || "en";
       sub.textContent = isMulti
-        ? `${multiIdxs.map((i) => full.symbol[i]).join(" + ")} Combined Network (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`
+        ? (curLang === "ko" ? `${multiIdxs.map((i) => full.symbol[i]).join(" + ")} 통합 네트워크 (노드 ${nN} · 엣지 ${nE})` : curLang === "fr" ? `Réseau combiné ${multiIdxs.map((i) => full.symbol[i]).join(" + ")} (${nN} nœuds · ${nE} interactions)` : `${multiIdxs.map((i) => full.symbol[i]).join(" + ")} Combined Network (${nN} nodes · ${nE} interactions)`)
         : hubMode === "drug"
-          ? `${activeDrug} Top Driver Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`
-          : `${full.symbol[activeIdx]} Interaction Subnetwork (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+          ? (curLang === "ko" ? `${activeDrug} 주요 반응 유전자 네트워크 (노드 ${nN} · 엣지 ${nE})` : curLang === "fr" ? `Sous-réseau des gènes clés · ${activeDrug} (${nN} nœuds · ${nE} interactions)` : `${activeDrug} Top Driver Subnetwork (${nN} nodes · ${nE} interactions)`)
+          : (curLang === "ko" ? `${full.symbol[activeIdx]} 상호작용 서브네트워크 (노드 ${nN} · 엣지 ${nE})` : curLang === "fr" ? `Sous-réseau d'interactions ${full.symbol[activeIdx]} (${nN} nœuds · ${nE} interactions)` : `${full.symbol[activeIdx]} Interaction Subnetwork (${nN} nodes · ${nE} interactions)`);
     }
     if (expandHops && hubMode === "gene" && activeIdx >= 0 && edgeFilter !== "drug") expandOneHop();
     if (showStringPpi && hubMode === "gene" && activeIdx >= 0) overlayStringPpi(activeIdx);
@@ -226,7 +228,8 @@
       cy.fit(undefined, 42);
       applyAdaptiveFonts();
       const sub = $("net-subtitle");
-      if (sub) sub.textContent = `${full.symbol[activeIdx]} Expanded (+1-Hop BisoGenet · ${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+      const curLang = window.getSiteLang?.() || "en";
+      if (sub) sub.textContent = curLang === "ko" ? `${full.symbol[activeIdx]} 확장 (+1-Hop · 노드 ${cy.nodes().length} · 엣지 ${cy.edges().length})` : curLang === "fr" ? `Réseau étendu ${full.symbol[activeIdx]} (+1-Hop · ${cy.nodes().length} nœuds · ${cy.edges().length} interactions)` : `${full.symbol[activeIdx]} Expanded (+1-Hop BisoGenet · ${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
     }
   }
 
@@ -318,12 +321,14 @@
       cy.fit(undefined, 42);
       applyAdaptiveFonts();
     }
-    if (sub) sub.textContent = `${sym} Interaction Subnetwork + ${added} STRING PPI (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
+    const curLang = window.getSiteLang?.() || "en";
+    if (sub) sub.textContent = curLang === "ko" ? `${sym} 상호작용 서브네트워크 + STRING PPI ${added}개 (노드 ${cy.nodes().length} · 엣지 ${cy.edges().length})` : curLang === "fr" ? `Sous-réseau ${sym} + ${added} PPI STRING (${cy.nodes().length} nœuds · ${cy.edges().length} interactions)` : `${sym} Interaction Subnetwork + ${added} STRING PPI (${cy.nodes().length} nodes · ${cy.edges().length} interactions)`;
   }
 
   function drawGlobalMap() {
     const sub = $("net-subtitle");
-    if (sub) sub.textContent = `Global Similarity Map · ${activeDrug}`;
+    const curLang = window.getSiteLang?.() || "en";
+    if (sub) sub.textContent = curLang === "ko" ? `전체 유사도 맵 · ${activeDrug}` : curLang === "fr" ? `Carte globale de similarité · ${activeDrug}` : `Global Similarity Map · ${activeDrug}`;
     const c = $("network-canvas");
     if (!c || !full || !bounds) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
@@ -475,18 +480,18 @@
     };
     const fmtList = (arr) => arr.length ? arr.join(", ") : "";
     const hpaParts = [];
-    if (favList.length) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? "좋은 예후" : "Better"}: ${fmtList(favList)}</strong>`);
-    else if (hp && hp[0] > 0) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? `좋은 예후 ${hp[0]}암종` : `${hp[0]} better`}</strong>`);
-    if (unfavList.length) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? "나쁜 예후" : "Worse"}: ${fmtList(unfavList)}</strong>`);
-    else if (hp && hp[1] > 0) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? `나쁜 예후 ${hp[1]}암종` : `${hp[1]} worse`}</strong>`);
+    if (favList.length) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? "좋은 예후" : lang === "fr" ? "Favorable" : "Better"}: ${fmtList(favList)}</strong>`);
+    else if (hp && hp[0] > 0) hpaParts.push(`<strong style="color:#0f766e;">${lang === "ko" ? `좋은 예후 ${hp[0]}암종` : lang === "fr" ? `${hp[0]} favorable(s)` : `${hp[0]} better`}</strong>`);
+    if (unfavList.length) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? "나쁜 예후" : lang === "fr" ? "Défavorable" : "Worse"}: ${fmtList(unfavList)}</strong>`);
+    else if (hp && hp[1] > 0) hpaParts.push(`<strong style="color:#c81e51;">${lang === "ko" ? `나쁜 예후 ${hp[1]}암종` : lang === "fr" ? `${hp[1]} défavorable(s)` : `${hp[1]} worse`}</strong>`);
     const detailTable = detailRows.length ? `<details style="margin:0.35rem 0 0.55rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `예후 근거 상세 &amp; KM 생존 곡선 (${detailRows.length}암종)` : `View HPA Prognosis &amp; KM Curves (${detailRows.length} cancer types)`}</summary>
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `예후 근거 상세 &amp; KM 생존 곡선 (${detailRows.length}암종)` : lang === "fr" ? `Pronostic HPA et courbes KM (${detailRows.length} cancers)` : `View HPA Prognosis &amp; KM Curves (${detailRows.length} cancer types)`}</summary>
       <div style="overflow-x:auto;margin-top:0.42rem;">
         <table style="width:100%;border-collapse:collapse;font-size:0.71rem;">
           <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
-            <th style="padding:3px 4px;">${lang === "ko" ? "암종" : "Cancer"}</th>
-            <th style="padding:3px 4px;">${lang === "ko" ? "예후" : "Outcome"}</th>
-            <th style="padding:3px 4px;">${lang === "ko" ? "검증" : "Status"}</th>
+            <th style="padding:3px 4px;">${lang === "ko" ? "암종" : lang === "fr" ? "Cancer" : "Cancer"}</th>
+            <th style="padding:3px 4px;">${lang === "ko" ? "예후" : lang === "fr" ? "Pronostic" : "Outcome"}</th>
+            <th style="padding:3px 4px;">${lang === "ko" ? "검증" : lang === "fr" ? "Statut" : "Status"}</th>
             <th style="padding:3px 4px;text-align:right;">TCGA p</th>
             <th style="padding:3px 4px;text-align:right;">Val. p</th>
             <th style="padding:3px 4px;text-align:right;">KM</th>
@@ -497,7 +502,7 @@
               const kmUrl = ensg && slug ? `https://www.proteinatlas.org/${ensg}-${encodeURIComponent(sym)}/pathology/${slug}` : `https://www.proteinatlas.org/search/${encodeURIComponent(sym)}`;
               return `<tr style="border-bottom:1px solid #eef2f6;">
                 <td style="padding:3px 4px;"><strong>${code}</strong> <span style="color:var(--muted)">${CANCER_FULL[code] || ""}</span></td>
-                <td style="padding:3px 4px;color:${isFav ? "#0f766e" : "#c81e51"};font-weight:600;">${isFav ? (lang === "ko" ? "좋은 예후" : "Favorable") : (lang === "ko" ? "나쁜 예후" : "Unfavorable")}</td>
+                <td style="padding:3px 4px;color:${isFav ? "#0f766e" : "#c81e51"};font-weight:600;">${isFav ? (lang === "ko" ? "좋은 예후" : lang === "fr" ? "Favorable" : "Favorable") : (lang === "ko" ? "나쁜 예후" : lang === "fr" ? "Défavorable" : "Unfavorable")}</td>
                 <td style="padding:3px 4px;"><span class="badge" style="padding:0.06rem 0.35rem;font-size:0.65rem;${isVal ? "border-color:#0f766e;color:#0f766e;" : ""}">${isVal ? "Validated" : "Potential"}</span></td>
                 <td class="mono" style="padding:3px 4px;text-align:right;">${pT || "—"}</td>
                 <td class="mono" style="padding:3px 4px;text-align:right;">${pV || "—"}</td>
@@ -537,9 +542,9 @@
       const extraBars = cellItems && labels.length > 3 ? labels.slice(3).map((lb, i) => renderBar(lb, i + 3)).join("") : "";
       const moreCount = Math.max(0, labels.length - 3);
       return `<details style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
-        <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "HPA 기본 mRNA (nTPM)" : "HPA Baseline mRNA (nTPM)"}${cSpec ? ` <span style="font-weight:400;font-size:0.68rem;color:var(--muted);white-space:nowrap;">· ${cSpec}</span>` : ""}</summary>
+        <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "HPA 기본 mRNA (nTPM)" : lang === "fr" ? "ARNm basal HPA (nTPM)" : "HPA Baseline mRNA (nTPM)"}${cSpec ? ` <span style="font-weight:400;font-size:0.68rem;color:var(--muted);white-space:nowrap;">· ${cSpec}</span>` : ""}</summary>
         <div style="margin-top:0.38rem;">${coreBars}</div>
-        ${extraBars ? `<details style="margin-top:0.28rem;"><summary style="cursor:pointer;font-size:0.68rem;color:var(--accent);font-weight:600;">${lang === "ko" ? `+${moreCount}개 세포주 더 보기` : `+${moreCount} more cell lines`}</summary><div style="margin-top:0.24rem;padding-top:0.24rem;border-top:1px dashed var(--line);">${extraBars}</div></details>` : ""}
+        ${extraBars ? `<details style="margin-top:0.28rem;"><summary style="cursor:pointer;font-size:0.68rem;color:var(--accent);font-weight:600;">${lang === "ko" ? `+${moreCount}개 세포주 더 보기` : lang === "fr" ? `+${moreCount} autres lignées cellulaires` : `+${moreCount} more cell lines`}</summary><div style="margin-top:0.24rem;padding-top:0.24rem;border-top:1px dashed var(--line);">${extraBars}</div></details>` : ""}
       </details>`;
     })();
     const depmapRow = (() => {
@@ -564,9 +569,9 @@
       }).join("");
       if (!rowsHtml) return "";
       return `<details style="margin:0.3rem 0 0.5rem;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
-        <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `DepMap · mRNA–약물 상관관계 <span style="white-space:nowrap;">(${drugs.length}약물)</span>` : `DepMap · mRNA–Drug Corr. <span style="white-space:nowrap;">(${drugs.length} drugs)</span>`}</summary>
+        <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? `DepMap · mRNA–약물 상관관계 <span style="white-space:nowrap;">(${drugs.length}약물)</span>` : lang === "fr" ? `DepMap · Corr. ARNm–médicament <span style="white-space:nowrap;">(${drugs.length} méd.)</span>` : `DepMap · mRNA–Drug Corr. <span style="white-space:nowrap;">(${drugs.length} drugs)</span>`}</summary>
         <div style="display:grid;grid-template-columns:108px 1fr 48px 54px;gap:5px;font-size:0.63rem;color:var(--muted);margin:0.35rem 0 0.15rem;border-bottom:1px solid var(--line);padding-bottom:2px;">
-          <span>${lang === "ko" ? "약물" : "Drug"}</span><span>${lang === "ko" ? "Pearson r (−민감 / +내성)" : "Pearson r (−sens / +res)"}</span><span style="text-align:right;">r</span><span style="text-align:right;">GOF FC</span>
+          <span>${lang === "ko" ? "약물" : lang === "fr" ? "Médicament" : "Drug"}</span><span>${lang === "ko" ? "Pearson r (−민감 / +내성)" : lang === "fr" ? "Pearson r (−sens / +rés)" : "Pearson r (−sens / +res)"}</span><span style="text-align:right;">r</span><span style="text-align:right;">GOF FC</span>
         </div>
         ${rowsHtml}
       </details>`;
@@ -584,7 +589,7 @@
     const slChipsHtml = slEntries.length ? `<div style="margin-top:0.5rem;padding-top:0.42rem;border-top:1px solid var(--line);">
       <div style="font-size:0.68rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? `합성 치사 / 유전 상호작용 (${slEntries.length})` : lang === "fr" ? `Létalité synthétique (${slEntries.length})` : `Synthetic Lethality / Genetic (${slEntries.length})`}</div>
       <div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
-        <input id="sl-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자 / 유형 / 출처 / PMID 검색…" : "Filter gene / type / source / PMID…"}" />
+        <input id="sl-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자 / 유형 / 출처 / PMID 검색…" : lang === "fr" ? "Filtrer gène / type / source / PMID…" : "Filter gene / type / source / PMID…"}" />
         <select id="sl-src" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
           <option value="">All DBs</option>
           ${slUniqueSrcs.map((s) => `<option value="${s}">${s === "BG+SL3" ? "BioGRID + SL3" : (s === "BG" ? "BioGRID" : (s === "SL3" ? "SynLethDB" : s))}</option>`).join("")}
@@ -605,14 +610,14 @@
       <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "Co-expression & 합성 치사" : lang === "fr" ? "Co-expression & Létalité synthétique" : "Co-expression & Synthetic Lethality"}</summary>
       <div style="margin-top:0.36rem;">
         <div style="font-size:0.68rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.24rem;">${lang === "ko" ? "mRNA Co-expression (STRING)" : lang === "fr" ? "Co-expression ARNm (STRING)" : "mRNA Co-expression (STRING)"}</div>
-        <div id="coexpr-body" style="color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "조회 중…" : "Loading…"}</div>
+        <div id="coexpr-body" style="color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "조회 중…" : lang === "fr" ? "Chargement…" : "Loading…"}</div>
       </div>
       ${slChipsHtml}
     </details>`;
     const ttdEntries = ttdData?.genes?.[sym.toUpperCase()] || [];
     const drugDbPanel = `<details id="drugdb-panel" style="margin:0.3rem 0 0.35rem;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:0.42rem 0.65rem;font-size:0.73rem;">
       <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft);">${lang === "ko" ? "약물–유전자 DB 통합 (DGIdb · Open Targets · TTD)" : lang === "fr" ? "Bases médicaments–gènes (DGIdb · Open Targets · TTD)" : "Drug–Gene Databases (DGIdb · Open Targets · TTD)"}</summary>
-      <div id="drugdb-body" style="margin-top:0.36rem;color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "클릭해 DGIdb · Open Targets · TTD 결과를 통합 조회합니다…" : "Expand to load merged DGIdb · Open Targets · TTD records…"}</div>
+      <div id="drugdb-body" style="margin-top:0.36rem;color:var(--ink-soft);font-size:0.71rem;">${lang === "ko" ? "클릭해 DGIdb · Open Targets · TTD 결과를 통합 조회합니다…" : lang === "fr" ? "Dépliez pour charger les données DGIdb · Open Targets · TTD…" : "Expand to load merged DGIdb · Open Targets · TTD records…"}</div>
     </details>`;
     const dcKeys = Object.keys(dcData?.drugs || {}).sort((a, b) => a.localeCompare(b));
     const dcDefault = dcData?.drugs?.[activeDrug]?.length ? activeDrug : (dcKeys.includes("5FU") ? "5FU" : (dcKeys[0] || ""));
@@ -623,7 +628,7 @@
           <select id="dc-drug-select" class="select" style="padding:0.16rem 0.4rem;font-size:0.7rem;">
             ${dcKeys.map((dk) => `<option value="${dk}"${dk === dcDefault ? " selected" : ""}>${dk} (${dcData.drugs[dk].length})</option>`).join("")}
           </select>
-          <span style="font-size:0.66rem;color:var(--muted);">${lang === "ko" ? "선택한 약물 기준 병용 파트너" : "Tested partner combinations"}</span>
+          <span style="font-size:0.66rem;color:var(--muted);">${lang === "ko" ? "선택한 약물 기준 병용 파트너" : lang === "fr" ? "Combinaisons partenaires testées" : "Tested partner combinations"}</span>
         </div>
         <div id="dc-table-wrap" style="max-height:175px;overflow-y:auto;"></div>
       </div>
@@ -634,8 +639,8 @@
         ${hpaParts.map((pt) => `<div style="padding-left:0.15rem;">${pt}</div>`).join("")}
       </div>` : ""}
       ${(hp && (hp[2] || hp[3])) ? `<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
-        ${hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 시스플라틴 내성" : "TCGA Cisplatin Resistance"}</span>` : ""}
-        ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : "TCGA 5-FU Resistance"}</span>` : ""}
+        ${hp[2] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 시스플라틴 내성" : lang === "fr" ? "Résistance cisplatine TCGA" : "TCGA Cisplatin Resistance"}</span>` : ""}
+        ${hp[3] ? `<span class="badge badge-res" style="padding:0.16rem 0.5rem;">${lang === "ko" ? "TCGA 5-FU 내성" : lang === "fr" ? "Résistance 5-FU TCGA" : "TCGA 5-FU Resistance"}</span>` : ""}
       </div>` : ""}
     </div>` : ""}${detailTable}${txRow}${depmapRow}${partnersPanel}${drugDbLinksRow}${drugDbPanel}${dcPanel}`;
     const distCardHtml = (() => {
@@ -667,8 +672,8 @@
       const pct = (rank / nTotal) * 100;
       const pctStr = pct < 1 ? pct.toFixed(2) : pct.toFixed(1);
       const rankLabel = val >= 0
-        ? (lang === "ko" ? `상위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Top ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`)
-        : (lang === "ko" ? `하위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Bottom ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`);
+        ? (lang === "ko" ? `상위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : lang === "fr" ? `Top ${pctStr} % (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Top ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`)
+        : (lang === "ko" ? `하위 ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : lang === "fr" ? `Bas ${pctStr} % (#${rank.toLocaleString()}/${nTotal.toLocaleString()})` : `Bottom ${pctStr}% (#${rank.toLocaleString()}/${nTotal.toLocaleString()})`);
       const DW = 560, DH = 154, PL = 18, PR = 18, PT = 20, PB = 30;
       const iw = DW - PL - PR, ih = DH - PT - PB;
       const bw = iw / NB;
@@ -695,7 +700,7 @@
       const lx = putRight ? gx + 9 : gx - 9;
       return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.3rem;flex-wrap:wrap;">
-          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `유의성 분포 (Signed −log10 p) · ${activeDrug}` : `Signed −log10(p) Distribution · ${activeDrug}`}</strong>
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `유의성 분포 (Signed −log10 p) · ${activeDrug}` : lang === "fr" ? `Distribution −log10(p) signé · ${activeDrug}` : `Signed −log10(p) Distribution · ${activeDrug}`}</strong>
           <span class="mono" style="font-weight:600;color:${gCol};font-size:0.8rem;">${rankLabel}</span>
         </div>
         <svg viewBox="0 0 ${DW} ${DH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
@@ -808,10 +813,10 @@
       }).join("");
       return `<div style="padding:0.75rem 0.95rem;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.25rem;flex-wrap:wrap;">
-          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `Co-response 프로파일 (Z-score) · ${sym}` : `Co-response Profile (Z-score) · ${sym}`}</strong>
+          <strong style="font-size:0.88rem;color:var(--ink);">${lang === "ko" ? `Co-response 프로파일 (Z-score) · ${sym}` : lang === "fr" ? `Profil de co-réponse (Z-score) · ${sym}` : `Co-response Profile (Z-score) · ${sym}`}</strong>
           <div style="display:flex;align-items:center;gap:10px;font-size:0.74rem;color:var(--muted);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:2.5px;background:#0f172a;display:inline-block;border-radius:1px;"></i>${sym}</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:9px;background:rgba(148,163,184,0.28);border-top:1px dashed #64748b;border-bottom:1px solid rgba(148,163,184,0.4);display:inline-block;border-radius:2px;"></i>${lang === "ko" ? `상위 ${peers.length}개 ORF 범위` : `Top ${peers.length} ORFs range`}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:14px;height:9px;background:rgba(148,163,184,0.28);border-top:1px dashed #64748b;border-bottom:1px solid rgba(148,163,184,0.4);display:inline-block;border-radius:2px;"></i>${lang === "ko" ? `상위 ${peers.length}개 ORF 범위` : lang === "fr" ? `Plage des ${peers.length} meilleurs ORF` : `Top ${peers.length} ORFs range`}</span>
           </div>
         </div>
         <svg viewBox="0 0 ${LW} ${LH}" style="width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif;">
@@ -833,7 +838,7 @@
         plotsHost.style.display = "none";
       }
     }
-    const primaryLabel = `<div class="mono" style="font-size:0.67rem;font-weight:600;color:var(--ink-soft);letter-spacing:0.02em;margin:0.15rem 0 0.28rem;">${lang === "ko" ? "GOF 스크린 · 16종 항암제 반응 (log2FC)" : "GOF Screen · 16-Drug Response (log2FC)"}</div>`;
+    const primaryLabel = `<div class="mono" style="font-size:0.67rem;font-weight:600;color:var(--ink-soft);letter-spacing:0.02em;margin:0.15rem 0 0.28rem;">${lang === "ko" ? "GOF 스크린 · 16종 항암제 반응 (log2FC)" : lang === "fr" ? "Crible GOF · Réponse à 16 médicaments (log2FC)" : "GOF Screen · 16-Drug Response (log2FC)"}</div>`;
     el.innerHTML = `<div style="margin-bottom:0.25rem;">
       <div><strong style="font-size:1.12rem;">${sym}</strong> <span class="mono" style="font-size:0.74rem;color:var(--muted)">ORF #${oid} · ${full.type[activeIdx] || "ORF"}</span></div>
     </div>${extLinks}${hpaRow}${primaryLabel}${bars}${nbr}`;
@@ -915,12 +920,12 @@
         const tw = el.querySelector("#sl-table-wrap");
         if (!tw) return;
         if (!filt.length) {
-          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 합성 치사 항목이 없습니다." : "No matching genetic interaction records."}</div>`;
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 합성 치사 항목이 없습니다." : lang === "fr" ? "Aucune interaction génétique correspondante." : "No matching genetic interaction records."}</div>`;
           return;
         }
         const shown = filt.slice(0, 300);
         const truncNote = filt.length > 300
-          ? `<div style="padding:0.28rem 0.48rem;font-size:0.65rem;color:var(--muted);border-top:1px solid #eef2f6;">${lang === "ko" ? `상위 300건 표시 중 (전체 ${filt.length}건) — 검색/필터로 좁혀보세요.` : `Showing first 300 of ${filt.length} — use filters above to narrow.`}</div>`
+          ? `<div style="padding:0.28rem 0.48rem;font-size:0.65rem;color:var(--muted);border-top:1px solid #eef2f6;">${lang === "ko" ? `상위 300건 표시 중 (전체 ${filt.length}건) — 검색/필터로 좁혀보세요.` : lang === "fr" ? `300 premiers résultats affichés sur ${filt.length} : utilisez les filtres ci-dessus.` : `Showing first 300 of ${filt.length} — use filters above to narrow.`}</div>`
           : "";
         tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.69rem;">
           <thead><tr style="position:sticky;top:0;background:var(--surface-soft);border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
@@ -959,7 +964,7 @@
       if (!body) return;
       let partners = stringCache.get(sym);
       if (!partners) {
-        body.textContent = lang === "ko" ? `STRING v12에서 ${sym} 공동 발현 조회 중…` : `Querying STRING v12 co-expression for ${sym}…`;
+        body.textContent = lang === "ko" ? `STRING v12에서 ${sym} 공동 발현 조회 중…` : lang === "fr" ? `Recherche de co-expression STRING v12 pour ${sym}…` : `Querying STRING v12 co-expression for ${sym}…`;
         try {
           const url = `https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(sym)}&species=9606&required_score=400&limit=100`;
           const res = await fetch(url);
@@ -972,11 +977,11 @@
         .filter((p) => (p.ascore || 0) > 0.05)
         .sort((a, b) => (b.ascore || 0) - (a.ascore || 0));
       if (!coex.length) {
-        body.textContent = lang === "ko" ? "상위 공동 발현 파트너가 없습니다." : "No strong STRING co-expression partners found.";
+        body.textContent = lang === "ko" ? "상위 공동 발현 파트너가 없습니다." : lang === "fr" ? "Aucun partenaire de co-expression fort trouvé dans STRING." : "No strong STRING co-expression partners found.";
         return;
       }
       body.innerHTML = `<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
-          <input id="coexpr-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자명 검색…" : "Filter gene…"}" />
+          <input id="coexpr-filter" class="input" style="flex:1;min-width:90px;padding:0.18rem 0.45rem;font-size:0.7rem;" placeholder="${lang === "ko" ? "유전자명 검색…" : lang === "fr" ? "Filtrer gène…" : "Filter gene…"}" />
           <select id="coexpr-min" class="select" style="padding:0.16rem 0.35rem;font-size:0.68rem;">
             <option value="0.05">All (&gt; 0.05)</option>
             <option value="0.1">Co-expr ≥ 0.1</option>
@@ -1005,7 +1010,7 @@
         const tw = body.querySelector("#coexpr-table-wrap");
         if (!tw) return;
         if (!filt.length) {
-          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 공동 발현 파트너가 없습니다." : "No matching co-expression partners."}</div>`;
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 공동 발현 파트너가 없습니다." : lang === "fr" ? "Aucun partenaire de co-expression correspondant." : "No matching co-expression partners."}</div>`;
           return;
         }
         tw.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.69rem;">
@@ -1033,7 +1038,7 @@
       if (!ev.currentTarget.open) return;
       const body = el.querySelector("#drugdb-body");
       if (!body) return;
-      body.textContent = lang === "ko" ? `DGIdb · Open Targets · TTD에서 ${sym} 통합 조회 중…` : `Loading merged drug records for ${sym}…`;
+      body.textContent = lang === "ko" ? `DGIdb · Open Targets · TTD에서 ${sym} 통합 조회 중…` : lang === "fr" ? `Chargement des données médicaments fusionnées pour ${sym}…` : `Loading merged drug records for ${sym}…`;
       const fetchDg = async () => {
         let items = dgidbCache.get(sym);
         if (!items) {
@@ -1153,7 +1158,7 @@
         };
       }).sort((a, b) => (b.isDirect - a.isDirect) || (a.rank - b.rank) || (b.srcList.length - a.srcList.length) || a.name.localeCompare(b.name));
       if (!merged.length) {
-        body.textContent = lang === "ko" ? `통합 DB에 등록된 ${sym} 약물 정보가 없습니다.` : `No drug records found for ${sym} across DGIdb, Open Targets, or TTD.`;
+        body.textContent = lang === "ko" ? `통합 DB에 등록된 ${sym} 약물 정보가 없습니다.` : lang === "fr" ? `Aucun médicament trouvé pour ${sym} dans DGIdb, Open Targets ou TTD.` : `No drug records found for ${sym} across DGIdb, Open Targets, or TTD.`;
         return;
       }
       const directCount = merged.filter((r) => r.isDirect).length;
@@ -1161,7 +1166,9 @@
         ? `<div style="margin-bottom:0.32rem;padding:0.26rem 0.48rem;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.67rem;line-height:1.35;">${
             lang === "ko"
               ? `주의: 확인된 직접 작용 기전(Direct/MoA) 약물이 없습니다. 아래 ${merged.length}건은 문헌 언급·기전 미상(Unspecified) 항목이므로 PMID를 직접 확인하세요.`
-              : `Note: No curated Direct/MoA target drug found. The ${merged.length} row(s) below are unspecified literature associations — verify via PMID.`
+              : lang === "fr"
+                ? `Note : aucun médicament Direct/MoA validé trouvé. Les ${merged.length} ligne(s) ci-dessous sont des associations bibliographiques non spécifiées (vérifier via PMID).`
+                : `Note: No curated Direct/MoA target drug found. The ${merged.length} row(s) below are unspecified literature associations — verify via PMID.`
           }</div>`
         : "";
       body.innerHTML = `${litOnlyNote}<div style="display:flex;gap:0.35rem;align-items:center;margin-bottom:0.28rem;">
@@ -1211,7 +1218,7 @@
         const tw = body.querySelector("#drugdb-table-wrap");
         if (!tw) return;
         if (!filt.length) {
-          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 약물 정보가 없습니다." : "No matching drug records."}</div>`;
+          tw.innerHTML = `<div style="padding:0.35rem 0.48rem;color:var(--muted);font-size:0.68rem;">${lang === "ko" ? "조건에 맞는 약물 정보가 없습니다." : lang === "fr" ? "Aucun médicament correspondant." : "No matching drug records."}</div>`;
           return;
         }
         const hasRef = filt.slice(0, 100).some((r) => r.refList.length > 0);
@@ -1524,7 +1531,7 @@
         </div>
         <div style="display:grid;gap:0.72rem;font-size:0.8rem;">
           <div>
-            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 형식" : "Format"}</div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 형식" : lang === "fr" ? "Format" : "Format"}</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.35rem;">
               <button type="button" class="exp-fmt-btn sim-tab active" data-fmt="png" style="justify-content:center;padding:0.32rem 0;">PNG</button>
               <button type="button" class="exp-fmt-btn sim-tab" data-fmt="svg" style="justify-content:center;padding:0.32rem 0;">SVG</button>
@@ -1532,7 +1539,7 @@
             </div>
           </div>
           <div id="exp-dpi-row">
-            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "해상도 (DPI)" : "Resolution (DPI)"}</div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "해상도 (DPI)" : lang === "fr" ? "Résolution (DPI)" : "Resolution (DPI)"}</div>
             <select id="exp-dpi" class="select" style="width:100%;padding:0.32rem 0.5rem;font-size:0.8rem;">
               <option value="150">150 DPI</option>
               <option value="300" selected>300 DPI</option>
@@ -1540,7 +1547,7 @@
             </select>
           </div>
           <div>
-            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 이름" : "File name"}</div>
+            <div style="font-size:0.72rem;font-weight:600;color:var(--ink-soft);margin-bottom:0.28rem;">${lang === "ko" ? "파일 이름" : lang === "fr" ? "Nom du fichier" : "File name"}</div>
             <div style="display:flex;align-items:center;gap:0.3rem;">
               <input id="exp-name" class="input" style="flex:1;padding:0.32rem 0.5rem;font-size:0.8rem;" value="${defaultName}" />
               <span id="exp-ext" class="mono" style="font-size:0.76rem;color:var(--muted);">.png</span>
@@ -1548,12 +1555,12 @@
           </div>
           <div style="font-size:0.68rem;color:var(--muted);line-height:1.35;">${
             typeof window.showSaveFilePicker === "function"
-              ? (lang === "ko" ? "저장 버튼 클릭 시 저장 위치 선택 창이 열립니다." : "Clicking Save opens your OS folder picker.")
-              : (lang === "ko" ? "현재 브라우저에서는 기본 다운로드 폴더로 저장됩니다." : "Saved to your browser's default download folder.")
+              ? (lang === "ko" ? "저장 버튼 클릭 시 저장 위치 선택 창이 열립니다." : lang === "fr" ? "Cliquer sur Enregistrer ouvre le sélecteur de dossier." : "Clicking Save opens your OS folder picker.")
+              : (lang === "ko" ? "현재 브라우저에서는 기본 다운로드 폴더로 저장됩니다." : lang === "fr" ? "Enregistré dans le dossier de téléchargement par défaut." : "Saved to your browser's default download folder.")
           }</div>
           <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.2rem;">
-            <button id="exp-cancel" type="button" class="btn btn-sm">${lang === "ko" ? "취소" : "Cancel"}</button>
-            <button id="exp-save" type="button" class="btn btn-primary btn-sm">${lang === "ko" ? "저장…" : "Save…"}</button>
+            <button id="exp-cancel" type="button" class="btn btn-sm">${lang === "ko" ? "취소" : lang === "fr" ? "Annuler" : "Cancel"}</button>
+            <button id="exp-save" type="button" class="btn btn-primary btn-sm">${lang === "ko" ? "저장…" : lang === "fr" ? "Enregistrer…" : "Save…"}</button>
           </div>
         </div>
       </div>`;
@@ -1742,6 +1749,12 @@
       if (sym) selectGene(sym);
       document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    window.addEventListener("bogo:langchange", () => { if (activeIdx >= 0) renderGene(); });
+    window.addEventListener("bogo:langchange", () => {
+      const l = window.getSiteLang?.() || "en";
+      const tf = $("table-filter");
+      if (tf) tf.placeholder = l === "ko" ? "유전자 검색…" : l === "fr" ? "Filtrer gène…" : "Filter gene…";
+      if (activeIdx >= 0) renderGene();
+      renderGraph();
+    });
   });
 })();
