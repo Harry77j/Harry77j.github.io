@@ -11,7 +11,10 @@
     localStorage.setItem(LANG_KEY, l);
     document.querySelectorAll("[data-en][data-ko]").forEach((el) => {
       const val = el.getAttribute(`data-${l}`) ?? el.getAttribute("data-en");
-      if (val !== null) el.innerHTML = val;
+      if (val !== null) {
+        if (el instanceof SVGElement) el.textContent = val;
+        else el.innerHTML = val;
+      }
     });
     const btn = document.getElementById("lang-toggle");
     if (btn) btn.textContent = NEXT_LABEL[l];

@@ -65,13 +65,17 @@
         <span>Kyeong Beom (Harry) Jo</span>
       </a>
       <nav class="nav">
-        <a href="#research" data-en="Research" data-ko="연구">Research</a>
+        <a href="#research" data-en="Research" data-ko="연구" data-fr="Recherche">Research</a>
         <a href="./publications/bogo/atlas/" class="nav-atlas">GOF Atlas ↗</a>
-        <a href="#publications" data-en="Publications" data-ko="논문">Publications</a>
-        <a href="#tools" data-en="Tools" data-ko="도구">Tools</a>
-        <a href="#cv" data-en="Experience" data-ko="경력">Experience</a>
+        <a href="#publications" data-en="Publications" data-ko="논문" data-fr="Publications">Publications</a>
+        <a href="#tools" data-en="Tools" data-ko="도구" data-fr="Outils">Tools</a>
+        <a href="#cv" data-en="Experience" data-ko="경력" data-fr="Parcours">Experience</a>
       </nav>
-      <button id="lang-toggle" class="pill-toggle" type="button" aria-label="Toggle language">한국어</button>
+      <select id="lang-select" class="lang-select" aria-label="Language">
+        <option value="en" selected>English</option>
+        <option value="ko">한국어</option>
+        <option value="fr">Français</option>
+      </select>
     </div>
   </header>
 
@@ -80,23 +84,24 @@
       <div class="hero-grid">
         <img src="./assets/avatar.png" alt="Kyeong Beom (Harry) Jo" class="hero-photo" />
         <div>
-          <div class="eyebrow" data-en="Ph.D. Researcher · McGill University &amp; RI-MUHC" data-ko="박사과정 연구원 · McGill University &amp; RI-MUHC">Ph.D. Researcher · McGill University &amp; RI-MUHC</div>
-          <h1 class="serif" data-en="Kyeong Beom (Harry) Jo" data-ko="조경범 (Harry Jo)">Kyeong Beom (Harry) Jo</h1>
+          <div class="eyebrow" data-en="Ph.D. Researcher · McGill University &amp; RI-MUHC" data-ko="박사과정 연구원 · McGill University &amp; RI-MUHC" data-fr="Doctorant · Université McGill &amp; IR-CUSM">Ph.D. Researcher · McGill University &amp; RI-MUHC</div>
+          <h1 class="serif" data-en="Kyeong Beom (Harry) Jo" data-ko="조경범 (Harry Jo)" data-fr="Kyeong Beom (Harry) Jo">Kyeong Beom (Harry) Jo</h1>
           <p class="hero-lead" style="text-align:justify;text-justify:inter-word;word-break:keep-all;overflow-wrap:break-word;max-width:680px;"
              data-en="Ph.D. researcher in the <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. I map cancer chemotherapy resistance and rational drug combinations through single-copy human ORFeome gain-of-function screens and AI virtual cell benchmarks."
-             data-ko="맥길 대학교 및 RI-MUHC <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>김대겸 교수님 연구실</a> 박사과정 연구원입니다.<br/>단일 카피 인간 ORFeome 과발현(GOF) 스크리닝과 AI 가상세포로 항암제 내성과 병용 전략을 <span style='white-space:nowrap;'>연구합니다.</span>">
+             data-ko="맥길 대학교 및 RI-MUHC <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>김대겸 교수님 연구실</a> 박사과정 연구원입니다.<br/>단일 카피 인간 ORFeome 과발현(GOF) 스크리닝과 AI 가상세포로 항암제 내성과 병용 전략을 <span style='white-space:nowrap;'>연구합니다.</span>"
+             data-fr="Doctorant au <a href='https://kimlab.us/' target='_blank' style='color:var(--accent);font-weight:600;'>laboratoire de Dae-Kyum Kim</a> à l'Université McGill et à l'IR-CUSM. Je cartographie la résistance aux chimiothérapies et les combinaisons thérapeutiques rationnelles grâce au criblage gain-de-fonction de l'ORFeome humain en copie unique et à l'évaluation de cellules virtuelles par IA.">
             Ph.D. researcher in the <a href="https://kimlab.us/" target="_blank" style="color:var(--accent);font-weight:600;">Dae-Kyum Kim Lab</a> at McGill University &amp; RI-MUHC. I map cancer chemotherapy resistance and rational drug combinations through single-copy human ORFeome gain-of-function screens and AI virtual cell benchmarks.
           </p>
           <div class="chip-row" style="margin:0.15rem 0 0.95rem;">
-            <span class="badge">Functional Genomics</span>
-            <span class="badge">Human ORFeome</span>
-            <span class="badge">Chemotherapy Resistance</span>
-            <span class="badge">AI Virtual Cells</span>
-            <span class="badge">Drug Synergy</span>
+            <span class="badge" data-en="Functional Genomics" data-ko="기능 유전체학" data-fr="Génomique fonctionnelle">Functional Genomics</span>
+            <span class="badge" data-en="Human ORFeome" data-ko="인간 ORFeome" data-fr="ORFeome humain">Human ORFeome</span>
+            <span class="badge" data-en="Chemotherapy Resistance" data-ko="항암제 내성" data-fr="Résistance aux chimiothérapies">Chemotherapy Resistance</span>
+            <span class="badge" data-en="AI Virtual Cells" data-ko="AI 가상세포" data-fr="Cellules virtuelles IA">AI Virtual Cells</span>
+            <span class="badge" data-en="Drug Synergy" data-ko="약물 시너지" data-fr="Synergie médicamenteuse">Drug Synergy</span>
           </div>
           <div class="hero-actions">
-            <a href="./publications/bogo/atlas/" class="btn btn-primary" data-en="Explore GOF Atlas →" data-ko="GOF Atlas 탐색하기 →">Explore GOF Atlas →</a>
-            <a href="#publications" class="btn" data-en="Publications" data-ko="논문 목록">Publications</a>
+            <a href="./publications/bogo/atlas/" class="btn btn-primary" data-en="Explore GOF Atlas →" data-ko="GOF Atlas 탐색하기 →" data-fr="Explorer GOF Atlas →">Explore GOF Atlas →</a>
+            <a href="#publications" class="btn" data-en="Publications" data-ko="논문 목록" data-fr="Publications">Publications</a>
           </div>
           <div class="social-row">
             <a href="https://scholar.google.com/citations?user=fiWHs_IAAAAJ&hl=en" target="_blank">Google Scholar ↗</a>
@@ -112,7 +117,7 @@
     <section id="research" class="section">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-en="Featured Research" data-ko="대표 연구">Featured Research</h2>
+          <h2 class="section-title" data-en="Featured Research" data-ko="대표 연구" data-fr="Recherches phares">Featured Research</h2>
         </div>
       </div>
       <div class="divider-list">
@@ -181,18 +186,18 @@
               <circle cx="146" cy="70" r="5.5" fill="#7c3aed"/>
               <circle cx="190" cy="46" r="4.8" fill="#1d6fb8"/>
               <circle cx="184" cy="92" r="4.8" fill="#c81e51"/>
-              <text x="14" y="121" fill="#475569" font-size="10.4" font-family="JetBrains Mono,monospace" font-weight="600">Gene OE Platform · Network</text>
+              <text x="14" y="121" fill="#475569" font-size="10.4" font-family="JetBrains Mono,monospace" font-weight="600" data-en="Gene OE Platform · Network" data-ko="유전자 과발현 플랫폼 · 네트워크" data-fr="Plateforme OE · Réseau">Gene OE Platform · Network</text>
             </svg>
           </a>
           <div>
             <div class="chip-row">
-              <span class="badge badge-teal" data-en="Gain-of-Function (GOF) Atlas" data-ko="Gain-of-Function (GOF) Atlas">Gain-of-Function (GOF) Atlas</span>
-              <span class="badge badge-res">Under Revision · Genome Medicine</span>
+              <span class="badge badge-teal" data-en="Gain-of-Function (GOF) Atlas" data-ko="Gain-of-Function (GOF) Atlas" data-fr="Atlas Gain-de-Fonction (GOF)">Gain-of-Function (GOF) Atlas</span>
+              <span class="badge badge-res" data-en="Under Revision · Genome Medicine" data-ko="리비전 진행 중 · Genome Medicine" data-fr="En révision · Genome Medicine">Under Revision · Genome Medicine</span>
             </div>
-            <h3>A Proteome-Wide Gain-of-Function Atlas Mapping Chemotherapy Response</h3>
-            <p data-en="Single-copy Bxb1 human ORFeome screening across chemotherapeutics, co-response interaction network mapping, and tumor-selective TAS-102 + ABT-263 combination therapy." data-ko="Bxb1 단일 카피 인간 ORFeome 항암제 스크리닝, 반응 유사도 인터랙션 네트워크 및 종양 선택적 TAS-102 + ABT-263 병용 전략.">Single-copy Bxb1 human ORFeome screening across chemotherapeutics, co-response interaction network mapping, and tumor-selective TAS-102 + ABT-263 combination therapy.</p>
+            <h3 data-en="A Proteome-Wide Gain-of-Function Atlas Mapping Chemotherapy Response" data-ko="단백체 규모의 항암제 반응 Gain-of-Function 아틀라스" data-fr="Atlas gain-de-fonction à l'échelle du protéome pour la réponse aux chimiothérapies">A Proteome-Wide Gain-of-Function Atlas Mapping Chemotherapy Response</h3>
+            <p data-en="Single-copy Bxb1 human ORFeome screening across chemotherapeutics, co-response interaction network mapping, and tumor-selective TAS-102 + ABT-263 combination therapy." data-ko="Bxb1 단일 카피 인간 ORFeome 항암제 스크리닝, 반응 유사도 인터랙션 네트워크 및 종양 선택적 TAS-102 + ABT-263 병용 전략." data-fr="Criblage de l'ORFeome humain en copie unique (Bxb1) face aux chimiothérapies, cartographie des réseaux de co-réponse et combinaison sélective TAS-102 + ABT-263.">Single-copy Bxb1 human ORFeome screening across chemotherapeutics, co-response interaction network mapping, and tumor-selective TAS-102 + ABT-263 combination therapy.</p>
             <div class="chip-row">
-              <a href="./publications/bogo/atlas/" class="btn btn-primary btn-sm" data-en="Open GOF Atlas →" data-ko="GOF Atlas 열기 →">Open GOF Atlas →</a>
+              <a href="./publications/bogo/atlas/" class="btn btn-primary btn-sm" data-en="Open GOF Atlas →" data-ko="GOF Atlas 열기 →" data-fr="Ouvrir GOF Atlas →">Open GOF Atlas →</a>
               <a href="https://doi.org/10.1101/2025.09.02.673780" target="_blank" class="btn btn-sm">bioRxiv</a>
               <a href="https://github.com/Harry77j/BOGO_analysis" target="_blank" class="btn btn-sm">GitHub</a>
             </div>
@@ -267,15 +272,15 @@
                   <animate attributeName="x" values="116;216;216" dur="3.4s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.55;1"/>
                 </rect>
               </g>
-              <text x="14" y="121" fill="#475569" font-size="10.2" font-family="JetBrains Mono,monospace" font-weight="600">BOGO-Std-v1 · Virtual Cell Eval</text>
+              <text x="14" y="121" fill="#475569" font-size="9.6" font-family="JetBrains Mono,monospace" font-weight="600" data-en="BOGO-Std-v1 · Virtual Cell Eval" data-ko="BOGO-Std-v1 · 가상세포 평가" data-fr="BOGO-Std-v1 · Cellule virtuelle">BOGO-Std-v1 · Virtual Cell Eval</text>
             </svg>
           </a>
           <div>
             <div class="chip-row">
-              <span class="badge badge-violet">Virtual Cell Benchmark</span>
+              <span class="badge badge-violet" data-en="Virtual Cell Benchmark" data-ko="가상세포 벤치마크" data-fr="Benchmark cellule virtuelle">Virtual Cell Benchmark</span>
             </div>
-            <h3>Benchmarking Virtual Cell Models on Human ORFeome GOF</h3>
-            <p data-en="Standardized corpus and outer-fold benchmark evaluating foundation model embeddings on single-copy gain-of-function perturbations." data-ko="단일 카피 GOF 섭동 예측을 위한 표준화 코퍼스(BOGO-Std-v1) 및 파운데이션 모델 outer-fold 벤치마크 파이프라인.">Standardized corpus and outer-fold benchmark evaluating foundation model embeddings on single-copy gain-of-function perturbations.</p>
+            <h3 data-en="Benchmarking Virtual Cell Models on Human ORFeome GOF" data-ko="인간 ORFeome GOF 기반 가상세포 모델 벤치마킹" data-fr="Évaluation des modèles de cellules virtuelles sur l'ORFeome humain GOF">Benchmarking Virtual Cell Models on Human ORFeome GOF</h3>
+            <p data-en="Standardized corpus and outer-fold benchmark evaluating foundation model embeddings on single-copy gain-of-function perturbations." data-ko="단일 카피 GOF 섭동 예측을 위한 표준화 코퍼스(BOGO-Std-v1) 및 파운데이션 모델 outer-fold 벤치마크 파이프라인." data-fr="Corpus standardisé et benchmark outer-fold évaluant les plongements de modèles de fondation sur les perturbations gain-de-fonction en copie unique.">Standardized corpus and outer-fold benchmark evaluating foundation model embeddings on single-copy gain-of-function perturbations.</p>
             <div class="chip-row">
               <a href="https://doi.org/10.5281/zenodo.25390257" target="_blank" class="btn btn-sm">Zenodo DOI ↗</a>
               <a href="https://github.com/Harry77j/GOF_embedding" target="_blank" class="btn btn-sm">GitHub</a>
@@ -288,14 +293,14 @@
     <section id="publications" class="section">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-en="Publications" data-ko="논문">Publications</h2>
-          <p class="section-sub" data-en="* first / co-first author" data-ko="* 제1 / 공동 제1저자">* first / co-first author</p>
+          <h2 class="section-title" data-en="Publications" data-ko="논문" data-fr="Publications">Publications</h2>
+          <p class="section-sub" data-en="* first / co-first author" data-ko="* 제1 / 공동 제1저자" data-fr="* premier / co-premier auteur">* first / co-first author</p>
         </div>
         <div class="chip-row">
-          <button class="filter-btn active" data-pub-filter="all" type="button">All</button>
-          <button class="filter-btn" data-pub-filter="first" type="button">First Author</button>
-          <button class="filter-btn" data-pub-filter="genomics" type="button">Functional Genomics</button>
-          <button class="filter-btn" data-pub-filter="omics" type="button">EVs &amp; Multi-Omics</button>
+          <button class="filter-btn active" data-pub-filter="all" type="button" data-en="All" data-ko="전체" data-fr="Tout">All</button>
+          <button class="filter-btn" data-pub-filter="first" type="button" data-en="First Author" data-ko="제1저자" data-fr="Premier auteur">First Author</button>
+          <button class="filter-btn" data-pub-filter="genomics" type="button" data-en="Functional Genomics" data-ko="기능 유전체학" data-fr="Génomique fonctionnelle">Functional Genomics</button>
+          <button class="filter-btn" data-pub-filter="omics" type="button" data-en="EVs &amp; Multi-Omics" data-ko="EV · 멀티오믹스" data-fr="VE et multi-omique">EVs &amp; Multi-Omics</button>
         </div>
       </div>
       <div class="divider-list">
@@ -371,8 +376,8 @@
     <section id="tools" class="section">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-en="Open-Source Tools" data-ko="오픈소스 도구">Open-Source Tools</h2>
-          <p class="section-sub" data-en="Small utilities built for talks and everyday research workflows." data-ko="발표와 연구 정리할 때 쓰려고 직접 만든 도구들입니다.">Small utilities built for talks and everyday research workflows.</p>
+          <h2 class="section-title" data-en="Open-Source Tools" data-ko="오픈소스 도구" data-fr="Outils open source">Open-Source Tools</h2>
+          <p class="section-sub" data-en="Small utilities built for talks and everyday research workflows." data-ko="발표와 연구 정리할 때 쓰려고 직접 만든 도구들입니다." data-fr="Petits utilitaires conçus pour les présentations et le travail de recherche quotidien.">Small utilities built for talks and everyday research workflows.</p>
         </div>
       </div>
       <div class="tool-grid">
@@ -390,8 +395,8 @@
               <div class="tool-stack mono">Python · Offline · <span data-gh-release="Harry77j/TwoMinLeft">v0.1.1</span></div>
             </div>
           </div>
-          <p class="tool-hook serif" data-en="“No speech shall run past breaks.”" data-ko="“쉬는 시간을 지키는 무료 오프라인 발표 타이머”">“No speech shall run past breaks.”</p>
-          <p class="tool-feats" data-en="Stage display · Speaker queue &amp; logs · Live link sharing" data-ko="보조화면 · 연사 순서/로그 · 실시간 링크 공유">Stage display · Speaker queue &amp; logs · Live link sharing</p>
+          <p class="tool-hook serif" data-en="“No speech shall run past breaks.”" data-ko="“쉬는 시간을 지키는 무료 오프라인 발표 타이머”" data-fr="« Aucun exposé ne doit dépasser la pause. »">“No speech shall run past breaks.”</p>
+          <p class="tool-feats" data-en="Stage display · Speaker queue &amp; logs · Live link sharing" data-ko="보조화면 · 연사 순서/로그 · 실시간 링크 공유" data-fr="Écran de scène · File d'intervenants et journaux · Partage en direct">Stage display · Speaker queue &amp; logs · Live link sharing</p>
           <div class="tool-footer">
             <div class="chip-row">
               <a href="https://github.com/Harry77j/TwoMinLeft" target="_blank" class="btn btn-sm">GitHub ↗</a>
@@ -415,13 +420,13 @@
               <div class="tool-stack mono">PySide6 · Ollama · v0.1</div>
             </div>
           </div>
-          <p class="tool-hook serif" data-en="“Drop messy folders in—100% local AI organizer.”" data-ko="“어지러운 폴더를 제자리로, 100% 로컬 AI 파일 정리기”">“Drop messy folders in—100% local AI organizer.”</p>
-          <p class="tool-feats" data-en="Smart sorting · Deduplication · EN/KO/FR search" data-ko="자동 분류 · 중복 제거 · 한/영/불 검색">Smart sorting · Deduplication · EN/KO/FR search</p>
+          <p class="tool-hook serif" data-en="“Drop messy folders in—100% local AI organizer.”" data-ko="“어지러운 폴더를 제자리로, 100% 로컬 AI 파일 정리기”" data-fr="« Déposez vos dossiers en désordre : organiseur IA 100 % local. »">“Drop messy folders in—100% local AI organizer.”</p>
+          <p class="tool-feats" data-en="Smart sorting · Deduplication · EN/KO/FR search" data-ko="자동 분류 · 중복 제거 · 한/영/불 검색" data-fr="Tri intelligent · Déduplication · Recherche EN/KO/FR">Smart sorting · Deduplication · EN/KO/FR search</p>
           <div class="tool-footer">
             <div class="chip-row">
               <span class="btn btn-sm btn-disabled" aria-disabled="true" title="Public release soon">GitHub</span>
             </div>
-            <span class="badge badge-soon" data-en="Coming soon" data-ko="공개 예정">Coming soon</span>
+            <span class="badge badge-soon" data-en="Coming soon" data-ko="공개 예정" data-fr="Bientôt disponible">Coming soon</span>
           </div>
         </article>
       </div>
@@ -430,7 +435,7 @@
     <section id="cv" class="section">
       <div class="grid-2">
         <div>
-          <h2 class="section-title" style="margin-bottom:1.1rem;" data-en="Experience &amp; Education" data-ko="경력 및 학력">Experience &amp; Education</h2>
+          <h2 class="section-title" style="margin-bottom:1.1rem;" data-en="Experience &amp; Education" data-ko="경력 및 학력" data-fr="Expérience et formation">Experience &amp; Education</h2>
           <ul class="cv-list">
             <li class="cv-item">
               <img src="./assets/logos/mcgill.svg" alt="McGill University" class="org-logo" />
@@ -460,7 +465,7 @@
         </div>
 
         <div>
-          <h2 class="section-title" style="margin-bottom:1.1rem;" data-en="Fellowships" data-ko="주요 장학금">Fellowships</h2>
+          <h2 class="section-title" style="margin-bottom:1.1rem;" data-en="Fellowships" data-ko="주요 장학금" data-fr="Bourses">Fellowships</h2>
           <div class="honor-card">
             <div class="yr mono">2026 – 2030 · $91,667 CAD</div>
             <strong style="font-size:0.92rem;">FRQS Doctoral Training Scholarship</strong>
@@ -472,7 +477,7 @@
             <div style="font-size:0.8rem;color:var(--muted);">Surgical Scientist Program · Dept. of Surgery</div>
           </div>
 
-          <h2 class="section-title" style="margin-bottom:0.85rem;" data-en="Selected Oral Presentations" data-ko="주요 구두 발표">Selected Oral Presentations</h2>
+          <h2 class="section-title" style="margin-bottom:0.85rem;" data-en="Selected Oral Presentations" data-ko="주요 구두 발표" data-fr="Présentations orales sélectionnées">Selected Oral Presentations</h2>
           <div style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.84rem;margin-bottom:1.05rem;">
             <div>
               <strong style="font-size:0.86rem;">Target Validation: Genomics, Big Data &amp; AI</strong>
@@ -487,10 +492,10 @@
               <div style="font-size:0.77rem;color:var(--muted);">Hartford, CT, USA · <span class="mono">Oct 2023</span></div>
             </div>
           </div>
-          <h3 style="font-size:0.82rem;margin:0 0 0.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;" data-en="Oral &amp; Poster Presentations" data-ko="구두 및 포스터 발표">Oral &amp; Poster Presentations</h3>
+          <h3 style="font-size:0.82rem;margin:0 0 0.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;" data-en="Oral &amp; Poster Presentations" data-ko="구두 및 포스터 발표" data-fr="Présentations orales et affiches">Oral &amp; Poster Presentations</h3>
           <div class="chip-row">
-            <span class="badge mono" data-en="7 Oral Presentations" data-ko="구두 발표 7회">7 Oral Presentations</span>
-            <span class="badge mono" data-en="12 Poster Presentations" data-ko="포스터 발표 12회">12 Poster Presentations</span>
+            <span class="badge mono" data-en="7 Oral Presentations" data-ko="구두 발표 7회" data-fr="7 présentations orales">7 Oral Presentations</span>
+            <span class="badge mono" data-en="12 Poster Presentations" data-ko="포스터 발표 12회" data-fr="12 affiches">12 Poster Presentations</span>
           </div>
         </div>
       </div>
@@ -502,6 +507,6 @@
     </footer>
   </main>
 
-  <script src="./js/site.js?v=20261229r1"></script>
+  <script src="./js/site.js?v=20270102r1"></script>
 </body>
 </html>
